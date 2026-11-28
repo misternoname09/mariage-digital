@@ -1,7 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from 'next/og';
-import { wedding } from '@/config/wedding';
-import { fetchCouplePhotoDataUri } from '@/lib/couple-photo-edge';
+import {
+  fetchCouplePhotoDataUri,
+  fetchPublicWeddingConfig,
+} from '@/lib/couple-photo-edge';
 import {
   formatWeddingDate,
   getCoupleInitials,
@@ -24,18 +26,23 @@ export const dynamic = 'force-dynamic';
  * Aucune adresse complète ni petit texte.
  */
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
+  const reqUrl = new URL(request.url);
+  const { searchParams } = reqUrl;
   const isStory = searchParams.get('format') === 'story';
   const forceDownload = searchParams.get('download') === '1';
 
   const width = 1080;
   const height = isStory ? 1920 : 1350;
 
+  const [wedding, photoDataUri] = await Promise.all([
+    fetchPublicWeddingConfig(reqUrl.origin),
+    fetchCouplePhotoDataUri(reqUrl.origin),
+  ]);
+
   const palette = getThemePalette(wedding);
   const formattedDate = formatWeddingDate(wedding);
   const cityLabel = getVenueCityCountry(wedding);
   const initials = getCoupleInitials(wedding);
-  const photoDataUri = await fetchCouplePhotoDataUri(new URL(request.url).origin);
 
   const photoBoxWidth = isStory ? 660 : 540;
   const photoBoxHeight = isStory ? 840 : 560;

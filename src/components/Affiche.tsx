@@ -3,28 +3,29 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Download, Smartphone, X, ZoomIn } from 'lucide-react';
-import { wedding } from '@/config/wedding';
+import { type WeddingConfig } from '@/config/wedding';
 import { formatWeddingDate, getVenueCityCountry } from '@/lib/wedding-helpers';
 import { BotanicalCrest, CornerFlourish, GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
+import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface AfficheProps {
   hasCouplePhoto: boolean;
 }
 
 interface PosterPreviewProps {
+  wedding: WeddingConfig;
   enlarged?: boolean;
   imgSrc: string;
-  usingPlaceholder: boolean;
   onImageError: () => void;
   formattedDate: string;
   cityLabel: string;
 }
 
 function PosterPreview({
+  wedding,
   enlarged = false,
   imgSrc,
-  usingPlaceholder,
   onImageError,
   formattedDate,
   cityLabel,
@@ -58,7 +59,7 @@ function PosterPreview({
           alt={wedding.couple.photoAlt}
           fill
           sizes="(max-width: 480px) 180px, 240px"
-          unoptimized={usingPlaceholder}
+          unoptimized
           onError={onImageError}
           className="object-cover object-center"
         />
@@ -88,9 +89,11 @@ function PosterPreview({
 }
 
 export function Affiche({ hasCouplePhoto }: AfficheProps) {
+  const wedding = useWeddingConfig();
+  const couplePhotoUrl = useCouplePhotoUrl();
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [imgSrc, setImgSrc] = useState<string>(
-    hasCouplePhoto ? wedding.couple.photo : wedding.couple.photoPlaceholder
+    hasCouplePhoto ? couplePhotoUrl : wedding.couple.photoPlaceholder
   );
   const [usingPlaceholder, setUsingPlaceholder] = useState<boolean>(!hasCouplePhoto);
 
@@ -132,8 +135,8 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
           className="group relative block w-full cursor-zoom-in rounded-2xl focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-4 focus:ring-offset-ivory"
         >
           <PosterPreview
+            wedding={wedding}
             imgSrc={imgSrc}
-            usingPlaceholder={usingPlaceholder}
             onImageError={handleImageError}
             formattedDate={formattedDate.fullDate}
             cityLabel={cityLabel}
@@ -191,9 +194,9 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               </button>
             </div>
             <PosterPreview
+              wedding={wedding}
               enlarged
               imgSrc={imgSrc}
-              usingPlaceholder={usingPlaceholder}
               onImageError={handleImageError}
               formattedDate={formattedDate.fullDate}
               cityLabel={cityLabel}

@@ -31,6 +31,9 @@ pnpm-debug.log*
 # Exports générés localement
 /exports/
 
+# Données modifiées localement via le tableau de bord /admin (hors Supabase)
+/.data/
+
 # OS
 .DS_Store
 Thumbs.db

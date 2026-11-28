@@ -3,9 +3,10 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { ChevronDown, Heart } from 'lucide-react';
-import { wedding, type PersonalizedGuest } from '@/config/wedding';
+import { type PersonalizedGuest } from '@/config/wedding';
 import { formatWeddingDate, isTodoValue } from '@/lib/wedding-helpers';
 import { BotanicalCrest } from '@/components/Ornaments';
+import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface HeroProps {
   hasCouplePhoto: boolean;
@@ -13,8 +14,10 @@ interface HeroProps {
 }
 
 export function Hero({ hasCouplePhoto, guest }: HeroProps) {
+  const wedding = useWeddingConfig();
+  const couplePhotoUrl = useCouplePhotoUrl();
   const [imgSrc, setImgSrc] = useState<string>(
-    hasCouplePhoto ? wedding.couple.photo : wedding.couple.photoPlaceholder
+    hasCouplePhoto ? couplePhotoUrl : wedding.couple.photoPlaceholder
   );
   const [usingPlaceholder, setUsingPlaceholder] = useState<boolean>(!hasCouplePhoto);
 
@@ -34,7 +37,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
           fill
           priority
           sizes="100vw"
-          unoptimized={usingPlaceholder}
+          unoptimized
           onError={() => {
             if (!usingPlaceholder) {
               setImgSrc(wedding.couple.photoPlaceholder);

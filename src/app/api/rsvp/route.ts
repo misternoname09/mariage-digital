@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { wedding } from '@/config/wedding';
-import { normalizeGuestName, rsvpSchema } from '@/lib/rsvp-schema';
+import { createRsvpSchema, normalizeGuestName } from '@/lib/rsvp-schema';
 import { checkRateLimit, extractClientIp, hashClientIp } from '@/lib/rate-limit';
 import {
   getMockRsvpStore,
   getSupabaseAdmin,
   isMockModeEnabled,
 } from '@/lib/supabase-admin';
+import { getWeddingConfig } from '@/lib/wedding-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,6 +18,7 @@ const NO_STORE_HEADERS = {
 };
 
 export async function POST(request: Request) {
+  const config = await getWeddingConfig();
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -28,7 +29,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const parsed = rsvpSchema.safeParse(rawBody);
+  const maxAllowed = Math.max(
+    config.rsvp.maxGuests,
+    ...Object.values(config.guests).map((g) => g.maxGuests ?? 0)
+  );
+  const parsed = createRsvpSchema(maxAllowed).safeParse(rawBody);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0]?.message ?? 'Données invalides.';
     return NextResponse.json(
@@ -56,7 +61,7 @@ export async function POST(request: Request) {
   const rateLimit = checkRateLimit(ipHash);
   if (!rateLimit.allowed) {
     return NextResponse.json(
-      { ok: false, error: wedding.texts.rsvp.rateLimitError },
+      { ok: false, error: config.texts.rsvp.rateLimitError },
       {
         status: 429,
         headers: {
@@ -81,14 +86,14 @@ export async function POST(request: Request) {
     if (lookupError) {
       console.error('[RSVP] Erreur lors de la vérification doublon:', lookupError.message);
       return NextResponse.json(
-        { ok: false, error: wedding.texts.rsvp.genericError },
+        { ok: false, error: config.texts.rsvp.genericError },
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
 
     if (existing) {
       return NextResponse.json(
-        { ok: false, code: 'DUPLICATE', error: wedding.texts.rsvp.duplicateError },
+        { ok: false, code: 'DUPLICATE', error: config.texts.rsvp.duplicateError },
         { status: 409, headers: NO_STORE_HEADERS }
       );
     }
@@ -112,13 +117,13 @@ export async function POST(request: Request) {
       // Conflit d'unicité concurrentiel PostgreSQL (23505)
       if (insertError.code === '23505') {
         return NextResponse.json(
-          { ok: false, code: 'DUPLICATE', error: wedding.texts.rsvp.duplicateError },
+          { ok: false, code: 'DUPLICATE', error: config.texts.rsvp.duplicateError },
           { status: 409, headers: NO_STORE_HEADERS }
         );
       }
       console.error('[RSVP] Erreur insertion Supabase:', insertError.message);
       return NextResponse.json(
-        { ok: false, error: wedding.texts.rsvp.genericError },
+        { ok: false, error: config.texts.rsvp.genericError },
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
@@ -135,7 +140,7 @@ export async function POST(request: Request) {
     const duplicate = store.find((item) => item.normalized_name === normalizedName);
     if (duplicate) {
       return NextResponse.json(
-        { ok: false, code: 'DUPLICATE', error: wedding.texts.rsvp.duplicateError },
+        { ok: false, code: 'DUPLICATE', error: config.texts.rsvp.duplicateError },
         { status: 409, headers: NO_STORE_HEADERS }
       );
     }

@@ -68,14 +68,26 @@ Les fichiers suivants sont enregistrés dans `exports/` :
 - `exports/affiche-mariage-1080x1350.png` (format portrait 4:5 pour WhatsApp)
 - `exports/affiche-mariage-story-1080x1920.png` (format Story 9:16 optionnel)
 
-## Configuration Supabase (RSVP sécurisé)
+## Tableau de bord organisateur (`/admin`)
+
+Un tableau de bord protégé par mot de passe est disponible à l'adresse **`/admin`** (`noindex`) pour gérer le mariage sans toucher au code :
+
+- **Réponses RSVP** : compteurs en direct (invités confirmés, présents, absents), recherche, filtres, ajout manuel, modification, suppression, lien WhatsApp direct vers l'invité et export CSV (Excel).
+- **Informations & Photo** : édition des prénoms, formule, date/heures, lieu, extraction automatique des coordonnées depuis un lien Google Maps, programme de la journée, coordinateur, activation/désactivation des blocs optionnels (*Infos pratiques* et *Cagnotte*), choix du thème (*Vert profond* / *Bordeaux*) et téléversement de la photo des mariés (compressée automatiquement sous 200 Ko).
+- **Partage & Invités VIP** : aperçu du message WhatsApp, téléchargement des affiches PNG et création de liens personnalisés `?invite=<code>`.
+
+### Authentification et persistance
+
+- En développement local sans `ADMIN_PASSWORD`, le mot de passe temporaire est **`admin`** (un bandeau rappelle de le remplacer avant la mise en ligne). Les réglages sont enregistrés localement dans `.data/` (ignoré par Git).
+- En production (Vercel), configurez **`ADMIN_PASSWORD`** dans les variables d'environnement et exécutez les **deux migrations Supabase** (`001_create_rsvp.sql` et `002_create_wedding_settings.sql`).
+
+## Configuration Supabase (RSVP + réglages du tableau de bord)
 
 1. Créez un projet sur Supabase.
-2. Exécutez `supabase/migrations/001_create_rsvp.sql` dans **SQL Editor** :
-   - Crée la table `public.rsvp`
-   - Active et force **Row Level Security (RLS)**
-   - Révoque tous les droits publics (`anon`, `authenticated`)
-3. Ajoutez `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RSVP_EXPORT_SECRET` et `RSVP_IP_SALT` dans `.env.local` puis dans Vercel.
+2. Exécutez dans **SQL Editor** :
+   - `supabase/migrations/001_create_rsvp.sql` (table `public.rsvp` + RLS forcée)
+   - `supabase/migrations/002_create_wedding_settings.sql` (table `public.wedding_settings` + RLS forcée pour le tableau de bord `/admin`)
+3. Ajoutez `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `RSVP_EXPORT_SECRET` et `RSVP_IP_SALT` dans `.env.local` puis dans Vercel.
 
 ### Exporter les réponses RSVP
 

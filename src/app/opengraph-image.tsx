@@ -1,8 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from 'next/og';
 import { headers } from 'next/headers';
-import { wedding } from '@/config/wedding';
-import { fetchCouplePhotoDataUri } from '@/lib/couple-photo-edge';
+import { wedding as defaultWedding } from '@/config/wedding';
+import {
+  fetchCouplePhotoDataUri,
+  fetchPublicWeddingConfig,
+} from '@/lib/couple-photo-edge';
 import {
   formatTimeDisplay,
   formatWeddingDate,
@@ -29,19 +32,23 @@ function resolveRequestOrigin(): string {
   } catch {
     // headers() indisponible : repli sur l'URL configurée
   }
-  return getSiteUrl(wedding);
+  return getSiteUrl(defaultWedding);
 }
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = 'image/png';
-export const alt = `${getCoupleDisplayNames(wedding)} — ${wedding.texts.meta.titleSuffix}`;
+export const alt = `${getCoupleDisplayNames(defaultWedding)} — ${defaultWedding.texts.meta.titleSuffix}`;
 
 export default async function OpenGraphImage() {
+  const origin = resolveRequestOrigin();
+  const [wedding, photoDataUri] = await Promise.all([
+    fetchPublicWeddingConfig(origin),
+    fetchCouplePhotoDataUri(origin),
+  ]);
   const palette = getThemePalette(wedding);
   const formattedDate = formatWeddingDate(wedding);
-  const photoDataUri = await fetchCouplePhotoDataUri(resolveRequestOrigin());
   const initials = getCoupleInitials(wedding);
   const cityLabel = getVenueCityCountry(wedding);
   const timeLabel = formatTimeDisplay(wedding.event.startTime);

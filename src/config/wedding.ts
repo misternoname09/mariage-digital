@@ -72,6 +72,7 @@ export interface WeddingConfig {
   };
   schedule: ScheduleStep[];
   practicalInfo: {
+    enabled: boolean;
     dressCode: string;
     dressCodeColors: string[];
     accommodation: string;
@@ -285,6 +286,7 @@ export const wedding: WeddingConfig = {
     },
   ],
   practicalInfo: {
+    enabled: false,
     dressCode: 'TODO_DRESSCODE',
     dressCodeColors: [],
     accommodation: 'TODO_INFOS_HEBERGEMENT',
@@ -293,7 +295,7 @@ export const wedding: WeddingConfig = {
     notes: 'TODO_INFOS',
   },
   gifts: {
-    enabled: true,
+    enabled: false,
     message: 'TODO_CAGNOTTE',
     methods: [
       {

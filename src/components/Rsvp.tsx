@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check, CheckCircle2, Heart, Loader2, Users } from 'lucide-react';
-import { wedding, type PersonalizedGuest } from '@/config/wedding';
+import { type PersonalizedGuest } from '@/config/wedding';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface RsvpProps {
   inviteCode?: string;
@@ -19,6 +20,7 @@ interface SubmitSuccess {
 }
 
 export function Rsvp({ inviteCode, guest }: RsvpProps) {
+  const wedding = useWeddingConfig();
   const maxGuests = guest?.maxGuests ?? wedding.rsvp.maxGuests;
 
   const [fullName, setFullName] = useState(guest?.displayName ?? '');

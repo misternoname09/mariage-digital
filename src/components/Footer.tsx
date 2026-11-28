@@ -2,16 +2,17 @@
 
 import React, { useMemo, useState } from 'react';
 import { Check, Copy, Share2 } from 'lucide-react';
-import { wedding } from '@/config/wedding';
 import { buildWhatsAppAnnouncement, buildWhatsAppShareUrl } from '@/lib/share';
 import { getCoupleDisplayNames } from '@/lib/wedding-helpers';
 import { BotanicalCrest } from '@/components/Ornaments';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function Footer() {
+  const wedding = useWeddingConfig();
   const [copied, setCopied] = useState(false);
 
-  const announcementText = useMemo(() => buildWhatsAppAnnouncement(wedding), []);
-  const shareUrl = useMemo(() => buildWhatsAppShareUrl(wedding), []);
+  const announcementText = useMemo(() => buildWhatsAppAnnouncement(wedding), [wedding]);
+  const shareUrl = useMemo(() => buildWhatsAppShareUrl(wedding), [wedding]);
 
   const handleCopyAnnouncement = async () => {
     try {

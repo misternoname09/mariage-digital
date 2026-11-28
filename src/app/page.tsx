@@ -1,6 +1,5 @@
 import React from 'react';
-import { wedding } from '@/config/wedding';
-import { hasCouplePhotoFile } from '@/lib/couple-photo';
+import { getEffectiveWeddingState } from '@/lib/wedding-store';
 import { Hero } from '@/components/Hero';
 import { Affiche } from '@/components/Affiche';
 import { CompteARebours } from '@/components/CompteARebours';
@@ -11,21 +10,23 @@ import { InfosPratiques } from '@/components/InfosPratiques';
 import { Rsvp } from '@/components/Rsvp';
 import { Footer } from '@/components/Footer';
 
+export const dynamic = 'force-dynamic';
+
 interface HomePageProps {
   searchParams?: {
     invite?: string | string[];
   };
 }
 
-export default function HomePage({ searchParams }: HomePageProps) {
-  const hasCouplePhoto = hasCouplePhotoFile();
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { config, hasCouplePhoto } = await getEffectiveWeddingState();
 
   // Phase 2 optionnelle : lien personnalisé ?invite=<code>
   const rawInvite = Array.isArray(searchParams?.invite)
     ? searchParams?.invite[0]
     : searchParams?.invite;
   const inviteCode = rawInvite?.trim().toLowerCase() ?? '';
-  const guest = inviteCode ? wedding.guests[inviteCode] ?? null : null;
+  const guest = inviteCode ? config.guests[inviteCode] ?? null : null;
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-ivory text-ink">
@@ -39,13 +40,13 @@ export default function HomePage({ searchParams }: HomePageProps) {
       <CompteARebours />
 
       {/* Bloc 4 : Date, heures et boutons calendrier (.ics + Google Agenda) */}
-      <DateHeure />
+      <DateHeure config={config} />
 
       {/* Bloc 5 : Lieu cliquable -> modale carte Leaflet + liens GPS */}
       <Lieu />
 
       {/* Bloc 6 : Programme de la journée */}
-      <Programme />
+      <Programme config={config} />
 
       {/* Bloc 7 : Informations pratiques, cagnotte et contact WhatsApp */}
       <InfosPratiques />

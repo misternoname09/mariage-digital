@@ -43,6 +43,7 @@ export default defineConfig({
     env: {
       RSVP_MOCK_MODE: 'true',
       RSVP_EXPORT_SECRET: 'playwright-test-secret',
+      ADMIN_PASSWORD: 'playwright-admin-pass',
       RSVP_RATE_LIMIT_MAX: '50',
       NEXT_PUBLIC_SITE_URL: 'https://exemple-mariage.vercel.app',
     },

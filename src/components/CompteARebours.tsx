@@ -2,10 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { wedding } from '@/config/wedding';
 import { getWeddingStartDate } from '@/lib/wedding-helpers';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface CountdownState {
   status: 'pending' | 'counting' | 'today' | 'passed';
@@ -39,7 +39,8 @@ function computeCountdown(target: Date | null, nowMs: number): CountdownState {
 }
 
 export function CompteARebours() {
-  const targetDate = useMemo(() => getWeddingStartDate(wedding), []);
+  const wedding = useWeddingConfig();
+  const targetDate = useMemo(() => getWeddingStartDate(wedding), [wedding]);
   const [mounted, setMounted] = useState(false);
   const [state, setState] = useState<CountdownState>(() => ({
     status: targetDate ? 'counting' : 'pending',

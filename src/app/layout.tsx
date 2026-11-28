@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Cormorant_Garamond, Inter } from 'next/font/google';
-import { wedding } from '@/config/wedding';
 import {
   formatWeddingDate,
   getCoupleDisplayNames,
@@ -10,6 +9,8 @@ import {
   getThemePalette,
   hexToRgbChannels,
 } from '@/lib/wedding-helpers';
+import { getEffectiveWeddingState } from '@/lib/wedding-store';
+import { WeddingConfigProvider } from '@/components/WeddingConfigContext';
 import './globals.css';
 
 const cormorant = Cormorant_Garamond({
@@ -27,52 +28,61 @@ const inter = Inter({
   display: 'swap',
 });
 
-const coupleNames = getCoupleDisplayNames(wedding);
-const formattedDate = formatWeddingDate(wedding);
-const pageTitle = `${coupleNames} — ${wedding.texts.meta.titleSuffix}`;
-const pageDescription = `${wedding.texts.meta.descriptionPrefix} ${coupleNames} · ${formattedDate.fullDate} · ${wedding.venue.name}, ${wedding.venue.city}.`;
-const palette = getThemePalette(wedding);
+export async function generateMetadata(): Promise<Metadata> {
+  const { config } = await getEffectiveWeddingState();
+  const coupleNames = getCoupleDisplayNames(config);
+  const formattedDate = formatWeddingDate(config);
+  const pageTitle = `${coupleNames} — ${config.texts.meta.titleSuffix}`;
+  const pageDescription = `${config.texts.meta.descriptionPrefix} ${coupleNames} · ${formattedDate.fullDate} · ${config.venue.name}, ${config.venue.city}.`;
 
-export const metadata: Metadata = {
-  metadataBase: getMetadataBaseUrl(wedding),
-  title: pageTitle,
-  description: pageDescription,
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-    googleBot: {
+  return {
+    metadataBase: getMetadataBaseUrl(config),
+    title: pageTitle,
+    description: pageDescription,
+    robots: {
       index: false,
       follow: false,
-      noimageindex: true,
+      nocache: true,
+      googleBot: {
+        index: false,
+        follow: false,
+        noimageindex: true,
+      },
     },
-  },
-  openGraph: {
-    title: pageTitle,
-    description: pageDescription,
-    url: getSiteUrl(wedding),
-    siteName: coupleNames,
-    locale: wedding.ogLocale,
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: pageTitle,
-    description: pageDescription,
-  },
-};
+    openGraph: {
+      title: pageTitle,
+      description: pageDescription,
+      url: getSiteUrl(config),
+      siteName: coupleNames,
+      locale: config.ogLocale,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: pageTitle,
+      description: pageDescription,
+    },
+  };
+}
 
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  themeColor: palette.accent,
-};
+export async function generateViewport(): Promise<Viewport> {
+  const { config } = await getEffectiveWeddingState();
+  const palette = getThemePalette(config);
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    themeColor: palette.accent,
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const state = await getEffectiveWeddingState();
+  const palette = getThemePalette(state.config);
+
   const themeStyle = {
     '--wedding-bg': hexToRgbChannels(palette.background),
     '--wedding-surface': hexToRgbChannels(palette.surface),
@@ -89,12 +99,17 @@ export default function RootLayout({
 
   return (
     <html
-      lang={wedding.locale.split('-')[0] || 'fr'}
+      lang={state.config.locale.split('-')[0] || 'fr'}
       className={`${cormorant.variable} ${inter.variable}`}
       style={themeStyle}
     >
       <body className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-gold/30 selection:text-accent">
-        {children}
+        <WeddingConfigProvider
+          config={state.config}
+          photoVersion={state.photoVersion}
+        >
+          {children}
+        </WeddingConfigProvider>
       </body>
     </html>
   );

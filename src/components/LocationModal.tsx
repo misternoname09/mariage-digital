@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Check, Copy, ExternalLink, MapPin, Navigation, X } from 'lucide-react';
-import { wedding } from '@/config/wedding';
 import {
   buildWeddingNavigationLinks,
   detectMobilePlatform,
@@ -14,6 +13,7 @@ import {
   getVenueFullAddress,
   isTodoValue,
 } from '@/lib/wedding-helpers';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 const LeafletMap = dynamic(() => import('@/components/LeafletMap'), {
   ssr: false,
@@ -30,11 +30,12 @@ interface LocationModalProps {
 }
 
 export function LocationModal({ open, onClose }: LocationModalProps) {
+  const wedding = useWeddingConfig();
   const [platform, setPlatform] = useState<MobilePlatform>('other');
   const [copied, setCopied] = useState(false);
 
-  const coords = useMemo(() => getValidatedCoordinates(wedding), []);
-  const fullAddress = useMemo(() => getVenueFullAddress(wedding), []);
+  const coords = useMemo(() => getValidatedCoordinates(wedding), [wedding]);
+  const fullAddress = useMemo(() => getVenueFullAddress(wedding), [wedding]);
   const showLandmark =
     Boolean(wedding.venue.landmark) &&
     (isTodoValue(wedding.venue.address) || !isTodoValue(wedding.venue.landmark));
@@ -58,7 +59,7 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
 
   const navLinks = useMemo(
     () => buildWeddingNavigationLinks(platform, wedding),
-    [platform]
+    [platform, wedding]
   );
 
   if (!open) return null;

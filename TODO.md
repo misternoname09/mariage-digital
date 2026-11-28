@@ -29,8 +29,8 @@
 
 ## 3. Infrastructure, tests et mise en ligne
 
-- [ ] Créer le projet Supabase et exécuter la migration `supabase/migrations/001_create_rsvp.sql` (table `rsvp` + RLS activée)
-- [ ] Configurer les variables d'environnement dans `.env.local` (local) et Vercel (production) à partir de `.env.example` (`NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RSVP_EXPORT_SECRET`, `RSVP_IP_SALT`)
+- [ ] Créer le projet Supabase et exécuter les migrations `supabase/migrations/001_create_rsvp.sql` (table `rsvp` + RLS) et `supabase/migrations/002_create_wedding_settings.sql` (réglages & photo du tableau de bord `/admin` + RLS)
+- [ ] Configurer les variables d'environnement dans `.env.local` (local) et Vercel (production) à partir de `.env.example` (`NEXT_PUBLIC_SITE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `RSVP_EXPORT_SECRET`, `RSVP_IP_SALT`)
 - [ ] Exécuter `npm install`, `npm run typecheck`, `npm run build` et `npm run test:e2e`
 - [ ] Générer l'affiche PNG finale avec `npm run export:affiche` (ou télécharger depuis `/affiche`)
 - [ ] Tester l'aperçu du lien sur WhatsApp sur deux téléphones réels (utiliser `?v=2` en cas de cache WhatsApp)

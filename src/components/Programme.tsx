@@ -1,11 +1,12 @@
 import React from 'react';
 import { Clock, MapPin } from 'lucide-react';
-import { wedding } from '@/config/wedding';
+import { wedding as defaultWedding, type WeddingConfig } from '@/config/wedding';
 import { formatTimeDisplay } from '@/lib/wedding-helpers';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 
-export function Programme() {
+export function Programme({ config = defaultWedding }: { config?: WeddingConfig }) {
+  const wedding = config;
   return (
     <section id="programme" className="px-4 py-14">
       <Reveal className="mx-auto max-w-md">

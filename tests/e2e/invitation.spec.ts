@@ -245,4 +245,53 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
       exportData.responses.some((r: { full_name: string }) => r.full_name === 'Bot Spam')
     ).toBe(false);
   });
+
+  test('le tableau de bord /admin est protégé, affiche les RSVP et permet de modifier les informations', async ({
+    page,
+    request,
+  }) => {
+    // Accès API refusé sans authentification
+    const unauthCfg = await request.get('/api/admin/config');
+    expect(unauthCfg.status()).toBe(401);
+    const unauthRsvp = await request.get('/api/admin/rsvp');
+    expect(unauthRsvp.status()).toBe(401);
+
+    // Page /admin en noindex + formulaire de connexion
+    await page.goto('/admin');
+    const robotsMeta = await page.locator('meta[name="robots"]').getAttribute('content');
+    expect(robotsMeta).toContain('noindex');
+    await expect(page.locator('form[data-hydrated="true"]')).toBeAttached();
+
+    await page.locator('#admin-password').fill('mauvais-mot-de-passe');
+    await page.getByRole('button', { name: 'Accéder au tableau de bord' }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+
+    // Connexion réussie
+    await page.locator('#admin-password').fill('playwright-admin-pass');
+    await page.getByRole('button', { name: 'Accéder au tableau de bord' }).click();
+
+    await expect(page.getByTestId('kpi-total-guests')).toBeVisible();
+    await expect(page.getByTestId('admin-tab-settings')).toBeVisible();
+
+    // Modification d'un champ non bloquant puis vérification en direct sur /
+    await page.getByTestId('admin-tab-settings').click();
+    const deadlineInput = page.locator('#cfg-rsvp-deadline');
+    const originalDeadline = await deadlineInput.inputValue();
+    const testDeadline = `15 décembre 2026 (${Date.now()})`;
+
+    try {
+      await deadlineInput.fill(testDeadline);
+      await page.getByTestId('admin-save-config').click();
+      await expect(page.getByRole('status')).toContainText('enregistrées');
+
+      await page.goto('/');
+      await expect(page.locator('#rsvp')).toContainText(testDeadline);
+    } finally {
+      // Restauration propre de la valeur initiale pour les tests suivants
+      await page.request.put('/api/admin/config', {
+        headers: { Authorization: 'Bearer playwright-admin-pass' },
+        data: { rsvp: { deadline: originalDeadline } },
+      });
+    }
+  });
 });

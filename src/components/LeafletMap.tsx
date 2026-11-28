@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { wedding } from '@/config/wedding';
 import { getThemePalette } from '@/lib/wedding-helpers';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface LeafletMapProps {
   lat: number;
@@ -19,6 +19,7 @@ export default function LeafletMap({
   venueName,
   address,
 }: LeafletMapProps) {
+  const wedding = useWeddingConfig();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [tileError, setTileError] = useState(false);
 
@@ -88,7 +89,7 @@ export default function LeafletMap({
       window.clearTimeout(timer);
       map.remove();
     };
-  }, [lat, lng, venueName, address]);
+  }, [lat, lng, venueName, address, wedding]);
 
   return (
     <div className="relative h-60 w-full overflow-hidden rounded-xl border border-gold/45 bg-surface-alt">

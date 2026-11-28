@@ -1,12 +1,13 @@
 import React from 'react';
 import { Calendar, CalendarPlus, Clock, Globe } from 'lucide-react';
-import { wedding } from '@/config/wedding';
+import { wedding as defaultWedding, type WeddingConfig } from '@/config/wedding';
 import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import { formatTimeDisplay, formatWeddingDate } from '@/lib/wedding-helpers';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 
-export function DateHeure() {
+export function DateHeure({ config = defaultWedding }: { config?: WeddingConfig }) {
+  const wedding = config;
   const formattedDate = formatWeddingDate(wedding);
   const welcomeTime = formatTimeDisplay(wedding.event.welcomeTime);
   const startTime = formatTimeDisplay(wedding.event.startTime);

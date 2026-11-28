@@ -12,48 +12,54 @@ import {
   ParkingCircle,
   Shirt,
 } from 'lucide-react';
-import { wedding } from '@/config/wedding';
 import { buildCoordinatorWhatsAppUrl } from '@/lib/share';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function InfosPratiques() {
+  const wedding = useWeddingConfig();
   const [copiedMethod, setCopiedMethod] = useState<string | null>(null);
   const whatsappUrl = buildCoordinatorWhatsAppUrl(wedding);
 
-  const infoCards = [
-    {
-      id: 'dress-code',
-      title: wedding.texts.practical.dressCodeTitle,
-      content: wedding.practicalInfo.dressCode,
-      icon: Shirt,
-      swatches: wedding.practicalInfo.dressCodeColors,
-    },
-    {
-      id: 'parking',
-      title: wedding.texts.practical.parkingTitle,
-      content: wedding.practicalInfo.parking,
-      icon: ParkingCircle,
-    },
-    {
-      id: 'transport',
-      title: wedding.texts.practical.transportTitle,
-      content: wedding.practicalInfo.transport,
-      icon: Car,
-    },
-    {
-      id: 'accommodation',
-      title: wedding.texts.practical.accommodationTitle,
-      content: wedding.practicalInfo.accommodation,
-      icon: BedDouble,
-    },
-    {
-      id: 'notes',
-      title: wedding.texts.practical.notesTitle,
-      content: wedding.practicalInfo.notes,
-      icon: Info,
-    },
-  ].filter((card) => Boolean(card.content && card.content.trim().length > 0));
+  const infoCards = wedding.practicalInfo.enabled
+    ? [
+        {
+          id: 'dress-code',
+          title: wedding.texts.practical.dressCodeTitle,
+          content: wedding.practicalInfo.dressCode,
+          icon: Shirt,
+          swatches: wedding.practicalInfo.dressCodeColors,
+        },
+        {
+          id: 'parking',
+          title: wedding.texts.practical.parkingTitle,
+          content: wedding.practicalInfo.parking,
+          icon: ParkingCircle,
+        },
+        {
+          id: 'transport',
+          title: wedding.texts.practical.transportTitle,
+          content: wedding.practicalInfo.transport,
+          icon: Car,
+        },
+        {
+          id: 'accommodation',
+          title: wedding.texts.practical.accommodationTitle,
+          content: wedding.practicalInfo.accommodation,
+          icon: BedDouble,
+        },
+        {
+          id: 'notes',
+          title: wedding.texts.practical.notesTitle,
+          content: wedding.practicalInfo.notes,
+          icon: Info,
+        },
+      ].filter((card) => Boolean(card.content && card.content.trim().length > 0))
+    : [];
+
+  const hasPracticalDetails = infoCards.length > 0 || wedding.gifts.enabled;
+  const CoordinatorHeading = hasPracticalDetails ? 'h3' : 'h2';
 
   const handleCopyGift = async (key: string, value: string) => {
     try {
@@ -68,15 +74,17 @@ export function InfosPratiques() {
   return (
     <section id="infos-pratiques" className="bg-surface-alt/70 px-4 py-14">
       <Reveal className="mx-auto max-w-md">
-        <div className="text-center">
-          <h2 className="font-serif text-3xl font-semibold text-accent">
-            {wedding.texts.practical.sectionTitle}
-          </h2>
-          <GoldDivider className="my-3" />
-          <p className="mb-7 text-sm text-ink-muted">
-            {wedding.texts.practical.sectionSubtitle}
-          </p>
-        </div>
+        {hasPracticalDetails && (
+          <div className="text-center">
+            <h2 className="font-serif text-3xl font-semibold text-accent">
+              {wedding.texts.practical.sectionTitle}
+            </h2>
+            <GoldDivider className="my-3" />
+            <p className="mb-7 text-sm text-ink-muted">
+              {wedding.texts.practical.sectionSubtitle}
+            </p>
+          </div>
+        )}
 
         <div className="space-y-3.5">
           {infoCards.map((card) => {
@@ -174,9 +182,9 @@ export function InfosPratiques() {
 
           {/* Contact WhatsApp du coordinateur */}
           <div className="rounded-2xl border-2 border-gold/60 bg-accent p-5 text-center text-ivory shadow-card">
-            <h3 className="font-serif text-2xl font-semibold text-white">
+            <CoordinatorHeading className="font-serif text-2xl font-semibold text-white">
               {wedding.texts.practical.coordinatorTitle}
-            </h3>
+            </CoordinatorHeading>
             <p className="mt-1 text-sm text-ivory/85">
               {wedding.texts.practical.coordinatorSubtitle}
             </p>

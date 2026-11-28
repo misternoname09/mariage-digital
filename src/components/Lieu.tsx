@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import { ChevronRight, MapPin, Navigation } from 'lucide-react';
-import { wedding } from '@/config/wedding';
 import { getVenueFullAddress, isTodoValue } from '@/lib/wedding-helpers';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { LocationModal } from '@/components/LocationModal';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function Lieu() {
+  const wedding = useWeddingConfig();
   const [modalOpen, setModalOpen] = useState(false);
   const fullAddress = getVenueFullAddress(wedding);
   const addressIsMissing = isTodoValue(wedding.venue.address);
