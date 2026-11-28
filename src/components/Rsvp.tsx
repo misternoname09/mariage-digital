@@ -1,0 +1,381 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import { CalendarPlus, Check, CheckCircle2, Heart, Loader2, Users } from 'lucide-react';
+import { wedding, type PersonalizedGuest } from '@/config/wedding';
+import { GoldDivider } from '@/components/Ornaments';
+import { Reveal } from '@/components/Reveal';
+
+interface RsvpProps {
+  inviteCode?: string;
+  guest?: PersonalizedGuest | null;
+}
+
+interface SubmitSuccess {
+  attending: boolean;
+  fullName: string;
+  guestsCount: number;
+  mode?: string;
+}
+
+export function Rsvp({ inviteCode, guest }: RsvpProps) {
+  const maxGuests = guest?.maxGuests ?? wedding.rsvp.maxGuests;
+
+  const [fullName, setFullName] = useState(guest?.displayName ?? '');
+  const [attending, setAttending] = useState<boolean>(true);
+  const [guestsCount, setGuestsCount] = useState<number>(1);
+  const [phone, setPhone] = useState('');
+  const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // champ piège anti-spam (honeypot)
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<SubmitSuccess | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  // Préserve ce que l'invité a pu taper avant l'hydratation React (réseau lent) :
+  // sans cela, React réinitialiserait les champs contrôlés à leur valeur initiale.
+  useEffect(() => {
+    const domName = nameRef.current?.value ?? '';
+    const domPhone = phoneRef.current?.value ?? '';
+    const domMessage = messageRef.current?.value ?? '';
+    if (domName) setFullName(domName);
+    if (domPhone) setPhone(domPhone);
+    if (domMessage) setMessage(domMessage);
+    setHydrated(true);
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    const trimmedName = fullName.trim();
+    if (trimmedName.length < 2) {
+      setErrorMessage('Merci d’indiquer votre nom et prénom (2 caractères minimum).');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: trimmedName,
+          attending,
+          guestsCount: attending ? guestsCount : 0,
+          phone: phone.trim(),
+          message: message.trim(),
+          inviteCode: inviteCode ?? '',
+          website,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        mode?: string;
+      } | null;
+
+      if (!response.ok || !payload?.ok) {
+        setErrorMessage(payload?.error ?? wedding.texts.rsvp.genericError);
+        return;
+      }
+
+      setSubmitted({
+        attending,
+        fullName: trimmedName,
+        guestsCount: attending ? guestsCount : 0,
+        mode: payload.mode,
+      });
+    } catch {
+      setErrorMessage(wedding.texts.rsvp.genericError);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleReset = () => {
+    setSubmitted(null);
+    setErrorMessage(null);
+    setFullName('');
+    setAttending(true);
+    setGuestsCount(1);
+    setPhone('');
+    setMessage('');
+    setWebsite('');
+  };
+
+  return (
+    <section id="rsvp" className="scroll-mt-6 px-4 py-14">
+      <Reveal className="mx-auto max-w-md">
+        <div className="text-center">
+          <h2 className="font-serif text-3xl font-semibold text-accent">
+            {wedding.texts.rsvp.sectionTitle}
+          </h2>
+          <GoldDivider className="my-3" />
+          <p className="text-sm text-ink-muted">
+            {wedding.texts.rsvp.sectionSubtitle}
+          </p>
+          {wedding.rsvp.deadline && (
+            <p className="mt-2 inline-block rounded-full border border-gold/45 bg-surface px-3.5 py-1 text-xs font-medium text-gold-dark">
+              {wedding.texts.rsvp.deadlinePrefix} {wedding.rsvp.deadline}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-7 rounded-2xl border border-gold/55 bg-surface p-5 shadow-card sm:p-6">
+          {submitted ? (
+            <div
+              role="status"
+              aria-live="polite"
+              data-testid="rsvp-thank-you"
+              className="py-4 text-center"
+            >
+              <CheckCircle2
+                className="mx-auto h-12 w-12 text-accent"
+                aria-hidden="true"
+              />
+              <h3 className="mt-3 font-serif text-2xl font-semibold text-accent">
+                {submitted.attending
+                  ? wedding.texts.rsvp.thankYouAttendingTitle
+                  : wedding.texts.rsvp.thankYouDeclinedTitle}
+              </h3>
+              <p className="mt-2 text-sm text-ink-muted">
+                {submitted.attending
+                  ? wedding.texts.rsvp.thankYouAttendingMessage
+                  : wedding.texts.rsvp.thankYouDeclinedMessage}
+              </p>
+
+              <p className="mt-4 rounded-xl bg-ivory px-4 py-2.5 text-xs font-medium text-accent">
+                {submitted.fullName}
+                {submitted.attending
+                  ? ` · ${submitted.guestsCount} personne${submitted.guestsCount > 1 ? 's' : ''}`
+                  : ''}
+              </p>
+
+              {submitted.mode === 'demo' && (
+                <p className="mt-3 text-xs text-ink-muted">
+                  {wedding.texts.rsvp.demoModeNotice}
+                </p>
+              )}
+
+              {submitted.attending && (
+                <a
+                  href="/calendrier.ics"
+                  download="faire-part-mariage.ics"
+                  className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark"
+                >
+                  <CalendarPlus className="h-4 w-4 text-gold-light" aria-hidden="true" />
+                  <span>{wedding.texts.dateTime.addToCalendarIcs}</span>
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-3 inline-flex min-h-[44px] items-center justify-center px-4 text-xs font-medium text-ink-muted underline underline-offset-4 hover:text-accent"
+              >
+                {wedding.texts.rsvp.newResponseAction}
+              </button>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              data-hydrated={hydrated ? 'true' : 'false'}
+              className="space-y-5"
+            >
+              {/* Champ piège anti-spam (honeypot) invisible pour les humains */}
+              <div aria-hidden="true" className="sr-only">
+                <label htmlFor="rsvp-website">Ne pas remplir ce champ</label>
+                <input
+                  id="rsvp-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              {/* Nom et prénom */}
+              <div>
+                <label
+                  htmlFor="rsvp-full-name"
+                  className="mb-1.5 block text-sm font-medium text-accent"
+                >
+                  {wedding.texts.rsvp.fullNameLabel}{' '}
+                  <span className="text-gold-dark">*</span>
+                </label>
+                <input
+                  ref={nameRef}
+                  id="rsvp-full-name"
+                  name="fullName"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  autoComplete="name"
+                  placeholder={wedding.texts.rsvp.fullNamePlaceholder}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="min-h-[48px] w-full rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+              </div>
+
+              {/* Présence Oui / Non */}
+              <fieldset>
+                <legend className="mb-2 block text-sm font-medium text-accent">
+                  {wedding.texts.rsvp.attendingLabel}{' '}
+                  <span className="text-gold-dark">*</span>
+                </legend>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    aria-pressed={attending}
+                    onClick={() => setAttending(true)}
+                    className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                      attending
+                        ? 'border-accent bg-accent text-ivory shadow-sm'
+                        : 'border-gold/50 bg-ivory text-accent hover:bg-surface-alt'
+                    }`}
+                  >
+                    {attending && <Check className="h-4 w-4 text-gold-light" aria-hidden="true" />}
+                    <span>{wedding.texts.rsvp.attendingYes}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={!attending}
+                    onClick={() => setAttending(false)}
+                    className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                      !attending
+                        ? 'border-accent bg-accent text-ivory shadow-sm'
+                        : 'border-gold/50 bg-ivory text-accent hover:bg-surface-alt'
+                    }`}
+                  >
+                    {!attending && <Check className="h-4 w-4 text-gold-light" aria-hidden="true" />}
+                    <span>{wedding.texts.rsvp.attendingNo}</span>
+                  </button>
+                </div>
+              </fieldset>
+
+              {/* Nombre de personnes */}
+              {attending && (
+                <div>
+                  <label
+                    htmlFor="rsvp-guests-count"
+                    className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-accent"
+                  >
+                    <Users className="h-4 w-4 text-gold-dark" aria-hidden="true" />
+                    <span>{wedding.texts.rsvp.guestsCountLabel}</span>
+                  </label>
+                  <select
+                    id="rsvp-guests-count"
+                    name="guestsCount"
+                    value={guestsCount}
+                    onChange={(e) => setGuestsCount(Number(e.target.value))}
+                    className="min-h-[48px] w-full rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-base text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-gold/50"
+                  >
+                    {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
+                      <option key={n} value={n}>
+                        {n} personne{n > 1 ? 's' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-ink-muted">
+                    {wedding.texts.rsvp.guestsCountHelper}
+                  </p>
+                </div>
+              )}
+
+              {/* Téléphone optionnel */}
+              {wedding.rsvp.askPhone && (
+                <div>
+                  <label
+                    htmlFor="rsvp-phone"
+                    className="mb-1.5 flex items-center justify-between text-sm font-medium text-accent"
+                  >
+                    <span>{wedding.texts.rsvp.phoneLabel}</span>
+                    <span className="text-xs font-normal text-ink-muted">
+                      {wedding.texts.rsvp.phoneOptional}
+                    </span>
+                  </label>
+                  <input
+                    ref={phoneRef}
+                    id="rsvp-phone"
+                    name="phone"
+                    type="tel"
+                    maxLength={30}
+                    autoComplete="tel"
+                    placeholder={wedding.texts.rsvp.phonePlaceholder}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="min-h-[48px] w-full rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none focus:ring-2 focus:ring-gold/50"
+                  />
+                </div>
+              )}
+
+              {/* Message optionnel */}
+              <div>
+                <label
+                  htmlFor="rsvp-message"
+                  className="mb-1.5 flex items-center justify-between text-sm font-medium text-accent"
+                >
+                  <span>{wedding.texts.rsvp.messageLabel}</span>
+                  <span className="text-xs font-normal text-ink-muted">
+                    {wedding.texts.rsvp.messageOptional}
+                  </span>
+                </label>
+                <textarea
+                  ref={messageRef}
+                  id="rsvp-message"
+                  name="message"
+                  rows={3}
+                  maxLength={500}
+                  placeholder={wedding.texts.rsvp.messagePlaceholder}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="w-full rounded-xl border border-gold/50 bg-ivory px-4 py-3 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none focus:ring-2 focus:ring-gold/50"
+                />
+              </div>
+
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
+                >
+                  {errorMessage}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-ivory shadow-card transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface disabled:opacity-60"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>{wedding.texts.rsvp.submittingButton}</span>
+                  </>
+                ) : (
+                  <>
+                    <Heart className="h-4 w-4 text-gold-light" aria-hidden="true" />
+                    <span>{wedding.texts.rsvp.submitButton}</span>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
+        </div>
+      </Reveal>
+    </section>
+  );
+}

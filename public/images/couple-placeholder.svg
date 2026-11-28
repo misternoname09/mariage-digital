@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" role="img" aria-label="Emplacement photo des mariés">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E4235" />
+      <stop offset="55%" stop-color="#264F40" />
+      <stop offset="100%" stop-color="#132C23" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#DFC58B" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#1E4235" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bgGrad)" />
+  <rect width="900" height="1200" fill="url(#glow)" />
+
+  <!-- Bordures dorées fines -->
+  <rect x="44" y="44" width="812" height="1112" rx="18" fill="none" stroke="#C5A059" stroke-width="2" opacity="0.65" />
+  <rect x="60" y="60" width="780" height="1080" rx="12" fill="none" stroke="#DFC58B" stroke-width="1" opacity="0.35" />
+
+  <!-- Arche décorative -->
+  <path d="M210 920 V450 C210 310 318 205 450 205 C582 205 690 310 690 450 V920" fill="none" stroke="#C5A059" stroke-width="1.8" opacity="0.55" />
+
+  <!-- Motifs botaniques géométriques originaux -->
+  <g stroke="#DFC58B" fill="none" stroke-width="1.6" opacity="0.72">
+    <path d="M450 250 C435 280 415 302 385 316 C415 322 436 338 450 364 C464 338 485 322 515 316 C485 302 465 280 450 250 Z" />
+    <circle cx="450" cy="495" r="88" stroke-dasharray="4 6" opacity="0.55" />
+    <circle cx="450" cy="495" r="74" opacity="0.85" />
+    <path d="M416 495 C416 476 431 462 450 462 C469 462 484 476 484 495 C484 522 450 544 450 544 C450 544 416 522 416 495 Z" fill="#C5A059" fill-opacity="0.18" />
+  </g>
+
+  <!-- Texte indicatif sans inventer de donnée -->
+  <g text-anchor="middle" fill="#FAF6F0" font-family="Georgia, serif">
+    <text x="450" y="650" font-size="34" letter-spacing="4" fill="#DFC58B">PHOTO DES MARIÉS</text>
+    <text x="450" y="704" font-size="22" font-family="system-ui, sans-serif" fill="#FAF6F0" opacity="0.85">Remplacer par votre photo HD</text>
+    <text x="450" y="746" font-size="19" font-family="monospace" fill="#DFC58B" opacity="0.9">public/images/couple.jpg</text>
+  </g>
+</svg>

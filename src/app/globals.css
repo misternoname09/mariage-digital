@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: rgb(var(--wedding-bg));
+    color: rgb(var(--wedding-text));
+    font-family: var(--font-sans), Inter, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Styles Leaflet propres pour la modale mobile */
+.leaflet-container {
+  font-family: var(--font-sans), Inter, system-ui, sans-serif;
+  background-color: rgb(var(--wedding-surface-alt));
+  z-index: 1;
+}
+
+.wedding-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
