@@ -76,18 +76,25 @@ Un tableau de bord protégé par mot de passe est disponible à l'adresse **`/ad
 - **Informations & Photo** : édition des prénoms, formule, date/heures, lieu, extraction automatique des coordonnées depuis un lien Google Maps, programme de la journée, coordinateur, activation/désactivation des blocs optionnels (*Infos pratiques* et *Cagnotte*), choix du thème (*Vert profond* / *Bordeaux*) et téléversement de la photo des mariés (compressée automatiquement sous 200 Ko).
 - **Partage & Invités VIP** : aperçu du message WhatsApp, téléchargement des affiches PNG et création de liens personnalisés `?invite=<code>`.
 
-### Authentification et persistance
+### Authentification et persistance (Supabase Auth + RLS)
 
-- En développement local sans `ADMIN_PASSWORD`, le mot de passe temporaire est **`admin`** (un bandeau rappelle de le remplacer avant la mise en ligne). Les réglages sont enregistrés localement dans `.data/` (ignoré par Git).
-- En production (Vercel), configurez **`ADMIN_PASSWORD`** dans les variables d'environnement et exécutez les **deux migrations Supabase** (`001_create_rsvp.sql` et `002_create_wedding_settings.sql`).
+- **Supabase Auth (`@supabase/ssr`)** : dès que `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sont renseignés, `src/middleware.ts` et `/admin` exigent une session Supabase Auth vérifiée cryptographiquement par `supabase.auth.getClaims()` avec le rôle **`app_metadata.role = 'admin'`** (jamais `user_metadata`). La connexion se fait sur **`/login`** (e-mail + mot de passe, sans inscription publique).
+- **Politiques RLS** : les deux tables (`rsvp` et `wedding_settings`) bloquent tout accès `anon` et autorisent uniquement `authenticated` lorsque `(auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'`.
+- **Mode secours local (sans Supabase Auth)** : pour les tests Playwright isolés ou un aperçu sans `.env.local`, le mot de passe local est `ADMIN_PASSWORD` (ou `admin` en développement uniquement) et les réglages sont stockés dans `.data/`.
 
-## Configuration Supabase (RSVP + réglages du tableau de bord)
+## Configuration Supabase (RSVP + réglages + Auth)
 
-1. Créez un projet sur Supabase.
-2. Exécutez dans **SQL Editor** :
-   - `supabase/migrations/001_create_rsvp.sql` (table `public.rsvp` + RLS forcée)
-   - `supabase/migrations/002_create_wedding_settings.sql` (table `public.wedding_settings` + RLS forcée pour le tableau de bord `/admin`)
-3. Ajoutez `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, `RSVP_EXPORT_SECRET` et `RSVP_IP_SALT` dans `.env.local` puis dans Vercel.
+1. Exécutez dans **SQL Editor** (déjà appliqué si créé via le plugin Supabase) :
+   - `supabase/migrations/001_create_rsvp.sql` (table `public.rsvp` + RLS admin)
+   - `supabase/migrations/002_create_wedding_settings.sql` (table `public.wedding_settings` + RLS admin)
+2. Créez le compte organisateur dans **Authentication → Users → Add user** (e-mail + mot de passe, cochez *Auto Confirm User*), puis attribuez-lui le rôle `admin` dans `raw_app_meta_data` :
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+   where email = 'votre-email@exemple.com';
+   ```
+   *(Dans **Authentication → Sign In / Providers**, vous pouvez aussi désactiver « Allow new users to sign up ».)*
+3. Copiez vos variables dans `.env.local` puis dans Vercel à partir de `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `RSVP_EXPORT_SECRET`, `RSVP_IP_SALT`).
 
 ### Exporter les réponses RSVP
 

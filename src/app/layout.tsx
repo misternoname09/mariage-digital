@@ -102,8 +102,12 @@ export default async function RootLayout({
       lang={state.config.locale.split('-')[0] || 'fr'}
       className={`${cormorant.variable} ${inter.variable}`}
       style={themeStyle}
+      suppressHydrationWarning
     >
-      <body className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-gold/30 selection:text-accent">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-gold/30 selection:text-accent"
+      >
         <WeddingConfigProvider
           config={state.config}
           photoVersion={state.photoVersion}

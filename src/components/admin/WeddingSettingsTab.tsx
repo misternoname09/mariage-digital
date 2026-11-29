@@ -5,7 +5,6 @@ import {
   ArrowDown,
   ArrowUp,
   Calendar,
-  Camera,
   ExternalLink,
   Heart,
   Loader2,
@@ -15,7 +14,6 @@ import {
   Save,
   Settings,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import type {
   GiftMethod,
@@ -24,6 +22,7 @@ import type {
   WeddingConfig,
 } from '@/config/wedding';
 import type { WeddingOverrides } from '@/lib/wedding-config-schema';
+import { CouplePhotoStudio } from '@/components/admin/CouplePhotoStudio';
 
 interface WeddingSettingsTabProps {
   config: WeddingConfig;
@@ -35,35 +34,6 @@ interface WeddingSettingsTabProps {
     photoVersion: string;
   }) => void;
   onNotify: (msg: string, isError?: boolean) => void;
-}
-
-/**
- * Redimensionne et compresse une image côté navigateur en JPEG <= 200 Ko
- * pour respecter les performances mobiles (LCP < 2,5 s en 4G).
- */
-async function compressImageFile(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const maxDimension = 1400;
-  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas indisponible');
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  // Compression progressive pour rester sous ~200 Ko
-  for (const quality of [0.84, 0.74, 0.64, 0.52]) {
-    const dataUrl = canvas.toDataURL('image/jpeg', quality);
-    if (dataUrl.length < 275_000) {
-      return dataUrl;
-    }
-  }
-  return canvas.toDataURL('image/jpeg', 0.45);
 }
 
 /**
@@ -148,67 +118,6 @@ export function WeddingSettingsTab({
   );
 
   const [saving, setSaving] = useState(false);
-  const [uploadingPhoto, setUploadingPhoto] = useState(false);
-
-  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingPhoto(true);
-    try {
-      const dataUrl = await compressImageFile(file);
-      const res = await fetch('/api/admin/photo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl }),
-      });
-      const payload = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-        hasCouplePhoto?: boolean;
-        photoVersion?: string;
-      } | null;
-
-      if (!res.ok || !payload?.ok) {
-        onNotify(payload?.error ?? 'Upload impossible.', true);
-        return;
-      }
-
-      onSaved({
-        config,
-        hasCouplePhoto: Boolean(payload.hasCouplePhoto),
-        photoVersion: payload.photoVersion ?? String(Date.now()),
-      });
-      onNotify('Photo des mariés enregistrée et optimisée pour mobile.');
-    } catch {
-      onNotify('Impossible de traiter cette image.', true);
-    } finally {
-      setUploadingPhoto(false);
-      e.target.value = '';
-    }
-  };
-
-  const handlePhotoDelete = async () => {
-    if (!window.confirm('Supprimer la photo téléversée ?')) return;
-    setUploadingPhoto(true);
-    try {
-      const res = await fetch('/api/admin/photo', { method: 'DELETE' });
-      const payload = (await res.json().catch(() => null)) as {
-        ok?: boolean;
-        hasCouplePhoto?: boolean;
-        photoVersion?: string;
-      } | null;
-      if (res.ok && payload?.ok) {
-        onSaved({
-          config,
-          hasCouplePhoto: Boolean(payload.hasCouplePhoto),
-          photoVersion: payload.photoVersion ?? String(Date.now()),
-        });
-        onNotify('Photo supprimée.');
-      }
-    } finally {
-      setUploadingPhoto(false);
-    }
-  };
 
   const handleExtractCoords = () => {
     const parsed = parseCoordinatesFromInput(mapsPasteInput);
@@ -393,58 +302,19 @@ export function WeddingSettingsTab({
           </div>
         </div>
 
-        {/* Upload photo */}
-        <div className="mt-5 flex flex-col gap-4 rounded-xl border border-gold/35 bg-ivory p-4 sm:flex-row sm:items-center">
-          <div className="h-28 w-24 shrink-0 overflow-hidden rounded-xl border border-gold/60 bg-accent">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                hasCouplePhoto
-                  ? `/api/couple-photo?v=${encodeURIComponent(photoVersion)}`
-                  : config.couple.photoPlaceholder
-              }
-              alt="Aperçu photo des mariés"
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="flex-1">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-accent">
-              <Camera className="h-4 w-4 text-gold-dark" aria-hidden="true" />
-              <span>Photo des mariés (en-tête, affiche &amp; aperçu WhatsApp)</span>
-            </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Compression automatique en JPEG optimisé (&lt; 200 Ko) pour un chargement rapide en 4G.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 text-xs font-semibold text-ivory hover:bg-accent-dark">
-                {uploadingPhoto ? (
-                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Upload className="h-4 w-4 text-gold-light" aria-hidden="true" />
-                )}
-                <span>{uploadingPhoto ? 'Traitement…' : 'Choisir une photo'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handlePhotoUpload}
-                  disabled={uploadingPhoto}
-                  className="sr-only"
-                />
-              </label>
-              {hasCouplePhoto && (
-                <button
-                  type="button"
-                  onClick={() => void handlePhotoDelete()}
-                  disabled={uploadingPhoto}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Retirer</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        {/* Studio photo : 2 photos (Montage automatique) ou 1 photo ensemble */}
+        <CouplePhotoStudio
+          partner1={partner1}
+          partner2={partner2}
+          accentPreset={accentPreset}
+          hasCouplePhoto={hasCouplePhoto}
+          photoVersion={photoVersion}
+          photoPlaceholder={config.couple.photoPlaceholder}
+          onPhotoUpdated={({ hasCouplePhoto: hasP, photoVersion: pv }) =>
+            onSaved({ config, hasCouplePhoto: hasP, photoVersion: pv })
+          }
+          onNotify={onNotify}
+        />
       </section>
 
       {/* 2. Date & horaires */}

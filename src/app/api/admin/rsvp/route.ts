@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isAdminRequestAuthorized } from '@/lib/admin-auth';
+import { verifyAdminAccess } from '@/lib/admin-auth';
 import { escapeCsvCell, normalizeGuestName } from '@/lib/rsvp-schema';
 import {
   getMockRsvpStore,
@@ -54,10 +54,11 @@ function buildSummary(rows: PublicRsvpRow[]) {
 }
 
 export async function GET(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -66,7 +67,7 @@ export async function GET(request: Request) {
 
   let rows: PublicRsvpRow[] = [];
   let storage: 'supabase' | 'demo' = 'demo';
-  const supabase = getSupabaseAdmin();
+  const supabase = access.supabaseClient ?? getSupabaseAdmin();
 
   if (supabase) {
     storage = 'supabase';
@@ -146,10 +147,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -173,7 +175,7 @@ export async function POST(request: Request) {
 
   const data = parsed.data;
   const normalizedName = normalizeGuestName(data.fullName);
-  const supabase = getSupabaseAdmin();
+  const supabase = access.supabaseClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { data: inserted, error } = await supabase
@@ -244,10 +246,11 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -271,7 +274,7 @@ export async function PATCH(request: Request) {
 
   const { id, attending, phone, message } = parsed.data;
   const guestsCount = attending ? Math.max(1, parsed.data.guestsCount) : 0;
-  const supabase = getSupabaseAdmin();
+  const supabase = access.supabaseClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { data, error } = await supabase
@@ -318,10 +321,11 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -333,7 +337,7 @@ export async function DELETE(request: Request) {
     );
   }
 
-  const supabase = getSupabaseAdmin();
+  const supabase = access.supabaseClient ?? getSupabaseAdmin();
   if (supabase) {
     const { error } = await supabase.from('rsvp').delete().eq('id', id);
     if (error) {

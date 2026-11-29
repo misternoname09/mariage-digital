@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { wedding, type WeddingConfig } from '@/config/wedding';
 import { getSupabaseAdmin, isSupabaseConfigured } from '@/lib/supabase-admin';
 import {
@@ -105,12 +107,11 @@ function decodeDataUrl(dataUrl: string): { buffer: Buffer; contentType: string }
   return { buffer, contentType: mime };
 }
 
-/**
- * Charge la configuration effective du mariage (wedding.ts + surcharges Supabase ou .data local).
- * Ne lit jamais cookies()/headers(), afin de rester compatible avec le build statique Next.js.
- */
-export async function getEffectiveWeddingState(): Promise<EffectiveWeddingState> {
-  const supabase = getSupabaseAdmin();
+async function loadEffectiveWeddingState(
+  authenticatedClient?: SupabaseClient | null
+): Promise<EffectiveWeddingState> {
+  // Privilégie le client authentifié de l'admin (soumis aux politiques RLS) s'il est fourni
+  const supabase = authenticatedClient ?? getSupabaseAdmin();
 
   if (supabase) {
     try {
@@ -166,17 +167,35 @@ export async function getEffectiveWeddingState(): Promise<EffectiveWeddingState>
   };
 }
 
+const getCachedPublicWeddingState = cache(async () =>
+  loadEffectiveWeddingState(null)
+);
+
+/**
+ * Charge la configuration effective du mariage (wedding.ts + surcharges Supabase ou .data local).
+ * Dédupliqué par requête SSR via React `cache()` lorsqu'appelé sans client admin.
+ */
+export async function getEffectiveWeddingState(
+  authenticatedClient?: SupabaseClient | null
+): Promise<EffectiveWeddingState> {
+  if (authenticatedClient) {
+    return loadEffectiveWeddingState(authenticatedClient);
+  }
+  return getCachedPublicWeddingState();
+}
+
 export async function getWeddingConfig(): Promise<WeddingConfig> {
   const state = await getEffectiveWeddingState();
   return state.config;
 }
 
 export async function saveWeddingOverrides(
-  input: WeddingOverrides
+  input: WeddingOverrides,
+  authenticatedClient?: SupabaseClient | null
 ): Promise<EffectiveWeddingState> {
   const validated = weddingOverridesSchema.parse(input);
   const nowIso = new Date().toISOString();
-  const supabase = getSupabaseAdmin();
+  const supabase = authenticatedClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { data: existing } = await supabase
@@ -238,7 +257,7 @@ export async function saveWeddingOverrides(
       throw new Error(`Erreur Supabase wedding_settings : ${error.message}`);
     }
 
-    return getEffectiveWeddingState();
+    return getEffectiveWeddingState(authenticatedClient);
   }
 
   // Stockage local dans .data/wedding-overrides.json (hors Git)
@@ -304,7 +323,10 @@ export async function getCouplePhotoBinary(): Promise<{
 
 const MAX_PHOTO_BYTES = 450 * 1024; // 450 Ko max après compression navigateur
 
-export async function saveCouplePhoto(dataUrl: string): Promise<void> {
+export async function saveCouplePhoto(
+  dataUrl: string,
+  authenticatedClient?: SupabaseClient | null
+): Promise<void> {
   const decoded = decodeDataUrl(dataUrl);
   if (!decoded) {
     throw new Error('Format d’image non supporté (JPEG, PNG ou WebP attendu).');
@@ -314,7 +336,7 @@ export async function saveCouplePhoto(dataUrl: string): Promise<void> {
   }
 
   const nowIso = new Date().toISOString();
-  const supabase = getSupabaseAdmin();
+  const supabase = authenticatedClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { error } = await supabase
@@ -341,9 +363,11 @@ export async function saveCouplePhoto(dataUrl: string): Promise<void> {
   );
 }
 
-export async function deleteCouplePhoto(): Promise<void> {
+export async function deleteCouplePhoto(
+  authenticatedClient?: SupabaseClient | null
+): Promise<void> {
   const nowIso = new Date().toISOString();
-  const supabase = getSupabaseAdmin();
+  const supabase = authenticatedClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { error } = await supabase

@@ -1,5 +1,8 @@
 import crypto from 'node:crypto';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { isSupabaseAuthEnabled } from '@/lib/supabase/env';
+import { getVerifiedSupabaseAdminSession } from '@/lib/supabase/server';
 
 export const ADMIN_COOKIE_NAME = 'wedding_admin_session';
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 jours
@@ -14,15 +17,26 @@ function getConfiguredAdminSecret(): string | null {
 }
 
 export function isDevFallbackPasswordActive(): boolean {
-  return !getConfiguredAdminSecret() && process.env.NODE_ENV !== 'production';
+  return (
+    !isSupabaseAuthEnabled() &&
+    !getConfiguredAdminSecret() &&
+    process.env.NODE_ENV !== 'production'
+  );
 }
 
 export function isAdminAuthConfigured(): boolean {
-  return Boolean(getConfiguredAdminSecret()) || isDevFallbackPasswordActive();
+  return (
+    isSupabaseAuthEnabled() ||
+    Boolean(getConfiguredAdminSecret()) ||
+    isDevFallbackPasswordActive()
+  );
 }
 
 function getEffectiveSecret(): string | null {
-  return getConfiguredAdminSecret() ?? (isDevFallbackPasswordActive() ? DEV_FALLBACK_PASSWORD : null);
+  return (
+    getConfiguredAdminSecret() ??
+    (isDevFallbackPasswordActive() ? DEV_FALLBACK_PASSWORD : null)
+  );
 }
 
 function sha256(value: string): Buffer {
@@ -82,25 +96,67 @@ export function getAdminCookieOptions() {
   };
 }
 
+export interface AdminAccessResult {
+  authorized: boolean;
+  authenticated: boolean;
+  forbidden: boolean;
+  mode: 'supabase' | 'local';
+  email: string | null;
+  supabaseClient: SupabaseClient | null;
+}
+
 /**
- * Vérifie l'authentification admin soit via le cookie de session HttpOnly,
- * soit via un en-tête Authorization: Bearer <ADMIN_PASSWORD | RSVP_EXPORT_SECRET>.
+ * Vérifie l'accès administrateur :
+ * 1. En-tête `Authorization: Bearer <ADMIN_PASSWORD | RSVP_EXPORT_SECRET>` (pour scripts/CI).
+ * 2. Si Supabase Auth est configuré : vérification cryptographique `getClaims()` + `app_metadata.role === 'admin'`.
+ * 3. Sinon (mode local / tests Playwright sans Supabase) : cookie HttpOnly signé HMAC.
  */
-export function isAdminRequestAuthorized(request?: Request): boolean {
+export async function verifyAdminAccess(
+  request?: Request
+): Promise<AdminAccessResult> {
   if (request) {
     const authHeader = request.headers.get('authorization') ?? '';
     if (authHeader.startsWith('Bearer ')) {
       const provided = authHeader.slice('Bearer '.length).trim();
       if (verifyAdminPassword(provided)) {
-        return true;
+        return {
+          authorized: true,
+          authenticated: true,
+          forbidden: false,
+          mode: isSupabaseAuthEnabled() ? 'supabase' : 'local',
+          email: null,
+          supabaseClient: null,
+        };
       }
     }
   }
 
+  if (isSupabaseAuthEnabled()) {
+    const session = await getVerifiedSupabaseAdminSession();
+    return {
+      authorized: session.authenticated && session.isAdmin,
+      authenticated: session.authenticated,
+      forbidden: session.authenticated && !session.isAdmin,
+      mode: 'supabase',
+      email: session.email,
+      supabaseClient: session.isAdmin ? session.supabase : null,
+    };
+  }
+
+  let cookieValid = false;
   try {
     const token = cookies().get(ADMIN_COOKIE_NAME)?.value;
-    return verifyAdminSessionToken(token);
+    cookieValid = verifyAdminSessionToken(token);
   } catch {
-    return false;
+    cookieValid = false;
   }
+
+  return {
+    authorized: cookieValid,
+    authenticated: cookieValid,
+    forbidden: false,
+    mode: 'local',
+    email: null,
+    supabaseClient: null,
+  };
 }

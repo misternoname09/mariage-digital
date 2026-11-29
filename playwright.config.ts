@@ -46,6 +46,11 @@ export default defineConfig({
       ADMIN_PASSWORD: 'playwright-admin-pass',
       RSVP_RATE_LIMIT_MAX: '50',
       NEXT_PUBLIC_SITE_URL: 'https://exemple-mariage.vercel.app',
+      NEXT_PUBLIC_SUPABASE_URL: '',
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '',
+      SUPABASE_URL: '',
+      SUPABASE_SECRET_KEY: '',
+      SUPABASE_SERVICE_ROLE_KEY: '',
     },
   },
 });

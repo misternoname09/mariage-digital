@@ -5,11 +5,13 @@ import {
   createAdminSessionToken,
   getAdminCookieOptions,
   isAdminAuthConfigured,
-  isAdminRequestAuthorized,
   isDevFallbackPasswordActive,
+  verifyAdminAccess,
   verifyAdminPassword,
 } from '@/lib/admin-auth';
 import { checkRateLimit, extractClientIp, hashClientIp } from '@/lib/rate-limit';
+import { isSupabaseAuthEnabled } from '@/lib/supabase/env';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,9 +26,13 @@ const loginSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const access = await verifyAdminAccess(request);
   return NextResponse.json(
     {
-      authenticated: isAdminRequestAuthorized(request),
+      authenticated: access.authorized,
+      forbidden: access.forbidden,
+      mode: access.mode,
+      email: access.email,
       configured: isAdminAuthConfigured(),
       devFallbackActive: isDevFallbackPasswordActive(),
     },
@@ -35,12 +41,22 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (isSupabaseAuthEnabled()) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'Ce site utilise Supabase Auth : connectez-vous depuis /login avec votre e-mail organisateur.',
+      },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
   if (!isAdminAuthConfigured()) {
     return NextResponse.json(
       {
         ok: false,
         error:
-          'Aucun mot de passe administrateur configuré. Définissez ADMIN_PASSWORD dans les variables d’environnement Vercel.',
+          'Aucun mot de passe administrateur configuré. Configurez Supabase Auth ou ADMIN_PASSWORD.',
       },
       { status: 503, headers: NO_STORE_HEADERS }
     );
@@ -109,6 +125,13 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  if (isSupabaseAuthEnabled()) {
+    const supabase = createSupabaseServerClient();
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+  }
+
   const response = NextResponse.json(
     { ok: true },
     { status: 200, headers: NO_STORE_HEADERS }

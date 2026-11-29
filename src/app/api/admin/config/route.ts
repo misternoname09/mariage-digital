@@ -1,6 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
-import { isAdminRequestAuthorized } from '@/lib/admin-auth';
+import { verifyAdminAccess } from '@/lib/admin-auth';
 import {
   listRemainingTodos,
   weddingOverridesSchema,
@@ -19,14 +19,15 @@ const NO_STORE_HEADERS = {
 };
 
 export async function GET(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
-  const state = await getEffectiveWeddingState();
+  const state = await getEffectiveWeddingState(access.supabaseClient);
   return NextResponse.json(
     {
       ok: true,
@@ -42,10 +43,11 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -75,7 +77,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const updated = await saveWeddingOverrides(parsed.data);
+    const updated = await saveWeddingOverrides(parsed.data, access.supabaseClient);
     revalidatePath('/', 'layout');
     return NextResponse.json(
       {

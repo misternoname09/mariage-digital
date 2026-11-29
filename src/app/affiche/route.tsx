@@ -44,8 +44,8 @@ export async function GET(request: Request) {
   const cityLabel = getVenueCityCountry(wedding);
   const initials = getCoupleInitials(wedding);
 
-  const photoBoxWidth = isStory ? 660 : 540;
-  const photoBoxHeight = isStory ? 840 : 560;
+  const photoBoxWidth = isStory ? 660 : 512;
+  const photoBoxHeight = isStory ? 825 : 640;
 
   const response = new ImageResponse(
     (

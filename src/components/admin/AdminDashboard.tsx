@@ -16,6 +16,7 @@ import {
 import type { WeddingConfig } from '@/config/wedding';
 import type { RemainingTodoItem } from '@/lib/wedding-config-schema';
 import { getCoupleDisplayNames } from '@/lib/wedding-helpers';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { AdminLogin } from '@/components/admin/AdminLogin';
 import {
   RsvpManagerTab,
@@ -25,10 +26,12 @@ import {
 import { WeddingSettingsTab } from '@/components/admin/WeddingSettingsTab';
 import { ShareAndGuestsTab } from '@/components/admin/ShareAndGuestsTab';
 
-interface AdminDashboardProps {
+export interface AdminDashboardProps {
   initialAuthenticated: boolean;
   authConfigured: boolean;
   devFallbackActive: boolean;
+  authMode?: 'supabase' | 'local';
+  adminEmail?: string | null;
 }
 
 type AdminTab = 'rsvp' | 'settings' | 'share';
@@ -37,6 +40,8 @@ export function AdminDashboard({
   initialAuthenticated,
   authConfigured,
   devFallbackActive,
+  authMode = 'local',
+  adminEmail = null,
 }: AdminDashboardProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [activeTab, setActiveTab] = useState<AdminTab>('rsvp');
@@ -118,6 +123,15 @@ export function AdminDashboard({
   }, [authenticated, loadAll]);
 
   const handleLogout = async () => {
+    if (authMode === 'supabase') {
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      await fetch('/api/admin/auth', { method: 'DELETE' });
+      window.location.assign('/login');
+      return;
+    }
     await fetch('/api/admin/auth', { method: 'DELETE' });
     setAuthenticated(false);
     setConfig(null);
@@ -150,6 +164,11 @@ export function AdminDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {adminEmail && (
+              <span className="hidden items-center rounded-full border border-gold/35 bg-accent-dark/50 px-3 py-1.5 text-[11px] text-ivory/85 md:inline-flex">
+                {adminEmail}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-accent-dark/60 px-3 py-1.5 text-[11px] font-medium text-gold-light">
               <Database className="h-3.5 w-3.5" aria-hidden="true" />
               <span>

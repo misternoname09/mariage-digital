@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { isAdminRequestAuthorized } from '@/lib/admin-auth';
+import { verifyAdminAccess } from '@/lib/admin-auth';
 import {
   deleteCouplePhoto,
   getEffectiveWeddingState,
@@ -21,10 +21,11 @@ const photoBodySchema = z.object({
 });
 
 export async function POST(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
@@ -47,9 +48,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    await saveCouplePhoto(parsed.data.dataUrl);
+    await saveCouplePhoto(parsed.data.dataUrl, access.supabaseClient);
     revalidatePath('/', 'layout');
-    const state = await getEffectiveWeddingState();
+    const state = await getEffectiveWeddingState(access.supabaseClient);
     return NextResponse.json(
       {
         ok: true,
@@ -69,17 +70,18 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!isAdminRequestAuthorized(request)) {
+  const access = await verifyAdminAccess(request);
+  if (!access.authorized) {
     return NextResponse.json(
-      { ok: false, error: 'Accès non autorisé.' },
-      { status: 401, headers: NO_STORE_HEADERS }
+      { ok: false, error: access.forbidden ? 'Rôle admin requis.' : 'Accès non autorisé.' },
+      { status: access.forbidden ? 403 : 401, headers: NO_STORE_HEADERS }
     );
   }
 
   try {
-    await deleteCouplePhoto();
+    await deleteCouplePhoto(access.supabaseClient);
     revalidatePath('/', 'layout');
-    const state = await getEffectiveWeddingState();
+    const state = await getEffectiveWeddingState(access.supabaseClient);
     return NextResponse.json(
       {
         ok: true,

@@ -61,7 +61,7 @@ function PosterPreview({
           sizes="(max-width: 480px) 180px, 240px"
           unoptimized
           onError={onImageError}
-          className="object-cover object-center"
+          className="object-cover object-top"
         />
       </div>
 

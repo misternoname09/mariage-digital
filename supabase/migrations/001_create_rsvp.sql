@@ -1,7 +1,10 @@
 -- ============================================================================
 -- Migration 001 : Table RSVP pour le faire-part de mariage digital
--- Sécurité : Row Level Security (RLS) activée, aucun accès public/anonyme.
--- Seule l'API Next.js (clé service_role côté serveur) lit et écrit dans cette table.
+-- Sécurité : Row Level Security (RLS) activée et forcée.
+-- - Aucun accès public/anonyme (anon révoqué) : les invités passent uniquement
+--   par POST /api/rsvp (validation Zod, honeypot, rate-limit, anti-doublon).
+-- - Seuls les utilisateurs Supabase Auth avec app_metadata.role = 'admin'
+--   (ou le serveur avec clé secrète/service_role) peuvent lire/gérer les RSVP.
 -- ============================================================================
 
 create extension if not exists pgcrypto;
@@ -27,10 +30,11 @@ create unique index if not exists rsvp_normalized_name_unique_idx
 create index if not exists rsvp_created_at_idx
   on public.rsvp (created_at desc);
 
--- Mise à jour automatique de updated_at
+-- Mise à jour automatique de updated_at (search_path verrouillé)
 create or replace function public.set_rsvp_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -48,5 +52,35 @@ create trigger trg_rsvp_updated_at
 alter table public.rsvp enable row level security;
 alter table public.rsvp force row level security;
 
--- Aucune politique publique : révocation explicite des droits anon / authenticated
+-- Aucun droit pour anon / public ; droits strictement limités à SELECT/INSERT/UPDATE/DELETE pour authenticated (filtré par RLS admin)
 revoke all on table public.rsvp from anon, authenticated, public;
+grant select, insert, update, delete on table public.rsvp to authenticated;
+
+drop policy if exists "rsvp_admin_select" on public.rsvp;
+create policy "rsvp_admin_select"
+  on public.rsvp
+  for select
+  to authenticated
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "rsvp_admin_insert" on public.rsvp;
+create policy "rsvp_admin_insert"
+  on public.rsvp
+  for insert
+  to authenticated
+  with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "rsvp_admin_update" on public.rsvp;
+create policy "rsvp_admin_update"
+  on public.rsvp
+  for update
+  to authenticated
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin')
+  with check (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
+
+drop policy if exists "rsvp_admin_delete" on public.rsvp;
+create policy "rsvp_admin_delete"
+  on public.rsvp
+  for delete
+  to authenticated
+  using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
