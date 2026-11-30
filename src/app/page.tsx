@@ -1,5 +1,6 @@
 import React from 'react';
 import { getEffectiveWeddingState } from '@/lib/wedding-store';
+import { getPublishedWishes } from '@/lib/wishes';
 import { Hero } from '@/components/Hero';
 import { Affiche } from '@/components/Affiche';
 import { CompteARebours } from '@/components/CompteARebours';
@@ -8,6 +9,7 @@ import { Lieu } from '@/components/Lieu';
 import { Programme } from '@/components/Programme';
 import { InfosPratiques } from '@/components/InfosPratiques';
 import { Rsvp } from '@/components/Rsvp';
+import { MurDeVoeux } from '@/components/MurDeVoeux';
 import { Footer } from '@/components/Footer';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +21,10 @@ interface HomePageProps {
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const { config, hasCouplePhoto } = await getEffectiveWeddingState();
+  const [{ config, hasCouplePhoto }, publishedWishes] = await Promise.all([
+    getEffectiveWeddingState(),
+    getPublishedWishes(),
+  ]);
 
   // Phase 2 optionnelle : lien personnalisé ?invite=<code>
   const rawInvite = Array.isArray(searchParams?.invite)
@@ -45,14 +50,17 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       {/* Bloc 5 : Lieu cliquable -> modale carte Leaflet + liens GPS */}
       <Lieu />
 
-      {/* Bloc 6 : Programme de la journée */}
-      <Programme config={config} />
+      {/* Bloc 6 : Programme de la journée (avec carte GPS cliquable par étape si renseignée) */}
+      <Programme />
 
       {/* Bloc 7 : Informations pratiques, cagnotte et contact WhatsApp */}
       <InfosPratiques />
 
       {/* Bloc 8 : Confirmation de présence (RSVP) */}
       <Rsvp inviteCode={inviteCode || undefined} guest={guest} />
+
+      {/* Bloc optionnel : Mur de prières & vœux approuvés depuis /admin */}
+      <MurDeVoeux wishes={publishedWishes} />
 
       {/* Bloc 9 : Pied de page et partage WhatsApp */}
       <Footer />

@@ -19,6 +19,10 @@ export interface ScheduleStep {
   title: string;
   location: string;
   description?: string;
+  address?: string;
+  landmark?: string;
+  lat?: number | string;
+  lng?: number | string;
 }
 
 export interface GiftMethod {
@@ -39,6 +43,8 @@ export interface WeddingConfig {
   couple: {
     partner1: string;
     partner2: string;
+    /** Calligraphie ou invocation discrète au-dessus de la formule (ex. Bismillah) */
+    invocation?: string;
     invitationFormula: string;
     photo: string;
     photoPlaceholder: string;
@@ -176,6 +182,11 @@ export interface WeddingConfig {
     schedule: {
       sectionTitle: string;
       sectionSubtitle: string;
+      openStepMap: string;
+    };
+    wishes: {
+      sectionTitle: string;
+      sectionSubtitle: string;
     };
     practical: {
       sectionTitle: string;
@@ -245,6 +256,7 @@ export const wedding: WeddingConfig = {
   couple: {
     partner1: 'TODO_PRENOM_1',
     partner2: 'TODO_PRENOM_2',
+    invocation: '',
     invitationFormula: 'TODO_FORMULE',
     photo: '/images/couple.jpg',
     photoPlaceholder: '/images/couple-placeholder.svg',
@@ -419,6 +431,11 @@ export const wedding: WeddingConfig = {
     schedule: {
       sectionTitle: 'Programme de la journée',
       sectionSubtitle: 'Les temps forts de notre célébration',
+      openStepMap: 'Voir la carte et l’itinéraire',
+    },
+    wishes: {
+      sectionTitle: 'Prières & Vœux des proches',
+      sectionSubtitle: 'Vos bénédictions et mots d’affection pour les mariés',
     },
     practical: {
       sectionTitle: 'Informations pratiques',

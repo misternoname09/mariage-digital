@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Check, Copy, ExternalLink, MapPin, Navigation, X } from 'lucide-react';
 import {
-  buildWeddingNavigationLinks,
+  buildNavigationLinks,
   detectMobilePlatform,
   type MobilePlatform,
 } from '@/lib/navigation';
@@ -12,6 +12,7 @@ import {
   getValidatedCoordinates,
   getVenueFullAddress,
   isTodoValue,
+  parseCoordinate,
 } from '@/lib/wedding-helpers';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
@@ -24,21 +25,69 @@ const LeafletMap = dynamic(() => import('@/components/LeafletMap'), {
   ),
 });
 
+export interface LocationTarget {
+  name: string;
+  address?: string;
+  landmark?: string;
+  lat: number | string;
+  lng: number | string;
+  subtitle?: string;
+}
+
 interface LocationModalProps {
   open: boolean;
   onClose: () => void;
+  venueOverride?: LocationTarget | null;
 }
 
-export function LocationModal({ open, onClose }: LocationModalProps) {
+export function LocationModal({
+  open,
+  onClose,
+  venueOverride = null,
+}: LocationModalProps) {
   const wedding = useWeddingConfig();
   const [platform, setPlatform] = useState<MobilePlatform>('other');
   const [copied, setCopied] = useState(false);
 
-  const coords = useMemo(() => getValidatedCoordinates(wedding), [wedding]);
-  const fullAddress = useMemo(() => getVenueFullAddress(wedding), [wedding]);
+  const resolvedVenue = useMemo(() => {
+    if (venueOverride) {
+      const latNum = parseCoordinate(venueOverride.lat);
+      const lngNum = parseCoordinate(venueOverride.lng);
+      const valid =
+        latNum !== null &&
+        lngNum !== null &&
+        latNum >= -90 &&
+        latNum <= 90 &&
+        lngNum >= -180 &&
+        lngNum <= 180
+          ? { lat: latNum, lng: lngNum }
+          : null;
+
+      return {
+        name: venueOverride.name,
+        subtitle: venueOverride.subtitle,
+        address: venueOverride.address ?? '',
+        landmark: venueOverride.landmark ?? '',
+        rawLat: venueOverride.lat,
+        rawLng: venueOverride.lng,
+        coords: valid,
+      };
+    }
+
+    return {
+      name: wedding.venue.name,
+      subtitle: undefined,
+      address: getVenueFullAddress(wedding),
+      landmark: wedding.venue.landmark,
+      rawLat: wedding.venue.lat,
+      rawLng: wedding.venue.lng,
+      coords: getValidatedCoordinates(wedding),
+    };
+  }, [venueOverride, wedding]);
+
   const showLandmark =
-    Boolean(wedding.venue.landmark) &&
-    (isTodoValue(wedding.venue.address) || !isTodoValue(wedding.venue.landmark));
+    Boolean(resolvedVenue.landmark) &&
+    (isTodoValue(resolvedVenue.address) || !isTodoValue(resolvedVenue.landmark));
 
   useEffect(() => {
     setPlatform(detectMobilePlatform());
@@ -58,16 +107,23 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
   }, [open, onClose]);
 
   const navLinks = useMemo(
-    () => buildWeddingNavigationLinks(platform, wedding),
-    [platform, wedding]
+    () =>
+      buildNavigationLinks({
+        lat: resolvedVenue.coords ? resolvedVenue.coords.lat : resolvedVenue.rawLat,
+        lng: resolvedVenue.coords ? resolvedVenue.coords.lng : resolvedVenue.rawLng,
+        venueName: resolvedVenue.name,
+        platform,
+        labels: wedding.texts.venue.navApps,
+      }),
+    [platform, resolvedVenue, wedding.texts.venue.navApps]
   );
 
   if (!open) return null;
 
   const addressToCopy = [
-    wedding.venue.name,
-    fullAddress,
-    showLandmark ? wedding.venue.landmark : '',
+    resolvedVenue.name,
+    resolvedVenue.address,
+    showLandmark ? resolvedVenue.landmark : '',
   ]
     .filter(Boolean)
     .join(' — ');
@@ -109,12 +165,14 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <MapPin className="h-5 w-5 text-gold-dark" aria-hidden="true" />
-            <h3
-              id="location-modal-title"
-              className="font-serif text-2xl font-semibold text-accent"
-            >
-              {wedding.texts.venue.modalTitle}
-            </h3>
+            <div>
+              <h3
+                id="location-modal-title"
+                className="font-serif text-2xl font-semibold text-accent"
+              >
+                {resolvedVenue.subtitle || wedding.texts.venue.modalTitle}
+              </h3>
+            </div>
           </div>
           <button
             type="button"
@@ -127,12 +185,12 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
         </div>
 
         {/* Carte Leaflet ou état en attente des coordonnées exactes */}
-        {coords ? (
+        {resolvedVenue.coords ? (
           <LeafletMap
-            lat={coords.lat}
-            lng={coords.lng}
-            venueName={wedding.venue.name}
-            address={fullAddress}
+            lat={resolvedVenue.coords.lat}
+            lng={resolvedVenue.coords.lng}
+            venueName={resolvedVenue.name}
+            address={resolvedVenue.address}
           />
         ) : (
           <div className="flex h-44 w-full flex-col items-center justify-center rounded-xl border border-dashed border-gold bg-surface-alt px-5 text-center">
@@ -141,8 +199,8 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
               {wedding.texts.venue.mapPendingCoords}
             </p>
             <p className="mt-1 text-xs text-ink-muted">
-              {wedding.texts.venue.coordinatesLabel} : {String(wedding.venue.lat)},{' '}
-              {String(wedding.venue.lng)}
+              {wedding.texts.venue.coordinatesLabel} : {String(resolvedVenue.rawLat)},{' '}
+              {String(resolvedVenue.rawLng)}
             </p>
           </div>
         )}
@@ -150,22 +208,22 @@ export function LocationModal({ open, onClose }: LocationModalProps) {
         {/* Informations d'adresse et repère */}
         <div className="mt-4 rounded-xl border border-gold/40 bg-surface p-4 text-left">
           <p className="font-serif text-xl font-semibold text-accent">
-            {wedding.venue.name}
+            {resolvedVenue.name}
           </p>
-          {fullAddress && (
-            <p className="mt-1 text-sm text-ink-muted">{fullAddress}</p>
+          {resolvedVenue.address && (
+            <p className="mt-1 text-sm text-ink-muted">{resolvedVenue.address}</p>
           )}
           {showLandmark && (
             <p className="mt-2 rounded-lg bg-ivory px-3 py-2 text-xs text-ink">
               <span className="font-semibold text-gold-dark">
                 {wedding.texts.venue.landmarkLabel} :{' '}
               </span>
-              {wedding.venue.landmark}
+              {resolvedVenue.landmark}
             </p>
           )}
-          {coords && (
+          {resolvedVenue.coords && (
             <p className="mt-2 font-mono text-xs text-ink-muted">
-              {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+              {resolvedVenue.coords.lat.toFixed(5)}, {resolvedVenue.coords.lng.toFixed(5)}
             </p>
           )}
 

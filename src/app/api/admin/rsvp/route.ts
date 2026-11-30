@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyAdminAccess } from '@/lib/admin-auth';
@@ -34,13 +35,17 @@ const manualRsvpSchema = z
 
 const updateRsvpSchema = z.object({
   id: z.string().min(1),
-  attending: z.boolean(),
-  guestsCount: z.coerce.number().int().min(0).max(20),
-  phone: z.string().trim().max(30).optional().default(''),
-  message: z.string().trim().max(500).optional().default(''),
+  attending: z.boolean().optional(),
+  guestsCount: z.coerce.number().int().min(0).max(20).optional(),
+  phone: z.string().trim().max(30).optional(),
+  message: z.string().trim().max(500).optional(),
+  isPublishedWish: z.boolean().optional(),
 });
 
 type PublicRsvpRow = Omit<RsvpRecord, 'ip_hash' | 'normalized_name'>;
+
+const RSVP_SELECT_FIELDS =
+  'id, full_name, attending, guests_count, phone, message, invite_code, is_published_wish, created_at';
 
 function buildSummary(rows: PublicRsvpRow[]) {
   const attendingRows = rows.filter((r) => r.attending);
@@ -50,6 +55,7 @@ function buildSummary(rows: PublicRsvpRow[]) {
     attendingResponses: attendingRows.length,
     declinedResponses: declinedRows.length,
     totalGuestsConfirmed: attendingRows.reduce((sum, r) => sum + r.guests_count, 0),
+    publishedWishes: rows.filter((r) => Boolean(r.is_published_wish)).length,
   };
 }
 
@@ -73,7 +79,7 @@ export async function GET(request: Request) {
     storage = 'supabase';
     const { data, error } = await supabase
       .from('rsvp')
-      .select('id, full_name, attending, guests_count, phone, message, invite_code, created_at')
+      .select(RSVP_SELECT_FIELDS)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -86,16 +92,29 @@ export async function GET(request: Request) {
   } else if (isMockModeEnabled()) {
     rows = [...getMockRsvpStore()]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(({ id, full_name, attending, guests_count, phone, message, invite_code, created_at }) => ({
-        id,
-        full_name,
-        attending,
-        guests_count,
-        phone,
-        message,
-        invite_code,
-        created_at,
-      }));
+      .map(
+        ({
+          id,
+          full_name,
+          attending,
+          guests_count,
+          phone,
+          message,
+          invite_code,
+          is_published_wish,
+          created_at,
+        }) => ({
+          id,
+          full_name,
+          attending,
+          guests_count,
+          phone,
+          message,
+          invite_code,
+          is_published_wish: Boolean(is_published_wish),
+          created_at,
+        })
+      );
   } else {
     return NextResponse.json(
       { ok: false, error: 'Supabase non configuré.' },
@@ -111,6 +130,7 @@ export async function GET(request: Request) {
       'Nombre de personnes',
       'Téléphone',
       'Message',
+      'Vœu publié',
       'Code invité',
     ].join(',');
     const lines = rows.map((row) =>
@@ -121,6 +141,7 @@ export async function GET(request: Request) {
         escapeCsvCell(row.guests_count),
         escapeCsvCell(row.phone ?? ''),
         escapeCsvCell(row.message ?? ''),
+        escapeCsvCell(row.is_published_wish ? 'Oui' : 'Non'),
         escapeCsvCell(row.invite_code ?? ''),
       ].join(',')
     );
@@ -188,9 +209,10 @@ export async function POST(request: Request) {
         phone: data.phone || null,
         message: data.message || null,
         invite_code: data.inviteCode || 'admin',
+        is_published_wish: false,
         ip_hash: 'admin-manual',
       })
-      .select('id, full_name, attending, guests_count, phone, message, invite_code, created_at')
+      .select(RSVP_SELECT_FIELDS)
       .single();
 
     if (error) {
@@ -229,6 +251,7 @@ export async function POST(request: Request) {
       phone: data.phone || null,
       message: data.message || null,
       invite_code: data.inviteCode || 'admin',
+      is_published_wish: false,
       ip_hash: 'admin-manual',
       created_at: new Date().toISOString(),
     };
@@ -272,21 +295,42 @@ export async function PATCH(request: Request) {
     );
   }
 
-  const { id, attending, phone, message } = parsed.data;
-  const guestsCount = attending ? Math.max(1, parsed.data.guestsCount) : 0;
+  const { id, attending, guestsCount, phone, message, isPublishedWish } = parsed.data;
+  const updatePayload: Record<string, unknown> = {};
+
+  if (attending !== undefined) {
+    updatePayload.attending = attending;
+    updatePayload.guests_count = attending
+      ? Math.max(1, guestsCount ?? 1)
+      : 0;
+  } else if (guestsCount !== undefined) {
+    updatePayload.guests_count = guestsCount;
+  }
+  if (phone !== undefined) {
+    updatePayload.phone = phone || null;
+  }
+  if (message !== undefined) {
+    updatePayload.message = message || null;
+  }
+  if (isPublishedWish !== undefined) {
+    updatePayload.is_published_wish = isPublishedWish;
+  }
+
+  if (Object.keys(updatePayload).length === 0) {
+    return NextResponse.json(
+      { ok: false, error: 'Aucune modification fournie.' },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const supabase = access.supabaseClient ?? getSupabaseAdmin();
 
   if (supabase) {
     const { data, error } = await supabase
       .from('rsvp')
-      .update({
-        attending,
-        guests_count: guestsCount,
-        phone: phone || null,
-        message: message || null,
-      })
+      .update(updatePayload)
       .eq('id', id)
-      .select('id, full_name, attending, guests_count, phone, message, invite_code, created_at')
+      .select(RSVP_SELECT_FIELDS)
       .single();
 
     if (error) {
@@ -295,7 +339,11 @@ export async function PATCH(request: Request) {
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
-    return NextResponse.json({ ok: true, response: data }, { status: 200, headers: NO_STORE_HEADERS });
+    revalidatePath('/', 'layout');
+    return NextResponse.json(
+      { ok: true, response: data },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
   }
 
   if (isMockModeEnabled()) {
@@ -307,11 +355,18 @@ export async function PATCH(request: Request) {
         { status: 404, headers: NO_STORE_HEADERS }
       );
     }
-    entry.attending = attending;
-    entry.guests_count = guestsCount;
-    entry.phone = phone || null;
-    entry.message = message || null;
-    return NextResponse.json({ ok: true, response: entry }, { status: 200, headers: NO_STORE_HEADERS });
+    if (attending !== undefined) {
+      entry.attending = attending;
+      entry.guests_count = attending ? Math.max(1, guestsCount ?? 1) : 0;
+    }
+    if (phone !== undefined) entry.phone = phone || null;
+    if (message !== undefined) entry.message = message || null;
+    if (isPublishedWish !== undefined) entry.is_published_wish = isPublishedWish;
+    revalidatePath('/', 'layout');
+    return NextResponse.json(
+      { ok: true, response: entry },
+      { status: 200, headers: NO_STORE_HEADERS }
+    );
   }
 
   return NextResponse.json(
@@ -346,6 +401,7 @@ export async function DELETE(request: Request) {
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
@@ -359,6 +415,7 @@ export async function DELETE(request: Request) {
       );
     }
     store.splice(index, 1);
+    revalidatePath('/', 'layout');
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 

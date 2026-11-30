@@ -30,6 +30,10 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   const showFormula =
     !isTodoValue(wedding.couple.invitationFormula) ||
     wedding.couple.invitationFormula.startsWith('TODO_');
+  const invocationText = wedding.couple.invocation?.trim() ?? '';
+  const showInvocation = Boolean(invocationText) && !isTodoValue(invocationText);
+  const showLandmark =
+    Boolean(wedding.venue.landmark) && !isTodoValue(wedding.venue.landmark);
 
   return (
     <header
@@ -113,14 +117,34 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
           <p className="text-lg font-medium tracking-wide text-ivory">
             {formattedDate.fullDate}
           </p>
-          <p className="mt-1 text-sm text-ivory/80">
+          <p className="mt-1 text-sm font-medium text-ivory/90">
             {wedding.venue.name} · {wedding.venue.city}
           </p>
-
-          {showFormula && (
-            <p className="mt-5 rounded-2xl border border-gold/30 bg-black/25 px-4 py-3.5 text-sm leading-relaxed text-ivory/95 backdrop-blur-sm">
-              {wedding.couple.invitationFormula}
+          {showLandmark && (
+            <p className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-black/25 px-3 py-1 text-xs text-gold-light">
+              <span>{wedding.texts.venue.landmarkLabel} : {wedding.venue.landmark}</span>
             </p>
+          )}
+
+          {(showInvocation || showFormula) && (
+            <div className="mt-5 w-full rounded-2xl border border-gold/35 bg-black/30 px-5 py-4 backdrop-blur-sm">
+              {showInvocation && (
+                <div className="mb-3 flex flex-col items-center">
+                  <p
+                    dir="auto"
+                    className="font-serif text-xl font-medium tracking-wide text-gold-light sm:text-2xl"
+                  >
+                    {invocationText}
+                  </p>
+                  <div className="mt-2 h-px w-16 bg-gold/55" aria-hidden="true" />
+                </div>
+              )}
+              {showFormula && (
+                <p className="whitespace-pre-line text-[15px] leading-relaxed text-ivory/95">
+                  {wedding.couple.invitationFormula}
+                </p>
+              )}
+            </div>
           )}
 
           <a

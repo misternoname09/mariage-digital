@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Sparkles,
   Trash2,
   UserCheck,
   UserX,
@@ -25,6 +26,7 @@ export interface AdminRsvpRow {
   phone: string | null;
   message: string | null;
   invite_code: string | null;
+  is_published_wish?: boolean;
   created_at: string;
 }
 
@@ -33,6 +35,7 @@ export interface AdminRsvpSummary {
   attendingResponses: number;
   declinedResponses: number;
   totalGuestsConfirmed: number;
+  publishedWishes?: number;
 }
 
 interface RsvpManagerTabProps {
@@ -71,6 +74,35 @@ export function RsvpManagerTab({
   const [editPhone, setEditPhone] = useState('');
   const [editMessage, setEditMessage] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [togglingWishId, setTogglingWishId] = useState<string | null>(null);
+
+  const handleToggleWish = async (row: AdminRsvpRow) => {
+    setTogglingWishId(row.id);
+    const nextState = !row.is_published_wish;
+    try {
+      const res = await fetch('/api/admin/rsvp', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: row.id,
+          isPublishedWish: nextState,
+        }),
+      });
+      const payload = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !payload?.ok) {
+        onNotify(payload?.error ?? 'Mise à jour impossible.', true);
+        return;
+      }
+      onNotify(
+        nextState
+          ? `Vœu de ${row.full_name} publié sur le faire-part !`
+          : `Vœu de ${row.full_name} retiré du mur.`
+      );
+      await onRefresh();
+    } finally {
+      setTogglingWishId(null);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -491,9 +523,30 @@ export function RsvpManagerTab({
                 </div>
 
                 {row.message && !isEditing && (
-                  <p className="mt-3 rounded-xl bg-ivory px-3.5 py-2.5 text-sm italic text-ink">
-                    « {row.message} »
-                  </p>
+                  <div className="mt-3 rounded-xl bg-ivory px-3.5 py-2.5">
+                    <p className="whitespace-pre-line text-sm italic text-ink">
+                      « {row.message} »
+                    </p>
+                    <div className="mt-2 flex items-center justify-end">
+                      <button
+                        type="button"
+                        disabled={togglingWishId === row.id}
+                        onClick={() => void handleToggleWish(row)}
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
+                          row.is_published_wish
+                            ? 'bg-accent text-ivory hover:bg-accent-dark'
+                            : 'border border-gold bg-surface text-accent hover:bg-surface-alt'
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-gold-light" aria-hidden="true" />
+                        <span>
+                          {row.is_published_wish
+                            ? 'Publié sur le mur ✓ (Retirer)'
+                            : 'Publier sur le mur de vœux'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
                 )}
 
                 {isEditing && (

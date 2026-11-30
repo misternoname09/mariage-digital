@@ -2,11 +2,17 @@ import { z } from 'zod';
 import { wedding, type WeddingConfig } from '@/config/wedding';
 import { isTodoValue } from '@/lib/wedding-helpers';
 
+const coordSchema = z.union([z.number(), z.string().trim().max(40)]);
+
 const scheduleStepSchema = z.object({
   time: z.string().trim().max(40),
   title: z.string().trim().min(1, 'Titre requis').max(140),
   location: z.string().trim().max(160).default(''),
   description: z.string().trim().max(400).optional(),
+  address: z.string().trim().max(260).optional(),
+  landmark: z.string().trim().max(260).optional(),
+  lat: coordSchema.optional(),
+  lng: coordSchema.optional(),
 });
 
 const giftMethodSchema = z.object({
@@ -20,14 +26,13 @@ const guestEntrySchema = z.object({
   maxGuests: z.coerce.number().int().min(1).max(20).optional(),
 });
 
-const coordSchema = z.union([z.number(), z.string().trim().max(40)]);
-
 export const weddingOverridesSchema = z.object({
   siteUrl: z.string().trim().max(260).optional(),
   couple: z
     .object({
       partner1: z.string().trim().min(1).max(80).optional(),
       partner2: z.string().trim().min(1).max(80).optional(),
+      invocation: z.string().trim().max(160).optional(),
       invitationFormula: z.string().trim().max(400).optional(),
       photoAlt: z.string().trim().max(140).optional(),
     })

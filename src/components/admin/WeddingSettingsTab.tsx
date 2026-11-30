@@ -68,6 +68,7 @@ export function WeddingSettingsTab({
 }: WeddingSettingsTabProps) {
   const [partner1, setPartner1] = useState(config.couple.partner1);
   const [partner2, setPartner2] = useState(config.couple.partner2);
+  const [invocation, setInvocation] = useState(config.couple.invocation ?? '');
   const [invitationFormula, setInvitationFormula] = useState(
     config.couple.invitationFormula
   );
@@ -88,6 +89,7 @@ export function WeddingSettingsTab({
   const [mapsPasteInput, setMapsPasteInput] = useState('');
 
   const [schedule, setSchedule] = useState<ScheduleStep[]>(config.schedule);
+  const [stepPasteInputs, setStepPasteInputs] = useState<Record<number, string>>({});
 
   const [coordinatorName, setCoordinatorName] = useState(config.coordinator.name);
   const [coordinatorWhatsapp, setCoordinatorWhatsapp] = useState(
@@ -161,6 +163,7 @@ export function WeddingSettingsTab({
       couple: {
         partner1: partner1.trim() || 'TODO_PRENOM_1',
         partner2: partner2.trim() || 'TODO_PRENOM_2',
+        invocation: invocation.trim(),
         invitationFormula: invitationFormula.trim(),
       },
       event: {
@@ -179,7 +182,24 @@ export function WeddingSettingsTab({
         lng: venueLng.trim(),
         landmark: venueLandmark.trim(),
       },
-      schedule: schedule.filter((s) => s.title.trim().length > 0),
+      schedule: schedule
+        .filter((s) => s.title.trim().length > 0)
+        .map((s) => ({
+          time: s.time.trim(),
+          title: s.title.trim(),
+          location: s.location.trim(),
+          description: s.description?.trim() || undefined,
+          address: s.address?.trim() || undefined,
+          landmark: s.landmark?.trim() || undefined,
+          lat:
+            s.lat !== undefined && String(s.lat).trim().length > 0
+              ? String(s.lat).trim()
+              : undefined,
+          lng:
+            s.lng !== undefined && String(s.lng).trim().length > 0
+              ? String(s.lng).trim()
+              : undefined,
+        })),
       coordinator: {
         name: coordinatorName.trim(),
         whatsapp: coordinatorWhatsapp.trim(),
@@ -288,12 +308,47 @@ export function WeddingSettingsTab({
             />
           </div>
           <div className="sm:col-span-2">
+            <label htmlFor="cfg-invocation" className="mb-1 block text-xs font-semibold text-accent">
+              Calligraphie / Invocation en-tête (optionnel)
+            </label>
+            <input
+              id="cfg-invocation"
+              type="text"
+              dir="auto"
+              value={invocation}
+              onChange={(e) => setInvocation(e.target.value)}
+              placeholder="Ex. بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ou Barakallahu lakuma"
+              className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[
+                { label: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', value: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' },
+                { label: 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا', value: 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا' },
+                { label: 'Bismillahi Rahmani Rahim', value: 'Bismillahi Rahmani Rahim' },
+                { label: 'Aucune', value: '' },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setInvocation(preset.value)}
+                  className={`min-h-[34px] rounded-full border px-3 text-xs transition ${
+                    invocation === preset.value
+                      ? 'border-accent bg-accent text-ivory'
+                      : 'border-gold/45 bg-ivory text-ink-muted hover:text-accent'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="sm:col-span-2">
             <label htmlFor="cfg-formula" className="mb-1 block text-xs font-semibold text-accent">
               Formule d’invitation (familles, parents — optionnel)
             </label>
             <textarea
               id="cfg-formula"
-              rows={2}
+              rows={3}
               value={invitationFormula}
               onChange={(e) => setInvitationFormula(e.target.value)}
               placeholder="Ex. Les familles X et Y ont la joie de vous convier au mariage de leurs enfants…"
@@ -623,6 +678,74 @@ export function WeddingSettingsTab({
                   className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm sm:col-span-2"
                 />
               </div>
+
+              {/* Lieu GPS distinct optionnel (ex. Mosquée Takk vs Salle de Réception) */}
+              <details
+                className="mt-3 rounded-lg border border-gold/35 bg-surface/80 p-2.5"
+                open={Boolean(step.lat || step.lng)}
+              >
+                <summary className="cursor-pointer text-xs font-semibold text-accent">
+                  Lieu GPS spécifique pour cette étape (optionnel — ex. Mosquée vs Réception)
+                </summary>
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <div className="flex gap-1.5 sm:col-span-2">
+                    <input
+                      type="text"
+                      placeholder="Coller un lien Google Maps ou « lat, lng »"
+                      value={stepPasteInputs[index] ?? ''}
+                      onChange={(e) =>
+                        setStepPasteInputs((prev) => ({
+                          ...prev,
+                          [index]: e.target.value,
+                        }))
+                      }
+                      className="min-h-[38px] flex-1 rounded-lg border border-gold/45 bg-ivory px-2.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parsed = parseCoordinatesFromInput(
+                          stepPasteInputs[index] ?? ''
+                        );
+                        if (!parsed) {
+                          onNotify(
+                            'Aucune coordonnée détectée pour cette étape.',
+                            true
+                          );
+                          return;
+                        }
+                        updateStep(index, { lat: parsed.lat, lng: parsed.lng });
+                        setStepPasteInputs((prev) => ({ ...prev, [index]: '' }));
+                        onNotify(`GPS étape ${index + 1} extrait : ${parsed.lat}, ${parsed.lng}`);
+                      }}
+                      className="min-h-[38px] rounded-lg bg-accent px-3 text-xs font-semibold text-ivory"
+                    >
+                      Extraire
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Latitude (ex. 14.75113)"
+                    value={step.lat !== undefined ? String(step.lat) : ''}
+                    onChange={(e) => updateStep(index, { lat: e.target.value })}
+                    className="min-h-[38px] rounded-lg border border-gold/45 bg-ivory px-2.5 font-mono text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Longitude (ex. -17.47252)"
+                    value={step.lng !== undefined ? String(step.lng) : ''}
+                    onChange={(e) => updateStep(index, { lng: e.target.value })}
+                    className="min-h-[38px] rounded-lg border border-gold/45 bg-ivory px-2.5 font-mono text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Repère d’accès spécifique (optionnel)"
+                    value={step.landmark ?? ''}
+                    onChange={(e) => updateStep(index, { landmark: e.target.value })}
+                    className="min-h-[38px] rounded-lg border border-gold/45 bg-ivory px-2.5 text-xs sm:col-span-2"
+                  />
+                </div>
+              </details>
             </div>
           ))}
         </div>

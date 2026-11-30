@@ -9,6 +9,7 @@ export interface RsvpRecord {
   phone: string | null;
   message: string | null;
   invite_code: string | null;
+  is_published_wish?: boolean;
   ip_hash: string;
   created_at: string;
 }
