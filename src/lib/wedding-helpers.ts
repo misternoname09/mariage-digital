@@ -55,13 +55,13 @@ export function getCoupleInitials(config: WeddingConfig = wedding): string {
 }
 
 /**
- * Retourne l'URL publique configurée (env NEXT_PUBLIC_SITE_URL > wedding.siteUrl > VERCEL_URL)
+ * Retourne l'URL publique configurée (config.siteUrl depuis /admin > NEXT_PUBLIC_SITE_URL > VERCEL_URL)
  * ou une URL de repli sûre pour éviter toute erreur lors du build Next.js.
  */
 export function getSiteUrl(config: WeddingConfig = wedding): string {
   const candidates = [
-    process.env.NEXT_PUBLIC_SITE_URL,
     !isTodoValue(config.siteUrl) ? config.siteUrl : undefined,
+    process.env.NEXT_PUBLIC_SITE_URL,
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined,
@@ -85,6 +85,9 @@ export function getSiteUrl(config: WeddingConfig = wedding): string {
 }
 
 export function getDisplaySiteUrl(config: WeddingConfig = wedding): string {
+  if (!isTodoValue(config.siteUrl) && /^https?:\/\//i.test(config.siteUrl.trim())) {
+    return config.siteUrl.trim().replace(/\/+$/, '');
+  }
   const envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (envUrl && /^https?:\/\//i.test(envUrl)) {
     return envUrl.replace(/\/+$/, '');
