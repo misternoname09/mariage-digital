@@ -1,5 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { wedding } from '../../src/config/wedding';
+
+async function openEnvelopeIfPresent(page: Page) {
+  const overlay = page.getByTestId('envelope-overlay');
+  if (await overlay.isVisible()) {
+    await expect(overlay).toHaveAttribute('data-hydrated', 'true', { timeout: 35_000 });
+    await page.getByTestId('envelope-seal').click();
+    await expect(overlay).toBeHidden();
+  }
+}
 
 /**
  * Lit les dimensions largeur × hauteur dans l'en-tête PNG (chunk IHDR).
@@ -14,10 +23,37 @@ function readPngDimensions(buffer: Buffer): { width: number; height: number } {
 }
 
 test.describe('Faire-part de mariage digital — Parcours mobile', () => {
-  test('affiche les 9 blocs sans débordement horizontal et avec des métadonnées Open Graph + noindex', async ({
+  test.beforeAll(async ({ request }) => {
+    // Préchauffe la compilation Next.js avant le premier test mobile
+    await request.get('/').catch(() => {});
+  });
+
+  test('affiche l’enveloppe gaufrée avec sceau de cire, la musique flottante et les 9 blocs sans débordement horizontal', async ({
     page,
   }) => {
     await page.goto('/');
+
+    // L'enveloppe avec sceau de cire s'affiche à l'ouverture et s'ouvre au toucher
+    await expect(page.getByTestId('envelope-overlay')).toBeVisible();
+    const sealBox = await page.getByTestId('envelope-seal').boundingBox();
+    expect(sealBox).not.toBeNull();
+    expect(sealBox!.height).toBeGreaterThanOrEqual(44);
+
+    // Bouton musique flottant accessible dès l'ouverture (≥ 44px)
+    const musicBtn = page.getByTestId('music-toggle');
+    await expect(musicBtn).toBeVisible();
+    const musicBox = await musicBtn.boundingBox();
+    expect(musicBox!.height).toBeGreaterThanOrEqual(44);
+
+    await openEnvelopeIfPresent(page);
+
+    // Bascule lecture / pause sur le bouton musique
+    const initialPressed = (await musicBtn.getAttribute('aria-pressed')) ?? 'false';
+    const expectedFirst = initialPressed === 'true' ? 'false' : 'true';
+    await musicBtn.click();
+    await expect(musicBtn).toHaveAttribute('aria-pressed', expectedFirst);
+    await musicBtn.click();
+    await expect(musicBtn).toHaveAttribute('aria-pressed', initialPressed);
 
     // Aucun débordement horizontal sur mobile (360–430 px)
     const overflow = await page.evaluate(
@@ -69,6 +105,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     page,
   }) => {
     await page.goto('/');
+    await openEnvelopeIfPresent(page);
 
     const selectors = [
       'header a[href="#rsvp"]',
@@ -88,6 +125,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
 
   test('l’affiche se zoome au toucher et propose le téléchargement PNG', async ({ page }) => {
     await page.goto('/');
+    await openEnvelopeIfPresent(page);
 
     await page.getByRole('button', { name: wedding.texts.poster.zoomAction }).click();
     const dialog = page.getByRole('dialog');
@@ -102,6 +140,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     browserName,
   }) => {
     await page.goto('/');
+    await openEnvelopeIfPresent(page);
 
     await page.getByTestId('venue-trigger').click();
     const dialog = page.getByRole('dialog');
@@ -137,6 +176,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     page,
   }) => {
     await page.goto('/');
+    await openEnvelopeIfPresent(page);
 
     const href = await page.getByTestId('whatsapp-share-button').getAttribute('href');
     expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
@@ -191,6 +231,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     const uniqueName = `Invité Test ${Date.now()}`;
 
     await page.goto('/');
+    await openEnvelopeIfPresent(page);
     // Attendre que React ait pris la main sur le formulaire (hydratation)
     await expect(page.locator('#rsvp form[data-hydrated="true"]')).toBeAttached();
 
@@ -273,24 +314,50 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     await expect(page.getByTestId('kpi-total-guests')).toBeVisible();
     await expect(page.getByTestId('admin-tab-settings')).toBeVisible();
 
-    // Modification d'un champ non bloquant puis vérification en direct sur /
+    // Modification d'un champ + date & GPS valides pour vérifier date à gratter et carte intégrée sur /
     await page.getByTestId('admin-tab-settings').click();
     const deadlineInput = page.locator('#cfg-rsvp-deadline');
+    const dateInput = page.locator('#cfg-date');
+    const latInput = page.locator('#cfg-lat');
+    const lngInput = page.locator('#cfg-lng');
+
     const originalDeadline = await deadlineInput.inputValue();
+    const originalDate = await dateInput.inputValue();
+    const originalLat = await latInput.inputValue();
+    const originalLng = await lngInput.inputValue();
     const testDeadline = `15 décembre 2026 (${Date.now()})`;
 
     try {
       await deadlineInput.fill(testDeadline);
+      await dateInput.fill('2026-12-26');
+      await latInput.fill('14.75113');
+      await lngInput.fill('-17.47252');
       await page.getByTestId('admin-save-config').click();
       await expect(page.getByRole('status')).toContainText('enregistrées');
 
       await page.goto('/');
+      await openEnvelopeIfPresent(page);
       await expect(page.locator('#rsvp')).toContainText(testDeadline);
+
+      // Vérifie la carte à gratter de la date (26 · Décembre · 2026)
+      await expect(page.getByTestId('scratch-date-card')).toBeVisible();
+      await page.getByTestId('scratch-reveal-all').click();
+      await expect(page.getByTestId('scratch-date-revealed')).toContainText('26 décembre 2026');
+
+      // Vérifie la carte Leaflet intégrée directement sur la page
+      await expect(page.getByTestId('inline-venue-map')).toBeVisible();
     } finally {
-      // Restauration propre de la valeur initiale pour les tests suivants
+      // Restauration propre des valeurs initiales pour les tests suivants
       await page.request.put('/api/admin/config', {
         headers: { Authorization: 'Bearer playwright-admin-pass' },
-        data: { rsvp: { deadline: originalDeadline } },
+        data: {
+          rsvp: { deadline: originalDeadline || wedding.rsvp.deadline },
+          event: { date: originalDate || wedding.event.date },
+          venue: {
+            lat: originalLat || wedding.venue.lat,
+            lng: originalLng || wedding.venue.lng,
+          },
+        },
       });
     }
   });

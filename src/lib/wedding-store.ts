@@ -240,6 +240,10 @@ export async function saveWeddingOverrides(
         ...(prevParsed.success ? prevParsed.data.theme : {}),
         ...(validated.theme ?? {}),
       },
+      experience: {
+        ...(prevParsed.success ? prevParsed.data.experience : {}),
+        ...(validated.experience ?? {}),
+      },
     };
 
     const { error } = await supabase
@@ -274,6 +278,7 @@ export async function saveWeddingOverrides(
     coordinator: { ...(prev.coordinator ?? {}), ...(validated.coordinator ?? {}) },
     rsvp: { ...(prev.rsvp ?? {}), ...(validated.rsvp ?? {}) },
     theme: { ...(prev.theme ?? {}), ...(validated.theme ?? {}) },
+    experience: { ...(prev.experience ?? {}), ...(validated.experience ?? {}) },
   };
 
   fs.writeFileSync(

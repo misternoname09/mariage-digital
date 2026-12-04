@@ -119,6 +119,20 @@ export function WeddingSettingsTab({
     config.theme.accentPreset
   );
 
+  const [envelopeEnabled, setEnvelopeEnabled] = useState(
+    config.experience.envelopeEnabled
+  );
+  const [scratchDateEnabled, setScratchDateEnabled] = useState(
+    config.experience.scratchDateEnabled
+  );
+  const [inlineMapEnabled, setInlineMapEnabled] = useState(
+    config.experience.inlineMapEnabled
+  );
+  const [musicEnabled, setMusicEnabled] = useState(
+    config.experience.musicEnabled
+  );
+  const [musicUrl, setMusicUrl] = useState(config.experience.musicUrl ?? '');
+
   const [saving, setSaving] = useState(false);
 
   const handleExtractCoords = () => {
@@ -226,6 +240,13 @@ export function WeddingSettingsTab({
       },
       theme: {
         accentPreset,
+      },
+      experience: {
+        envelopeEnabled,
+        scratchDateEnabled,
+        inlineMapEnabled,
+        musicEnabled,
+        musicUrl: musicUrl.trim(),
       },
     };
 
@@ -989,17 +1010,25 @@ export function WeddingSettingsTab({
           </h2>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           {(
             [
               {
+                id: 'ivory-royal' as const,
+                title: 'Ivoire Royal, Or & Sceau',
+                subtitle: 'Style luxe calligraphié, arche photo & mosquée',
+                colors: ['#FAF7F2', '#C49A45', '#B12130'],
+              },
+              {
                 id: 'deep-green' as const,
                 title: 'Vert profond, Ivoire & Or',
+                subtitle: 'Style éditorial classique émeraude',
                 colors: ['#FAF6F0', '#C5A059', '#1E4235'],
               },
               {
                 id: 'burgundy' as const,
                 title: 'Bordeaux, Ivoire & Or',
+                subtitle: 'Style éditorial classique bordeaux',
                 colors: ['#FAF6F0', '#C5A059', '#6B2434'],
               },
             ]
@@ -1008,7 +1037,7 @@ export function WeddingSettingsTab({
               key={preset.id}
               type="button"
               onClick={() => setAccentPreset(preset.id)}
-              className={`flex items-center justify-between rounded-xl border-2 p-4 text-left transition ${
+              className={`flex flex-col justify-between gap-3 rounded-xl border-2 p-4 text-left transition ${
                 accentPreset === preset.id
                   ? 'border-accent bg-ivory shadow-sm'
                   : 'border-gold/40 bg-surface hover:bg-ivory/60'
@@ -1016,9 +1045,7 @@ export function WeddingSettingsTab({
             >
               <div>
                 <p className="text-sm font-semibold text-accent">{preset.title}</p>
-                <p className="mt-0.5 text-xs text-ink-muted">
-                  Appliqué à la page, à l’affiche et à l’aperçu WhatsApp
-                </p>
+                <p className="mt-0.5 text-xs text-ink-muted">{preset.subtitle}</p>
               </div>
               <div className="flex gap-1.5">
                 {preset.colors.map((hex) => (
@@ -1031,6 +1058,104 @@ export function WeddingSettingsTab({
               </div>
             </button>
           ))}
+        </div>
+
+        {/* Expérience interactive */}
+        <div className="mt-5 rounded-xl border border-gold/40 bg-ivory p-4">
+          <p className="mb-3 text-sm font-semibold text-accent">
+            Expérience interactive du faire-part
+          </p>
+
+          <div className="space-y-2.5">
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-gold/30 bg-surface px-3.5 py-2.5">
+              <div>
+                <span className="block text-sm font-medium text-ink">
+                  Enveloppe gaufrée avec sceau de cire (monogramme)
+                </span>
+                <span className="block text-xs text-ink-muted">
+                  Écran d’ouverture animé au toucher avant d’entrer dans le faire-part
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={envelopeEnabled}
+                onChange={(e) => setEnvelopeEnabled(e.target.checked)}
+                className="h-5 w-5 shrink-0 accent-accent"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-gold/30 bg-surface px-3.5 py-2.5">
+              <div>
+                <span className="block text-sm font-medium text-ink">
+                  Date à gratter au doigt (Jour · Mois · Année)
+                </span>
+                <span className="block text-xs text-ink-muted">
+                  3 cases dorées interactives à gratter pour révéler la date
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={scratchDateEnabled}
+                onChange={(e) => setScratchDateEnabled(e.target.checked)}
+                className="h-5 w-5 shrink-0 accent-accent"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-gold/30 bg-surface px-3.5 py-2.5">
+              <div>
+                <span className="block text-sm font-medium text-ink">
+                  Carte interactive directement intégrée dans la page
+                </span>
+                <span className="block text-xs text-ink-muted">
+                  Affiche la carte du lieu sans avoir besoin d’ouvrir la fenêtre
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={inlineMapEnabled}
+                onChange={(e) => setInlineMapEnabled(e.target.checked)}
+                className="h-5 w-5 shrink-0 accent-accent"
+              />
+            </label>
+
+            <div className="rounded-lg border border-gold/30 bg-surface px-3.5 py-2.5">
+              <label className="flex cursor-pointer items-center justify-between gap-3">
+                <div>
+                  <span className="block text-sm font-medium text-ink">
+                    Bouton musique d’ambiance flottant (♫)
+                  </span>
+                  <span className="block text-xs text-ink-muted">
+                    Joue une douce mélodie harpe intégrée, ou votre propre piste audio ci-dessous
+                  </span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={musicEnabled}
+                  onChange={(e) => setMusicEnabled(e.target.checked)}
+                  className="h-5 w-5 shrink-0 accent-accent"
+                />
+              </label>
+
+              {musicEnabled && (
+                <div className="mt-3">
+                  <label
+                    htmlFor="cfg-music-url"
+                    className="mb-1 block text-xs font-medium text-accent"
+                  >
+                    URL audio personnalisée MP3 / M4A (optionnel)
+                  </label>
+                  <input
+                    id="cfg-music-url"
+                    type="url"
+                    placeholder="Laisser vide pour la mélodie harpe intégrée, ou coller un lien https://…/musique.mp3"
+                    value={musicUrl}
+                    onChange={(e) => setMusicUrl(e.target.value)}
+                    className="min-h-[42px] w-full rounded-lg border border-gold/45 bg-ivory px-3 text-sm"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 

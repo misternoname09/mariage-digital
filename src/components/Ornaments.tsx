@@ -118,3 +118,102 @@ export function BotanicalCrest({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+/** Fin séparateur doré avec petit cœur doré central (style papeterie luxe) */
+export function HeartGoldDivider({ className = '' }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex items-center justify-center gap-3 ${className}`}
+    >
+      <span className="h-px w-12 bg-gold/45" />
+      <svg
+        viewBox="0 0 24 22"
+        className="h-3.5 w-3.5 text-gold"
+        fill="currentColor"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 20.4C11.7 20.4 11.4 20.3 11.1 20.1C4.5 15.1 1.5 11.4 1.5 7.2C1.5 3.8 4.1 1.2 7.4 1.2C9.3 1.2 11 2.1 12 3.5C13 2.1 14.7 1.2 16.6 1.2C19.9 1.2 22.5 3.8 22.5 7.2C22.5 11.4 19.5 15.1 12.9 20.1C12.6 20.3 12.3 20.4 12 20.4Z" />
+      </svg>
+      <span className="h-px w-12 bg-gold/45" />
+    </div>
+  );
+}
+
+/** Nœud floral géométrique délicat pour la timeline centrée */
+export function FloralTimelineNode({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 28 28"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`h-6 w-6 text-gold-dark ${className}`}
+    >
+      <circle cx="14" cy="14" r="12" fill="rgb(var(--wedding-bg))" />
+      <g stroke="currentColor" strokeWidth="0.95" strokeOpacity="0.8">
+        <ellipse cx="14" cy="14" rx="8.2" ry="3.2" />
+        <ellipse cx="14" cy="14" rx="8.2" ry="3.2" transform="rotate(60 14 14)" />
+        <ellipse cx="14" cy="14" rx="8.2" ry="3.2" transform="rotate(120 14 14)" />
+      </g>
+      <circle cx="14" cy="14" r="1.8" fill="currentColor" fillOpacity="0.75" />
+    </svg>
+  );
+}
+
+/** Arabesque horizontale fine pour séparer les prénoms de la formule */
+export function DelicateFlourish({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 180 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`h-5 w-36 text-gold ${className}`}
+    >
+      <path
+        d="M8 11H64C72 11 76 5 84 5C88 5 90 8 90 11C90 8 92 5 96 5C104 5 108 11 116 11H172"
+        stroke="currentColor"
+        strokeWidth="0.95"
+        strokeOpacity="0.7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M72 11C78 11 82 17 90 17C98 17 102 11 108 11"
+        stroke="currentColor"
+        strokeWidth="0.85"
+        strokeOpacity="0.55"
+        strokeLinecap="round"
+      />
+      <circle cx="90" cy="11" r="2.1" fill="currentColor" fillOpacity="0.85" />
+    </svg>
+  );
+}
+
+/** Transition en ogive marocaine / orientale discrète entre les sections */
+export function ArchTransitionOrnament({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={`flex justify-center ${className}`}>
+      <svg
+        viewBox="0 0 220 44"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-9 w-48 text-gold"
+      >
+        <path
+          d="M12 40H58C76 40 94 24 110 8C126 24 144 40 162 40H208"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeOpacity="0.6"
+        />
+        <path
+          d="M34 40H64C80 40 96 27 110 14C124 27 140 40 156 40H186"
+          stroke="currentColor"
+          strokeWidth="0.8"
+          strokeOpacity="0.35"
+        />
+        <circle cx="110" cy="6" r="2.2" fill="currentColor" fillOpacity="0.75" />
+      </svg>
+    </div>
+  );
+}

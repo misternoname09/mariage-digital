@@ -9,7 +9,6 @@ import {
 import {
   formatTimeDisplay,
   formatWeddingDate,
-  getCoupleDisplayNames,
   getCoupleInitials,
   getSiteUrl,
   getThemePalette,
@@ -39,7 +38,7 @@ export const size = {
   height: 630,
 };
 export const contentType = 'image/png';
-export const alt = `${getCoupleDisplayNames(defaultWedding)} — ${defaultWedding.texts.meta.titleSuffix}`;
+export const alt = defaultWedding.texts.meta.titleSuffix;
 
 export default async function OpenGraphImage() {
   const origin = resolveRequestOrigin();

@@ -11,11 +11,18 @@ export function isTodoValue(value: unknown): boolean {
 }
 
 export function getThemePalette(config: WeddingConfig = wedding): ThemePalette {
-  const base = config.theme.presets[config.theme.accentPreset] ?? config.theme.presets['deep-green'];
+  const base =
+    config.theme.presets[config.theme.accentPreset] ??
+    config.theme.presets['ivory-royal'] ??
+    config.theme.presets['deep-green'];
   return {
     ...base,
     ...(config.theme.customOverrides ?? {}),
   };
+}
+
+export function isIvoryRoyalTheme(config: WeddingConfig = wedding): boolean {
+  return config.theme.accentPreset === 'ivory-royal';
 }
 
 /**
@@ -52,6 +59,16 @@ export function getCoupleInitials(config: WeddingConfig = wedding): string {
     ? 'M'
     : config.couple.partner2.trim().charAt(0).toUpperCase();
   return `${first} & ${second}`;
+}
+
+export function getWaxSealMonogram(config: WeddingConfig = wedding): string {
+  const first = isTodoValue(config.couple.partner1)
+    ? 'M'
+    : config.couple.partner1.trim().charAt(0).toUpperCase();
+  const second = isTodoValue(config.couple.partner2)
+    ? 'M'
+    : config.couple.partner2.trim().charAt(0).toUpperCase();
+  return `${first}&${second}`;
 }
 
 /**
@@ -227,6 +244,9 @@ export function capitalizeFirst(text: string): string {
 export interface FormattedWeddingDate {
   isValid: boolean;
   weekday: string;
+  dayNumber: string;
+  monthName: string;
+  yearNumber: string;
   dayAndMonthYear: string;
   fullDate: string;
   shortDate: string;
@@ -238,6 +258,9 @@ export function formatWeddingDate(config: WeddingConfig = wedding): FormattedWed
     return {
       isValid: false,
       weekday: '',
+      dayNumber: '--',
+      monthName: '---',
+      yearNumber: '----',
       dayAndMonthYear: config.event.date,
       fullDate: config.event.date,
       shortDate: config.event.date,
@@ -248,6 +271,12 @@ export function formatWeddingDate(config: WeddingConfig = wedding): FormattedWed
   const weekday = capitalizeFirst(
     new Intl.DateTimeFormat(config.locale, {
       weekday: 'long',
+      timeZone: 'UTC',
+    }).format(middayUtc)
+  );
+  const monthName = capitalizeFirst(
+    new Intl.DateTimeFormat(config.locale, {
+      month: 'long',
       timeZone: 'UTC',
     }).format(middayUtc)
   );
@@ -267,6 +296,9 @@ export function formatWeddingDate(config: WeddingConfig = wedding): FormattedWed
   return {
     isValid: true,
     weekday,
+    dayNumber: String(parts.day).padStart(2, '0'),
+    monthName,
+    yearNumber: String(parts.year),
     dayAndMonthYear,
     fullDate: `${weekday} ${dayAndMonthYear}`,
     shortDate,

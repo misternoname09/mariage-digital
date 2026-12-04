@@ -1,14 +1,22 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const PORT = process.env.PLAYWRIGHT_PORT || '3107';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${PORT}`;
+const SERVER_CMD =
+  process.env.PLAYWRIGHT_USE_BUILD === '1'
+    ? `npx next start -H 127.0.0.1 -p ${PORT}`
+    : `npx next dev -H 127.0.0.1 -p ${PORT}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
+  timeout: 60_000,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
     locale: 'fr-FR',
   },
@@ -36,9 +44,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    url: 'http://127.0.0.1:3000',
-    reuseExistingServer: !process.env.CI,
+    command: SERVER_CMD,
+    port: Number(PORT),
+    reuseExistingServer: false,
     timeout: 120_000,
     env: {
       RSVP_MOCK_MODE: 'true',

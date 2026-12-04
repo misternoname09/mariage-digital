@@ -92,7 +92,16 @@ export const weddingOverridesSchema = z.object({
     .optional(),
   theme: z
     .object({
-      accentPreset: z.enum(['deep-green', 'burgundy']).optional(),
+      accentPreset: z.enum(['ivory-royal', 'deep-green', 'burgundy']).optional(),
+    })
+    .optional(),
+  experience: z
+    .object({
+      envelopeEnabled: z.boolean().optional(),
+      scratchDateEnabled: z.boolean().optional(),
+      musicEnabled: z.boolean().optional(),
+      musicUrl: z.string().trim().max(400).optional(),
+      inlineMapEnabled: z.boolean().optional(),
     })
     .optional(),
   guests: z.record(z.string().trim().min(1).max(64), guestEntrySchema).optional(),
@@ -141,6 +150,10 @@ export function mergeWeddingConfig(
     theme: {
       ...base.theme,
       accentPreset: overrides.theme?.accentPreset ?? base.theme.accentPreset,
+    },
+    experience: {
+      ...base.experience,
+      ...(overrides.experience ?? {}),
     },
     guests: overrides.guests ?? base.guests,
   };

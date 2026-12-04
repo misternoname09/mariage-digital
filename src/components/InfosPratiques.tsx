@@ -13,12 +13,14 @@ import {
   Shirt,
 } from 'lucide-react';
 import { buildCoordinatorWhatsAppUrl } from '@/lib/share';
-import { GoldDivider } from '@/components/Ornaments';
+import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function InfosPratiques() {
   const wedding = useWeddingConfig();
+  const isIvory = isIvoryRoyalTheme(wedding);
   const [copiedMethod, setCopiedMethod] = useState<string | null>(null);
   const whatsappUrl = buildCoordinatorWhatsAppUrl(wedding);
 
@@ -72,14 +74,30 @@ export function InfosPratiques() {
   };
 
   return (
-    <section id="infos-pratiques" className="bg-surface-alt/70 px-4 py-14">
+    <section
+      id="infos-pratiques"
+      className={isIvory ? 'bg-surface-alt/55 px-4 py-14' : 'bg-surface-alt/70 px-4 py-14'}
+    >
       <Reveal className="mx-auto max-w-md">
         {hasPracticalDetails && (
           <div className="text-center">
-            <h2 className="font-serif text-3xl font-semibold text-accent">
-              {wedding.texts.practical.sectionTitle}
-            </h2>
-            <GoldDivider className="my-3" />
+            {isIvory ? (
+              <>
+                <h2 className="font-script text-4xl font-normal text-ink/85 sm:text-5xl">
+                  {infoCards.length === 1 && infoCards[0].id === 'dress-code' && !wedding.gifts.enabled
+                    ? wedding.texts.practical.dressCodeTitle
+                    : wedding.texts.practical.sectionTitle}
+                </h2>
+                <HeartGoldDivider className="my-3" />
+              </>
+            ) : (
+              <>
+                <h2 className="font-serif text-3xl font-semibold text-accent">
+                  {wedding.texts.practical.sectionTitle}
+                </h2>
+                <GoldDivider className="my-3" />
+              </>
+            )}
             <p className="mb-7 text-sm text-ink-muted">
               {wedding.texts.practical.sectionSubtitle}
             </p>
@@ -181,14 +199,32 @@ export function InfosPratiques() {
           )}
 
           {/* Contact WhatsApp du coordinateur */}
-          <div className="rounded-2xl border-2 border-gold/60 bg-accent p-5 text-center text-ivory shadow-card">
-            <CoordinatorHeading className="font-serif text-2xl font-semibold text-white">
+          <div
+            className={
+              isIvory
+                ? 'rounded-2xl border border-gold/50 bg-surface p-6 text-center text-ink shadow-card'
+                : 'rounded-2xl border-2 border-gold/60 bg-accent p-5 text-center text-ivory shadow-card'
+            }
+          >
+            <CoordinatorHeading
+              className={
+                isIvory
+                  ? 'font-script text-3xl font-normal text-ink/85 sm:text-4xl'
+                  : 'font-serif text-2xl font-semibold text-white'
+              }
+            >
               {wedding.texts.practical.coordinatorTitle}
             </CoordinatorHeading>
-            <p className="mt-1 text-sm text-ivory/85">
+            <p className={isIvory ? 'mt-1 text-sm text-ink-muted' : 'mt-1 text-sm text-ivory/85'}>
               {wedding.texts.practical.coordinatorSubtitle}
             </p>
-            <p className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-gold-light">
+            <p
+              className={
+                isIvory
+                  ? 'mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark'
+                  : 'mt-2 text-xs font-medium uppercase tracking-[0.18em] text-gold-light'
+              }
+            >
               {wedding.coordinator.name}
             </p>
 
@@ -197,13 +233,23 @@ export function InfosPratiques() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-accent-dark shadow-gold transition hover:bg-gold-light focus:outline-none focus:ring-2 focus:ring-gold-light"
+                className={
+                  isIvory
+                    ? 'mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-accent px-5 py-3 text-sm font-semibold text-ivory shadow-card transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold'
+                    : 'mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-accent-dark shadow-gold transition hover:bg-gold-light focus:outline-none focus:ring-2 focus:ring-gold-light'
+                }
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>{wedding.texts.practical.whatsappCta}</span>
               </a>
             ) : (
-              <div className="mt-4 rounded-xl border border-gold/40 bg-accent-dark/60 px-4 py-3 text-xs text-gold-light">
+              <div
+                className={
+                  isIvory
+                    ? 'mt-4 rounded-xl border border-gold/40 bg-ivory px-4 py-3 text-xs text-gold-dark'
+                    : 'mt-4 rounded-xl border border-gold/40 bg-accent-dark/60 px-4 py-3 text-xs text-gold-light'
+                }
+              >
                 {wedding.texts.practical.whatsappPending}
               </div>
             )}

@@ -1,15 +1,17 @@
 import React from 'react';
 import { getEffectiveWeddingState } from '@/lib/wedding-store';
 import { getPublishedWishes } from '@/lib/wishes';
+import { EnvelopeIntro } from '@/components/EnvelopeIntro';
+import { AmbientMusicPlayer } from '@/components/AmbientMusicPlayer';
 import { Hero } from '@/components/Hero';
-import { Affiche } from '@/components/Affiche';
-import { CompteARebours } from '@/components/CompteARebours';
 import { DateHeure } from '@/components/DateHeure';
-import { Lieu } from '@/components/Lieu';
+import { CompteARebours } from '@/components/CompteARebours';
 import { Programme } from '@/components/Programme';
+import { Lieu } from '@/components/Lieu';
 import { InfosPratiques } from '@/components/InfosPratiques';
 import { Rsvp } from '@/components/Rsvp';
 import { MurDeVoeux } from '@/components/MurDeVoeux';
+import { Affiche } from '@/components/Affiche';
 import { Footer } from '@/components/Footer';
 
 export const dynamic = 'force-dynamic';
@@ -34,36 +36,44 @@ export default async function HomePage({ searchParams }: HomePageProps) {
   const guest = inviteCode ? config.guests[inviteCode] ?? null : null;
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-ivory text-ink">
-      {/* Bloc 1 : En-tête */}
-      <Hero hasCouplePhoto={hasCouplePhoto} guest={guest} />
+    <>
+      {/* Ouverture interactive : enveloppe gaufrée & sceau de cire (si activée dans /admin) */}
+      <EnvelopeIntro />
 
-      {/* Bloc 2 : Affiche décorative + zoom + téléchargement PNG */}
-      <Affiche hasCouplePhoto={hasCouplePhoto} />
+      {/* Bouton flottant musique d'ambiance (discret en bas à droite) */}
+      <AmbientMusicPlayer />
 
-      {/* Bloc 3 : Compte à rebours */}
-      <CompteARebours />
+      <main className="min-h-screen w-full overflow-x-hidden bg-ivory text-ink">
+        {/* Bloc 1 : En-tête & Carte d'ouverture */}
+        <Hero hasCouplePhoto={hasCouplePhoto} guest={guest} />
 
-      {/* Bloc 4 : Date, heures et boutons calendrier (.ics + Google Agenda) */}
-      <DateHeure config={config} />
+        {/* Bloc 2 : Date à gratter, heures et boutons calendrier (.ics + Google Agenda) */}
+        <DateHeure config={config} />
 
-      {/* Bloc 5 : Lieu cliquable -> modale carte Leaflet + liens GPS */}
-      <Lieu />
+        {/* Bloc 3 : Compte à rebours */}
+        <CompteARebours />
 
-      {/* Bloc 6 : Programme de la journée (avec carte GPS cliquable par étape si renseignée) */}
-      <Programme />
+        {/* Bloc 4 : Programme de la journée (timeline centrée + carte GPS par étape) */}
+        <Programme />
 
-      {/* Bloc 7 : Informations pratiques, cagnotte et contact WhatsApp */}
-      <InfosPratiques />
+        {/* Bloc 5 : Lieu (mosquée, carte interactive intégrée + modale GPS complète) */}
+        <Lieu />
 
-      {/* Bloc 8 : Confirmation de présence (RSVP) */}
-      <Rsvp inviteCode={inviteCode || undefined} guest={guest} />
+        {/* Bloc 6 : Informations pratiques, cagnotte et contact WhatsApp */}
+        <InfosPratiques />
 
-      {/* Bloc optionnel : Mur de prières & vœux approuvés depuis /admin */}
-      <MurDeVoeux wishes={publishedWishes} />
+        {/* Bloc 7 : Confirmation de présence (RSVP) */}
+        <Rsvp inviteCode={inviteCode || undefined} guest={guest} />
 
-      {/* Bloc 9 : Pied de page et partage WhatsApp */}
-      <Footer />
-    </main>
+        {/* Bloc optionnel : Mur de prières & vœux approuvés depuis /admin */}
+        <MurDeVoeux wishes={publishedWishes} />
+
+        {/* Bloc 8 : Affiche décorative téléchargeable (PNG 4:5 + Story 9:16) */}
+        <Affiche hasCouplePhoto={hasCouplePhoto} />
+
+        {/* Bloc 9 : Pied de page et partage WhatsApp */}
+        <Footer />
+      </main>
+    </>
   );
 }

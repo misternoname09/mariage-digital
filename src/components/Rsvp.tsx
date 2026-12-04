@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarPlus, Check, CheckCircle2, Heart, Loader2, Users } from 'lucide-react';
 import { type PersonalizedGuest } from '@/config/wedding';
-import { GoldDivider } from '@/components/Ornaments';
+import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
@@ -21,6 +22,7 @@ interface SubmitSuccess {
 
 export function Rsvp({ inviteCode, guest }: RsvpProps) {
   const wedding = useWeddingConfig();
+  const isIvory = isIvoryRoyalTheme(wedding);
   const maxGuests = guest?.maxGuests ?? wedding.rsvp.maxGuests;
 
   const [fullName, setFullName] = useState(guest?.displayName ?? '');
@@ -116,10 +118,21 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
     <section id="rsvp" className="scroll-mt-6 px-4 py-14">
       <Reveal className="mx-auto max-w-md">
         <div className="text-center">
-          <h2 className="font-serif text-3xl font-semibold text-accent">
-            {wedding.texts.rsvp.sectionTitle}
-          </h2>
-          <GoldDivider className="my-3" />
+          {isIvory ? (
+            <>
+              <h2 className="font-script text-4xl font-normal text-ink/85 sm:text-5xl">
+                {wedding.texts.rsvp.sectionTitle}
+              </h2>
+              <HeartGoldDivider className="my-3" />
+            </>
+          ) : (
+            <>
+              <h2 className="font-serif text-3xl font-semibold text-accent">
+                {wedding.texts.rsvp.sectionTitle}
+              </h2>
+              <GoldDivider className="my-3" />
+            </>
+          )}
           <p className="text-sm text-ink-muted">
             {wedding.texts.rsvp.sectionSubtitle}
           </p>

@@ -35,10 +35,56 @@
   font-family: var(--font-sans), Inter, system-ui, sans-serif;
   background-color: rgb(var(--wedding-surface-alt));
   z-index: 1;
+  isolation: isolate;
 }
 
 .wedding-map-pin {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@keyframes sealWarmPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 10px 26px -4px rgba(154, 24, 38, 0.42),
+      0 0 0 0 rgba(212, 168, 83, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 12px 32px -2px rgba(154, 24, 38, 0.52),
+      0 0 28px 8px rgba(212, 168, 83, 0.45);
+  }
+}
+
+@keyframes eqBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-seal-pulse {
+  animation: sealWarmPulse 2.8s ease-in-out infinite;
+}
+
+.animate-eq-1 {
+  animation: eqBar 0.85s ease-in-out infinite;
+}
+
+.animate-eq-2 {
+  animation: eqBar 0.65s ease-in-out 0.2s infinite;
+}
+
+.animate-eq-3 {
+  animation: eqBar 0.95s ease-in-out 0.35s infinite;
+}
+
+/* Fondu délicat en bordure pour les illustrations aquarelle sur fond ivoire */
+.watercolor-blend {
+  mix-blend-mode: multiply;
 }

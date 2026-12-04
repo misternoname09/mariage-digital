@@ -30,6 +30,8 @@ const config: Config = {
       fontFamily: {
         serif: ['var(--font-serif)', 'Cormorant Garamond', 'Georgia', 'serif'],
         sans: ['var(--font-sans)', 'Inter', 'system-ui', 'sans-serif'],
+        script: ['var(--font-script)', 'Great Vibes', 'Cormorant Garamond', 'cursive'],
+        arabic: ['var(--font-arabic)', 'Amiri', 'Georgia', 'serif'],
       },
       boxShadow: {
         card: '0 12px 36px -16px rgba(30, 38, 33, 0.14)',

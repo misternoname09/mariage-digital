@@ -3,7 +3,8 @@
 import React from 'react';
 import { Heart, Quote } from 'lucide-react';
 import type { PublishedWish } from '@/lib/wishes';
-import { GoldDivider } from '@/components/Ornaments';
+import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
@@ -13,6 +14,7 @@ interface MurDeVoeuxProps {
 
 export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
   const wedding = useWeddingConfig();
+  const isIvory = isIvoryRoyalTheme(wedding);
 
   if (wishes.length === 0) {
     return null;
@@ -22,10 +24,21 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
     <section id="voeux" className="bg-surface-alt/70 px-4 py-14">
       <Reveal className="mx-auto max-w-md">
         <div className="text-center">
-          <h2 className="font-serif text-3xl font-semibold text-accent">
-            {wedding.texts.wishes.sectionTitle}
-          </h2>
-          <GoldDivider className="my-3" />
+          {isIvory ? (
+            <>
+              <h2 className="font-script text-4xl font-normal text-ink/85 sm:text-5xl">
+                {wedding.texts.wishes.sectionTitle}
+              </h2>
+              <HeartGoldDivider className="my-3" />
+            </>
+          ) : (
+            <>
+              <h2 className="font-serif text-3xl font-semibold text-accent">
+                {wedding.texts.wishes.sectionTitle}
+              </h2>
+              <GoldDivider className="my-3" />
+            </>
+          )}
           <p className="mb-7 text-sm text-ink-muted">
             {wedding.texts.wishes.sectionSubtitle}
           </p>

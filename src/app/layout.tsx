@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Amiri, Cormorant_Garamond, Great_Vibes, Inter } from 'next/font/google';
 import {
   formatWeddingDate,
   getCoupleDisplayNames,
@@ -25,6 +25,20 @@ const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400'],
+  variable: '--font-script',
+  display: 'swap',
+});
+
+const amiri = Amiri({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '700'],
+  variable: '--font-arabic',
   display: 'swap',
 });
 
@@ -100,7 +114,7 @@ export default async function RootLayout({
   return (
     <html
       lang={state.config.locale.split('-')[0] || 'fr'}
-      className={`${cormorant.variable} ${inter.variable}`}
+      className={`${cormorant.variable} ${inter.variable} ${greatVibes.variable} ${amiri.variable}`}
       style={themeStyle}
       suppressHydrationWarning
     >

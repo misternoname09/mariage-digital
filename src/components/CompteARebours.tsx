@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { Sparkles } from 'lucide-react';
-import { getWeddingStartDate } from '@/lib/wedding-helpers';
-import { GoldDivider } from '@/components/Ornaments';
+import { getWeddingStartDate, isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
@@ -40,6 +40,7 @@ function computeCountdown(target: Date | null, nowMs: number): CountdownState {
 
 export function CompteARebours() {
   const wedding = useWeddingConfig();
+  const isIvory = isIvoryRoyalTheme(wedding);
   const targetDate = useMemo(() => getWeddingStartDate(wedding), [wedding]);
   const [mounted, setMounted] = useState(false);
   const [state, setState] = useState<CountdownState>(() => ({
@@ -86,12 +87,26 @@ export function CompteARebours() {
   ];
 
   return (
-    <section id="compte-a-rebours" className="bg-surface-alt/70 px-4 py-14">
+    <section
+      id="compte-a-rebours"
+      className={isIvory ? 'bg-surface-alt/55 px-4 py-14' : 'bg-surface-alt/70 px-4 py-14'}
+    >
       <Reveal className="mx-auto max-w-md text-center">
-        <h2 className="font-serif text-3xl font-semibold text-accent">
-          {wedding.texts.countdown.sectionTitle}
-        </h2>
-        <GoldDivider className="my-3" />
+        {isIvory ? (
+          <>
+            <h2 className="font-script text-4xl font-normal text-ink/85 sm:text-5xl">
+              {wedding.texts.countdown.sectionTitle}
+            </h2>
+            <HeartGoldDivider className="my-3" />
+          </>
+        ) : (
+          <>
+            <h2 className="font-serif text-3xl font-semibold text-accent">
+              {wedding.texts.countdown.sectionTitle}
+            </h2>
+            <GoldDivider className="my-3" />
+          </>
+        )}
         <p className="mb-7 text-sm text-ink-muted">
           {wedding.texts.countdown.sectionSubtitle}
         </p>

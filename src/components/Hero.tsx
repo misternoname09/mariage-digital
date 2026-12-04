@@ -4,8 +4,16 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ChevronDown, Heart } from 'lucide-react';
 import { type PersonalizedGuest } from '@/config/wedding';
-import { formatWeddingDate, isTodoValue } from '@/lib/wedding-helpers';
-import { BotanicalCrest } from '@/components/Ornaments';
+import {
+  formatWeddingDate,
+  isIvoryRoyalTheme,
+  isTodoValue,
+} from '@/lib/wedding-helpers';
+import {
+  BotanicalCrest,
+  DelicateFlourish,
+  HeartGoldDivider,
+} from '@/components/Ornaments';
 import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface HeroProps {
@@ -27,6 +35,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   }, [hasCouplePhoto, couplePhotoUrl, wedding.couple.photoPlaceholder]);
 
   const formattedDate = formatWeddingDate(wedding);
+  const isIvory = isIvoryRoyalTheme(wedding);
   const showFormula =
     !isTodoValue(wedding.couple.invitationFormula) ||
     wedding.couple.invitationFormula.startsWith('TODO_');
@@ -35,6 +44,155 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   const showLandmark =
     Boolean(wedding.venue.landmark) && !isTodoValue(wedding.venue.landmark);
 
+  const handlePhotoError = () => {
+    if (!usingPlaceholder) {
+      setImgSrc(wedding.couple.photoPlaceholder);
+      setUsingPlaceholder(true);
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+   * Thème « Ivoire Royal & Or » : carte arche lumineuse, photo en arche dorée,
+   * prénoms dorés serif, formule calligraphiée, lanterne + mosquée + fleurs
+   * -------------------------------------------------------------------------- */
+  if (isIvory) {
+    return (
+      <header
+        id="hero"
+        className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-ivory px-3.5 pb-10 pt-5 text-ink sm:px-6 sm:py-10"
+      >
+        {/* Halo champagne délicat sur les bords du papier ivoire */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,211,162,0.22)_0%,rgba(250,247,242,0)_58%),radial-gradient(ellipse_at_bottom,rgba(218,187,125,0.18)_0%,rgba(250,247,242,0)_55%)]"
+        />
+
+        {/* Carte d'invitation principale en arche ivoire & or */}
+        <div className="relative z-10 mx-auto w-full max-w-[460px] overflow-hidden rounded-t-[230px] rounded-b-3xl border border-gold/45 bg-surface shadow-[0_22px_60px_-24px_rgba(128,96,42,0.22)] sm:max-w-[500px]">
+          {/* Double filet intérieur en arche */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 rounded-t-[220px] rounded-b-2xl border border-gold/30"
+          />
+
+          <div className="relative z-10 flex flex-col items-center px-6 pb-2 pt-9 text-center sm:px-9 sm:pt-11">
+            {guest && (
+              <p className="mb-3 rounded-full border border-gold/50 bg-ivory px-4 py-1 text-xs font-medium tracking-wide text-accent">
+                {guest.greeting ?? guest.displayName}
+              </p>
+            )}
+
+            {showInvocation && (
+              <p
+                dir="auto"
+                className="mb-1.5 font-arabic text-xl font-normal tracking-wide text-gold-dark sm:text-2xl"
+              >
+                {invocationText}
+              </p>
+            )}
+
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-ink-muted">
+              {wedding.texts.hero.eyebrow}
+            </p>
+
+            {/* Photo des mariés en cadre arche dorée (object-top : aucun visage coupé) */}
+            <div className="relative mt-5 w-full max-w-[238px] sm:max-w-[264px]">
+              {usingPlaceholder && (
+                <div className="mb-2 text-center">
+                  <span className="inline-flex items-center rounded-full border border-gold/50 bg-ivory px-3 py-1 text-[11px] font-medium text-gold-dark">
+                    {wedding.texts.hero.photoTodoBadge}
+                  </span>
+                </div>
+              )}
+
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-full rounded-b-2xl border-2 border-gold/70 bg-surface-alt p-1 shadow-gold">
+                <div className="relative h-full w-full overflow-hidden rounded-t-full rounded-b-xl bg-ivory">
+                  <Image
+                    src={imgSrc}
+                    alt={wedding.couple.photoAlt}
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 240px, 264px"
+                    unoptimized
+                    onError={handlePhotoError}
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Prénoms en serif doré avec filets latéraux autour du « & » */}
+            <h1 className="mt-6 w-full font-serif text-[42px] font-medium leading-[1.06] tracking-[0.04em] text-[#B38B3D] sm:text-5xl">
+              <span className="block">{wedding.couple.partner1}</span>
+              <span className="my-1.5 flex items-center justify-center gap-4">
+                <span className="h-px w-14 bg-gold/45 sm:w-16" aria-hidden="true" />
+                <span className="font-serif text-2xl font-normal italic text-gold-dark sm:text-3xl">
+                  &amp;
+                </span>
+                <span className="h-px w-14 bg-gold/45 sm:w-16" aria-hidden="true" />
+              </span>
+              <span className="block">{wedding.couple.partner2}</span>
+            </h1>
+
+            <DelicateFlourish className="my-3.5 text-gold/80" />
+
+            {showFormula && (
+              <p className="max-w-sm whitespace-pre-line text-[13.5px] leading-[1.75] tracking-[0.03em] text-ink/85 sm:text-sm">
+                {wedding.couple.invitationFormula}
+              </p>
+            )}
+
+            <HeartGoldDivider className="my-4" />
+
+            <p className="font-serif text-lg font-semibold tracking-wide text-accent">
+              {formattedDate.fullDate}
+            </p>
+            <p className="mt-0.5 text-xs font-medium uppercase tracking-[0.16em] text-ink-muted">
+              {wedding.venue.name} · {wedding.venue.city}
+            </p>
+            {showLandmark && (
+              <p className="mt-1.5 inline-flex items-center rounded-full border border-gold/35 bg-ivory px-3 py-0.5 text-[11px] text-gold-dark">
+                {wedding.texts.venue.landmarkLabel} : {wedding.venue.landmark}
+              </p>
+            )}
+
+            {/* CTA principal + lien programme */}
+            <a
+              href="#rsvp"
+              className="mt-6 inline-flex min-h-[48px] w-full max-w-[270px] items-center justify-center gap-2 rounded-full border border-gold/80 bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-ivory shadow-card transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface active:scale-[0.99]"
+            >
+              <Heart className="h-4 w-4 text-gold-light" aria-hidden="true" />
+              <span>{wedding.texts.hero.ctaRsvp}</span>
+            </a>
+
+            <a
+              href="#date-heure"
+              aria-label={wedding.texts.hero.scrollHint}
+              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-muted transition hover:text-accent"
+            >
+              <span>{wedding.texts.hero.scrollHint}</span>
+              <ChevronDown className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* Illustration aquarelle originale : lanterne dorée, silhouette de mosquée et fleurs blanches & or */}
+          <div className="relative -mt-3 w-full select-none overflow-hidden px-1 pb-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/decor/hero-bottom-art.jpg"
+              alt=""
+              aria-hidden="true"
+              className="watercolor-blend h-auto w-full object-cover object-bottom"
+            />
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  /* --------------------------------------------------------------------------
+   * Thèmes classiques (Vert profond / Bordeaux) : préservés à l'identique
+   * -------------------------------------------------------------------------- */
   return (
     <header
       id="hero"
@@ -74,15 +232,9 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
               priority
               sizes="(max-width: 640px) 92vw, 440px"
               unoptimized
-              onError={() => {
-                if (!usingPlaceholder) {
-                  setImgSrc(wedding.couple.photoPlaceholder);
-                  setUsingPlaceholder(true);
-                }
-              }}
+              onError={handlePhotoError}
               className="object-cover object-top"
             />
-            {/* Léger fondu uniquement tout en bas du cadre pour la douceur */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-accent-dark/55 to-transparent"
@@ -132,7 +284,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
                 <div className="mb-3 flex flex-col items-center">
                   <p
                     dir="auto"
-                    className="font-serif text-xl font-medium tracking-wide text-gold-light sm:text-2xl"
+                    className="font-arabic text-xl font-normal tracking-wide text-gold-light sm:text-2xl"
                   >
                     {invocationText}
                   </p>

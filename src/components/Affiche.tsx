@@ -4,8 +4,17 @@ import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Download, Smartphone, X, ZoomIn } from 'lucide-react';
 import { type WeddingConfig } from '@/config/wedding';
-import { formatWeddingDate, getVenueCityCountry } from '@/lib/wedding-helpers';
-import { BotanicalCrest, CornerFlourish, GoldDivider } from '@/components/Ornaments';
+import {
+  formatWeddingDate,
+  getVenueCityCountry,
+  isIvoryRoyalTheme,
+} from '@/lib/wedding-helpers';
+import {
+  BotanicalCrest,
+  CornerFlourish,
+  GoldDivider,
+  HeartGoldDivider,
+} from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
 
@@ -90,6 +99,7 @@ function PosterPreview({
 
 export function Affiche({ hasCouplePhoto }: AfficheProps) {
   const wedding = useWeddingConfig();
+  const isIvory = isIvoryRoyalTheme(wedding);
   const couplePhotoUrl = useCouplePhotoUrl();
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [imgSrc, setImgSrc] = useState<string>(
@@ -119,10 +129,21 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
   return (
     <section id="affiche" className="px-4 py-14">
       <Reveal className="mx-auto max-w-md text-center">
-        <h2 className="font-serif text-3xl font-semibold text-accent">
-          {wedding.texts.poster.sectionTitle}
-        </h2>
-        <GoldDivider className="my-3" />
+        {isIvory ? (
+          <>
+            <h2 className="font-script text-4xl font-normal text-ink/85 sm:text-5xl">
+              {wedding.texts.poster.sectionTitle}
+            </h2>
+            <HeartGoldDivider className="my-3" />
+          </>
+        ) : (
+          <>
+            <h2 className="font-serif text-3xl font-semibold text-accent">
+              {wedding.texts.poster.sectionTitle}
+            </h2>
+            <GoldDivider className="my-3" />
+          </>
+        )}
         <p className="mb-6 text-sm text-ink-muted">
           {wedding.texts.poster.sectionSubtitle}
         </p>

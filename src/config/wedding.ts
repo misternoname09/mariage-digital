@@ -1,4 +1,4 @@
-export type ThemePresetName = 'deep-green' | 'burgundy';
+export type ThemePresetName = 'ivory-royal' | 'deep-green' | 'burgundy';
 
 export interface ThemePalette {
   background: string;
@@ -110,6 +110,18 @@ export interface WeddingConfig {
       body: string;
     };
   };
+  experience: {
+    /** Affiche l'enveloppe gaufrée avec sceau de cire à ouvrir au toucher */
+    envelopeEnabled: boolean;
+    /** Affiche les 3 cases interactives à gratter au doigt pour découvrir la date */
+    scratchDateEnabled: boolean;
+    /** Affiche le bouton musique flottant en bas à droite */
+    musicEnabled: boolean;
+    /** URL audio MP3/M4A optionnelle (si vide, une douce mélodie harpe intégrée joue) */
+    musicUrl: string;
+    /** Affiche la carte interactive directement dans la page sous le lieu */
+    inlineMapEnabled: boolean;
+  };
   /**
    * Phase 2 (optionnel) : liens personnalisés ?invite=<code>
    * Exemple : { fatou: { displayName: 'Fatou Diallo', greeting: 'Chère Fatou', maxGuests: 2 } }
@@ -120,6 +132,23 @@ export interface WeddingConfig {
     meta: {
       titleSuffix: string;
       descriptionPrefix: string;
+    };
+    envelope: {
+      openHint: string;
+      openAction: string;
+      sealAriaLabel: string;
+    };
+    music: {
+      playLabel: string;
+      pauseLabel: string;
+    };
+    scratchDate: {
+      title: string;
+      prompt: string;
+      dayLabel: string;
+      monthLabel: string;
+      yearLabel: string;
+      revealAll: string;
     };
     hero: {
       eyebrow: string;
@@ -162,6 +191,9 @@ export interface WeddingConfig {
     venue: {
       sectionTitle: string;
       tapToOpenMap: string;
+      viewGoogleMapsCta: string;
+      openFullscreenMap: string;
+      otherAppsButton: string;
       landmarkLabel: string;
       modalTitle: string;
       closeModal: string;
@@ -330,8 +362,21 @@ export const wedding: WeddingConfig = {
     askPhone: true,
   },
   theme: {
-    accentPreset: 'deep-green',
+    accentPreset: 'ivory-royal',
     presets: {
+      'ivory-royal': {
+        background: '#FAF7F2',
+        surface: '#FFFDF9',
+        surfaceAlt: '#F4EFE6',
+        gold: '#C49A45',
+        goldLight: '#E3C88B',
+        goldDark: '#8C6A29',
+        accent: '#6E5228',
+        accentDark: '#4D3819',
+        accentSoft: '#F6EFE1',
+        text: '#362F28',
+        textMuted: '#73685C',
+      },
       'deep-green': {
         background: '#FAF6F0',
         surface: '#FFFFFF',
@@ -364,11 +409,35 @@ export const wedding: WeddingConfig = {
       body: 'Inter',
     },
   },
+  experience: {
+    envelopeEnabled: true,
+    scratchDateEnabled: true,
+    musicEnabled: true,
+    musicUrl: '',
+    inlineMapEnabled: true,
+  },
   guests: {},
   texts: {
     meta: {
       titleSuffix: 'Faire-part de mariage',
       descriptionPrefix: 'Vous êtes invité(e) à célébrer le mariage de',
+    },
+    envelope: {
+      openHint: 'Touchez le sceau pour ouvrir l’invitation',
+      openAction: 'Ouvrir l’invitation',
+      sealAriaLabel: 'Ouvrir l’enveloppe du faire-part de mariage',
+    },
+    music: {
+      playLabel: 'Activer la musique d’ambiance',
+      pauseLabel: 'Mettre la musique en pause',
+    },
+    scratchDate: {
+      title: 'La date',
+      prompt: 'Gratte les cases pour découvrir la date.',
+      dayLabel: 'Jour',
+      monthLabel: 'Mois',
+      yearLabel: 'Année',
+      revealAll: 'Tout révéler',
     },
     hero: {
       eyebrow: 'Faire-part de mariage',
@@ -411,6 +480,9 @@ export const wedding: WeddingConfig = {
     venue: {
       sectionTitle: 'Le lieu',
       tapToOpenMap: 'Ouvrir la carte et l’itinéraire',
+      viewGoogleMapsCta: 'Voir l’itinéraire sur Google Maps',
+      openFullscreenMap: 'Ouvrir la carte complète',
+      otherAppsButton: 'Waze, Apple Maps & adresse',
       landmarkLabel: 'Repère d’accès',
       modalTitle: 'Plan d’accès & Itinéraire',
       closeModal: 'Fermer la carte',
