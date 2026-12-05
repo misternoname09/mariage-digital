@@ -423,7 +423,7 @@ export const wedding: WeddingConfig = {
       descriptionPrefix: 'Vous êtes invité(e) à célébrer le mariage de',
     },
     envelope: {
-      openHint: 'Touchez le sceau pour ouvrir l’invitation',
+      openHint: 'Touchez le sceau pour ouvrir',
       openAction: 'Ouvrir l’invitation',
       sealAriaLabel: 'Ouvrir l’enveloppe du faire-part de mariage',
     },
