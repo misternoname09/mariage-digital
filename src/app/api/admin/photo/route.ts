@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyAdminAccess } from '@/lib/admin-auth';
@@ -48,14 +47,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    await saveCouplePhoto(parsed.data.dataUrl, access.supabaseClient);
-    revalidatePath('/', 'layout');
-    const state = await getEffectiveWeddingState(access.supabaseClient);
+    const photoVersion = await saveCouplePhoto(parsed.data.dataUrl, access.supabaseClient);
     return NextResponse.json(
       {
         ok: true,
-        hasCouplePhoto: state.hasCouplePhoto,
-        photoVersion: state.photoVersion,
+        hasCouplePhoto: true,
+        photoVersion,
       },
       { status: 200, headers: NO_STORE_HEADERS }
     );
@@ -80,7 +77,6 @@ export async function DELETE(request: Request) {
 
   try {
     await deleteCouplePhoto(access.supabaseClient);
-    revalidatePath('/', 'layout');
     const state = await getEffectiveWeddingState(access.supabaseClient);
     return NextResponse.json(
       {

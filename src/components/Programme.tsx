@@ -213,11 +213,13 @@ export function Programme() {
         )}
       </Reveal>
 
-      <LocationModal
-        open={selectedTarget !== null}
-        onClose={() => setSelectedTarget(null)}
-        venueOverride={selectedTarget}
-      />
+      {selectedTarget !== null && (
+        <LocationModal
+          open={selectedTarget !== null}
+          onClose={() => setSelectedTarget(null)}
+          venueOverride={selectedTarget}
+        />
+      )}
     </section>
   );
 }

@@ -118,6 +118,23 @@ export default async function RootLayout({
       style={themeStyle}
       suppressHydrationWarning
     >
+      <head>
+        {state.config.experience.envelopeEnabled && (
+          <link
+            rel="preload"
+            as="image"
+            href="/images/decor/envelope-flap.jpg"
+            fetchPriority="high"
+          />
+        )}
+        {state.hasCouplePhoto && (
+          <link
+            rel="preload"
+            as="image"
+            href={`/api/couple-photo?v=${encodeURIComponent(state.photoVersion)}`}
+          />
+        )}
+      </head>
       <body
         suppressHydrationWarning
         className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-gold/30 selection:text-accent"

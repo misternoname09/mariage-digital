@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ChevronRight, ExternalLink, MapPin, Maximize2, Navigation } from 'lucide-react';
 import { buildNavigationLinks } from '@/lib/navigation';
@@ -27,6 +27,8 @@ const LeafletMap = dynamic(() => import('@/components/LeafletMap'), {
 export function Lieu() {
   const wedding = useWeddingConfig();
   const [modalOpen, setModalOpen] = useState(false);
+  const [mapNearViewport, setMapNearViewport] = useState(false);
+  const mapHostRef = useRef<HTMLDivElement | null>(null);
 
   const isIvory = isIvoryRoyalTheme(wedding);
   const fullAddress = getVenueFullAddress(wedding);
@@ -34,6 +36,28 @@ export function Lieu() {
   const hasLandmark = Boolean(wedding.venue.landmark) && !isTodoValue(wedding.venue.landmark);
   const coords = useMemo(() => getValidatedCoordinates(wedding), [wedding]);
   const showInlineMap = wedding.experience.inlineMapEnabled && coords !== null;
+
+  // Charge Leaflet + les tuiles OpenStreetMap uniquement à l'approche de la section Lieu
+  useEffect(() => {
+    if (!showInlineMap || mapNearViewport) return;
+    const node = mapHostRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setMapNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMapNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '360px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showInlineMap, mapNearViewport]);
 
   const googleMapsUrl = useMemo(() => {
     const links = buildNavigationLinks({
@@ -105,22 +129,31 @@ export function Lieu() {
                 src="/images/decor/mosque-illustration.jpg"
                 alt=""
                 aria-hidden="true"
+                loading="lazy"
+                decoding="async"
                 className="watercolor-blend mx-auto h-auto w-full object-contain"
               />
             </div>
 
-            {/* Carte interactive directement intégrée dans la page */}
+            {/* Carte interactive directement intégrée (chargée à l'approche du scroll) */}
             {showInlineMap && coords && (
               <div
+                ref={mapHostRef}
                 className="relative mt-2 w-full overflow-hidden rounded-2xl border border-gold/45 bg-surface shadow-card"
                 data-testid="inline-venue-map"
               >
-                <LeafletMap
-                  lat={coords.lat}
-                  lng={coords.lng}
-                  venueName={wedding.venue.name}
-                  address={fullAddress}
-                />
+                {mapNearViewport ? (
+                  <LeafletMap
+                    lat={coords.lat}
+                    lng={coords.lng}
+                    venueName={wedding.venue.name}
+                    address={fullAddress}
+                  />
+                ) : (
+                  <div className="flex h-60 w-full items-center justify-center bg-surface-alt text-xs text-ink-muted">
+                    Préparation de la carte…
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => setModalOpen(true)}
@@ -163,15 +196,22 @@ export function Lieu() {
           <div className="mt-6 space-y-4">
             {showInlineMap && coords && (
               <div
+                ref={mapHostRef}
                 className="overflow-hidden rounded-2xl border border-gold/50 bg-surface shadow-card"
                 data-testid="inline-venue-map"
               >
-                <LeafletMap
-                  lat={coords.lat}
-                  lng={coords.lng}
-                  venueName={wedding.venue.name}
-                  address={fullAddress}
-                />
+                {mapNearViewport ? (
+                  <LeafletMap
+                    lat={coords.lat}
+                    lng={coords.lng}
+                    venueName={wedding.venue.name}
+                    address={fullAddress}
+                  />
+                ) : (
+                  <div className="flex h-60 w-full items-center justify-center bg-surface-alt text-xs text-ink-muted">
+                    Préparation de la carte…
+                  </div>
+                )}
               </div>
             )}
 
@@ -216,7 +256,9 @@ export function Lieu() {
         )}
       </Reveal>
 
-      <LocationModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      {modalOpen && (
+        <LocationModal open={modalOpen} onClose={() => setModalOpen(false)} />
+      )}
     </section>
   );
 }

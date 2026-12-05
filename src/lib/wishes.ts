@@ -1,9 +1,12 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import {
   getMockRsvpStore,
   getSupabaseAdmin,
   isMockModeEnabled,
+  isSupabaseConfigured,
 } from '@/lib/supabase-admin';
+import { WEDDING_WISHES_CACHE_TAG } from '@/lib/wedding-store';
 
 export interface PublishedWish {
   id: string;
@@ -12,14 +15,10 @@ export interface PublishedWish {
   created_at: string;
 }
 
-/**
- * Retourne uniquement les vœux explicitement approuvés par l'organisateur dans /admin
- * (sans jamais exposer téléphones, nombre d'invités ni réponses non publiées).
- */
-export const getPublishedWishes = cache(async (): Promise<PublishedWish[]> => {
-  const supabase = getSupabaseAdmin();
-
-  if (supabase) {
+const getCachedSupabaseWishes = unstable_cache(
+  async (): Promise<PublishedWish[]> => {
+    const supabase = getSupabaseAdmin();
+    if (!supabase) return [];
     try {
       const { data, error } = await supabase
         .from('rsvp')
@@ -36,6 +35,21 @@ export const getPublishedWishes = cache(async (): Promise<PublishedWish[]> => {
     } catch {
       return [];
     }
+  },
+  ['wedding-published-wishes-v1'],
+  {
+    tags: [WEDDING_WISHES_CACHE_TAG],
+    revalidate: 60,
+  }
+);
+
+/**
+ * Retourne uniquement les vœux explicitement approuvés par l'organisateur dans /admin
+ * (mis en cache inter-requêtes sur Vercel et invalidés instantanément dès modération).
+ */
+export const getPublishedWishes = cache(async (): Promise<PublishedWish[]> => {
+  if (isSupabaseConfigured()) {
+    return getCachedSupabaseWishes();
   }
 
   if (isMockModeEnabled()) {

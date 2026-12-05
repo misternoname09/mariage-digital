@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { verifyAdminAccess } from '@/lib/admin-auth';
 import {
@@ -78,7 +77,6 @@ export async function PUT(request: Request) {
 
   try {
     const updated = await saveWeddingOverrides(parsed.data, access.supabaseClient);
-    revalidatePath('/', 'layout');
     return NextResponse.json(
       {
         ok: true,

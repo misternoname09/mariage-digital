@@ -425,21 +425,11 @@ export function EnvelopeIntro() {
           isOpening ? 'translate-y-8 scale-[1.02]' : 'translate-y-0 scale-100'
         }`}
       >
-        {/* Grain papier coton unifié (supprime toute démarcation visuelle) */}
-        <svg
+        {/* Texture papier coton légère en CSS pur (60 FPS fluides sur mobile sans filtre SVG coûteux) */}
+        <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 h-full w-full opacity-[0.045] mix-blend-multiply"
-        >
-          <filter id="cottonPaperGrain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.82"
-              numOctaves="3"
-              stitchTiles="stitch"
-            />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#cottonPaperGrain)" />
-        </svg>
+          className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(rgba(154,122,74,0.045)_1px,transparent_0)] [background-size:16px_16px]"
+        />
 
         {/* Plis latéraux et pli inférieur sculptés de la pochette papier */}
         <svg
@@ -556,6 +546,8 @@ export function EnvelopeIntro() {
                 <img
                   src="/images/decor/envelope-flap.jpg"
                   alt=""
+                  fetchPriority="high"
+                  decoding="sync"
                   className="h-[116.3%] w-full select-none object-cover object-top brightness-[1.015] contrast-[1.03]"
                 />
 

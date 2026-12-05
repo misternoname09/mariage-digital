@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   CheckCircle2,
@@ -14,7 +15,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { WeddingConfig } from '@/config/wedding';
-import type { RemainingTodoItem } from '@/lib/wedding-config-schema';
+import {
+  listRemainingTodos,
+  type RemainingTodoItem,
+} from '@/lib/wedding-config-schema';
 import { getCoupleDisplayNames } from '@/lib/wedding-helpers';
 import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 import { AdminLogin } from '@/components/admin/AdminLogin';
@@ -23,8 +27,49 @@ import {
   type AdminRsvpRow,
   type AdminRsvpSummary,
 } from '@/components/admin/RsvpManagerTab';
-import { WeddingSettingsTab } from '@/components/admin/WeddingSettingsTab';
-import { ShareAndGuestsTab } from '@/components/admin/ShareAndGuestsTab';
+
+const WeddingSettingsTab = dynamic(
+  () =>
+    import('@/components/admin/WeddingSettingsTab').then(
+      (mod) => mod.WeddingSettingsTab
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center py-16 text-sm text-ink-muted">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-gold-dark" />
+        <span>Chargement des réglages…</span>
+      </div>
+    ),
+  }
+);
+
+const ShareAndGuestsTab = dynamic(
+  () =>
+    import('@/components/admin/ShareAndGuestsTab').then(
+      (mod) => mod.ShareAndGuestsTab
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex items-center justify-center py-16 text-sm text-ink-muted">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin text-gold-dark" />
+        <span>Chargement du partage…</span>
+      </div>
+    ),
+  }
+);
+
+export interface AdminInitialData {
+  config: WeddingConfig;
+  hasCouplePhoto: boolean;
+  photoVersion: string;
+  configStorage: 'supabase' | 'local';
+  todos: RemainingTodoItem[];
+  responses: AdminRsvpRow[];
+  summary: AdminRsvpSummary;
+  rsvpStorage: 'supabase' | 'demo';
+}
 
 export interface AdminDashboardProps {
   initialAuthenticated: boolean;
@@ -32,6 +77,7 @@ export interface AdminDashboardProps {
   devFallbackActive: boolean;
   authMode?: 'supabase' | 'local';
   adminEmail?: string | null;
+  initialData?: AdminInitialData | null;
 }
 
 type AdminTab = 'rsvp' | 'settings' | 'share';
@@ -42,24 +88,31 @@ export function AdminDashboard({
   devFallbackActive,
   authMode = 'local',
   adminEmail = null,
+  initialData = null,
 }: AdminDashboardProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [activeTab, setActiveTab] = useState<AdminTab>('rsvp');
 
-  const [config, setConfig] = useState<WeddingConfig | null>(null);
-  const [hasCouplePhoto, setHasCouplePhoto] = useState(false);
-  const [photoVersion, setPhotoVersion] = useState('0');
-  const [configStorage, setConfigStorage] = useState<'supabase' | 'local'>('local');
-  const [todos, setTodos] = useState<RemainingTodoItem[]>([]);
+  const [config, setConfig] = useState<WeddingConfig | null>(initialData?.config ?? null);
+  const [hasCouplePhoto, setHasCouplePhoto] = useState(initialData?.hasCouplePhoto ?? false);
+  const [photoVersion, setPhotoVersion] = useState(initialData?.photoVersion ?? '0');
+  const [configStorage, setConfigStorage] = useState<'supabase' | 'local'>(
+    initialData?.configStorage ?? 'local'
+  );
+  const [todos, setTodos] = useState<RemainingTodoItem[]>(initialData?.todos ?? []);
 
-  const [responses, setResponses] = useState<AdminRsvpRow[]>([]);
-  const [summary, setSummary] = useState<AdminRsvpSummary>({
-    totalResponses: 0,
-    attendingResponses: 0,
-    declinedResponses: 0,
-    totalGuestsConfirmed: 0,
-  });
-  const [rsvpStorage, setRsvpStorage] = useState<'supabase' | 'demo'>('demo');
+  const [responses, setResponses] = useState<AdminRsvpRow[]>(initialData?.responses ?? []);
+  const [summary, setSummary] = useState<AdminRsvpSummary>(
+    initialData?.summary ?? {
+      totalResponses: 0,
+      attendingResponses: 0,
+      declinedResponses: 0,
+      totalGuestsConfirmed: 0,
+    }
+  );
+  const [rsvpStorage, setRsvpStorage] = useState<'supabase' | 'demo'>(
+    initialData?.rsvpStorage ?? 'demo'
+  );
 
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ text: string; isError: boolean } | null>(null);
@@ -117,10 +170,10 @@ export function AdminDashboard({
   }, [notify]);
 
   useEffect(() => {
-    if (authenticated) {
+    if (authenticated && !config) {
       void loadAll();
     }
-  }, [authenticated, loadAll]);
+  }, [authenticated, config, loadAll]);
 
   const handleLogout = async () => {
     if (authMode === 'supabase') {
@@ -292,7 +345,7 @@ export function AdminDashboard({
               setConfig(nextCfg);
               setHasCouplePhoto(hasP);
               setPhotoVersion(pv);
-              void loadAll();
+              setTodos(listRemainingTodos(nextCfg, hasP));
             }}
             onNotify={notify}
           />
@@ -303,7 +356,7 @@ export function AdminDashboard({
             photoVersion={photoVersion}
             onGuestsUpdated={(nextCfg) => {
               setConfig(nextCfg);
-              void loadAll();
+              setTodos(listRemainingTodos(nextCfg, hasCouplePhoto));
             }}
             onNotify={notify}
           />

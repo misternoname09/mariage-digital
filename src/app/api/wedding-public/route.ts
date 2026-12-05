@@ -25,7 +25,7 @@ export async function GET() {
     {
       status: 200,
       headers: {
-        'Cache-Control': 'no-store',
+        'Cache-Control': 'public, max-age=30, s-maxage=120, stale-while-revalidate=600',
         'X-Robots-Tag': 'noindex, nofollow',
       },
     }

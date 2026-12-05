@@ -182,6 +182,8 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
               src="/images/decor/hero-bottom-art.jpg"
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               className="watercolor-blend h-auto w-full object-cover object-bottom"
             />
           </div>
@@ -204,7 +206,6 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
           src={imgSrc}
           alt=""
           fill
-          priority
           sizes="100vw"
           unoptimized
           className="scale-110 object-cover object-center opacity-30 blur-2xl"

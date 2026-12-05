@@ -1,8 +1,11 @@
 import crypto from 'node:crypto';
-import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { verifyAdminAccess } from '@/lib/admin-auth';
+import {
+  fetchAdminRsvpList,
+  RSVP_SELECT_FIELDS,
+} from '@/lib/admin-rsvp-store';
 import { escapeCsvCell, normalizeGuestName } from '@/lib/rsvp-schema';
 import {
   getMockRsvpStore,
@@ -10,6 +13,7 @@ import {
   isMockModeEnabled,
   type RsvpRecord,
 } from '@/lib/supabase-admin';
+import { revalidateWeddingCache } from '@/lib/wedding-store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,23 +46,6 @@ const updateRsvpSchema = z.object({
   isPublishedWish: z.boolean().optional(),
 });
 
-type PublicRsvpRow = Omit<RsvpRecord, 'ip_hash' | 'normalized_name'>;
-
-const RSVP_SELECT_FIELDS =
-  'id, full_name, attending, guests_count, phone, message, invite_code, is_published_wish, created_at';
-
-function buildSummary(rows: PublicRsvpRow[]) {
-  const attendingRows = rows.filter((r) => r.attending);
-  const declinedRows = rows.filter((r) => !r.attending);
-  return {
-    totalResponses: rows.length,
-    attendingResponses: attendingRows.length,
-    declinedResponses: declinedRows.length,
-    totalGuestsConfirmed: attendingRows.reduce((sum, r) => sum + r.guests_count, 0),
-    publishedWishes: rows.filter((r) => Boolean(r.is_published_wish)).length,
-  };
-}
-
 export async function GET(request: Request) {
   const access = await verifyAdminAccess(request);
   if (!access.authorized) {
@@ -71,56 +58,18 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const format = url.searchParams.get('format') === 'csv' ? 'csv' : 'json';
 
-  let rows: PublicRsvpRow[] = [];
-  let storage: 'supabase' | 'demo' = 'demo';
-  const supabase = access.supabaseClient ?? getSupabaseAdmin();
-
-  if (supabase) {
-    storage = 'supabase';
-    const { data, error } = await supabase
-      .from('rsvp')
-      .select(RSVP_SELECT_FIELDS)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      return NextResponse.json(
-        { ok: false, error: `Erreur Supabase : ${error.message}` },
-        { status: 500, headers: NO_STORE_HEADERS }
-      );
-    }
-    rows = (data ?? []) as PublicRsvpRow[];
-  } else if (isMockModeEnabled()) {
-    rows = [...getMockRsvpStore()]
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .map(
-        ({
-          id,
-          full_name,
-          attending,
-          guests_count,
-          phone,
-          message,
-          invite_code,
-          is_published_wish,
-          created_at,
-        }) => ({
-          id,
-          full_name,
-          attending,
-          guests_count,
-          phone,
-          message,
-          invite_code,
-          is_published_wish: Boolean(is_published_wish),
-          created_at,
-        })
-      );
-  } else {
+  const result = await fetchAdminRsvpList(access.supabaseClient);
+  if (result.error) {
     return NextResponse.json(
-      { ok: false, error: 'Supabase non configuré.' },
-      { status: 503, headers: NO_STORE_HEADERS }
+      { ok: false, error: result.error },
+      {
+        status: result.error === 'Supabase non configuré.' ? 503 : 500,
+        headers: NO_STORE_HEADERS,
+      }
     );
   }
+
+  const { responses: rows, summary, storage } = result;
 
   if (format === 'csv') {
     const header = [
@@ -160,7 +109,7 @@ export async function GET(request: Request) {
     {
       ok: true,
       storage,
-      summary: buildSummary(rows),
+      summary,
       responses: rows,
     },
     { status: 200, headers: NO_STORE_HEADERS }
@@ -339,7 +288,7 @@ export async function PATCH(request: Request) {
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
-    revalidatePath('/', 'layout');
+    revalidateWeddingCache('wishes');
     return NextResponse.json(
       { ok: true, response: data },
       { status: 200, headers: NO_STORE_HEADERS }
@@ -362,7 +311,7 @@ export async function PATCH(request: Request) {
     if (phone !== undefined) entry.phone = phone || null;
     if (message !== undefined) entry.message = message || null;
     if (isPublishedWish !== undefined) entry.is_published_wish = isPublishedWish;
-    revalidatePath('/', 'layout');
+    revalidateWeddingCache('wishes');
     return NextResponse.json(
       { ok: true, response: entry },
       { status: 200, headers: NO_STORE_HEADERS }
@@ -401,7 +350,7 @@ export async function DELETE(request: Request) {
         { status: 500, headers: NO_STORE_HEADERS }
       );
     }
-    revalidatePath('/', 'layout');
+    revalidateWeddingCache('wishes');
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
@@ -415,7 +364,7 @@ export async function DELETE(request: Request) {
       );
     }
     store.splice(index, 1);
-    revalidatePath('/', 'layout');
+    revalidateWeddingCache('wishes');
     return NextResponse.json({ ok: true }, { status: 200, headers: NO_STORE_HEADERS });
   }
 
