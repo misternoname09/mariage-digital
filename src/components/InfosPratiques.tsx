@@ -13,13 +13,20 @@ import {
   Shirt,
 } from 'lucide-react';
 import { buildCoordinatorWhatsAppUrl } from '@/lib/share';
-import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import {
+  formatPhoneDisplay,
+  formatScriptName,
+  isEditorialDuskTheme,
+  isIvoryRoyalTheme,
+  isTodoValue,
+} from '@/lib/wedding-helpers';
 import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function InfosPratiques() {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const [copiedMethod, setCopiedMethod] = useState<string | null>(null);
   const whatsappUrl = buildCoordinatorWhatsAppUrl(wedding);
@@ -72,6 +79,147 @@ export function InfosPratiques() {
       setCopiedMethod(null);
     }
   };
+
+  if (isEditorialDusk) {
+    const formattedPhone = !isTodoValue(wedding.coordinator.whatsapp)
+      ? formatPhoneDisplay(wedding.coordinator.whatsapp)
+      : '';
+    const scriptCoordName = formatScriptName(wedding.coordinator.name);
+
+    return (
+      <section id="infos-pratiques" className="px-6 py-8 text-white sm:px-8">
+        <Reveal className="mx-auto max-w-[420px]">
+          {/* Blocs pratiques optionnels si activés dans /admin */}
+          {hasPracticalDetails && (
+            <div className="mb-9 space-y-3.5">
+              <h2 className="font-script text-[42px] font-normal leading-none text-white">
+                {wedding.texts.practical.sectionTitle}
+              </h2>
+
+              {infoCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <div
+                    key={card.id}
+                    className="rounded-2xl border border-[#F5E0C2]/28 bg-white/[0.08] p-4 backdrop-blur-sm"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#F5E0C2]/35 bg-white/10 text-[#ECD29A]">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-serif text-xl font-medium text-[#FAF0DF]">
+                          {card.title}
+                        </h3>
+                        <p className="mt-1 font-serif text-base leading-relaxed text-white/85">
+                          {card.content}
+                        </p>
+                        {card.swatches && card.swatches.length > 0 && (
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            {card.swatches.map((hex) => (
+                              <span
+                                key={hex}
+                                title={hex}
+                                className="h-6 w-6 rounded-full border border-white/50 shadow-sm"
+                                style={{ backgroundColor: hex }}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {wedding.gifts.enabled && (
+                <div className="rounded-2xl border border-[#F5E0C2]/30 bg-white/[0.08] p-5 backdrop-blur-sm">
+                  <div className="flex items-center gap-2.5">
+                    <Gift className="h-5 w-5 text-[#ECD29A]" aria-hidden="true" />
+                    <h3 className="font-serif text-xl font-medium text-[#FAF0DF]">
+                      {wedding.texts.practical.giftsTitle}
+                    </h3>
+                  </div>
+                  {wedding.gifts.message && (
+                    <p className="mt-2 font-serif text-base leading-relaxed text-white/85">
+                      {wedding.gifts.message}
+                    </p>
+                  )}
+                  {wedding.gifts.methods.length > 0 && (
+                    <div className="mt-3.5 space-y-2">
+                      {wedding.gifts.methods.map((method) => (
+                        <div
+                          key={method.provider}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-[#F5E0C2]/25 bg-black/15 px-3.5 py-2.5"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#ECD29A]">
+                              {method.provider}
+                            </p>
+                            <p className="truncate text-sm font-medium text-white">
+                              {method.details}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyGift(method.provider, method.details)}
+                            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#F5E0C2]/40 bg-white/10 px-3.5 text-xs font-medium text-white transition hover:bg-white/20"
+                          >
+                            {copiedMethod === method.provider ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-[#ECD29A]" aria-hidden="true" />
+                                <span>{wedding.texts.practical.copiedLabel}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5 text-[#ECD29A]" aria-hidden="true" />
+                                <span>{wedding.texts.practical.copyGiftDetails}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Bloc minimaliste « Pour tout renseignement » (Page 10 du modèle) */}
+          <div className="border-t border-white/15 pt-7">
+            <CoordinatorHeading className="font-serif text-[16px] italic text-[#F5E3C8]/85">
+              Pour tout renseignement
+            </CoordinatorHeading>
+
+            {whatsappUrl ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-3 inline-flex min-h-[48px] flex-wrap items-baseline gap-x-5 gap-y-1 rounded-2xl py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#ECD29A]"
+              >
+                <span className="font-script text-[36px] font-normal leading-none text-white sm:text-[40px]">
+                  {scriptCoordName}
+                </span>
+                <span className="inline-flex items-center gap-2 font-serif text-[18px] tracking-wide text-[#FAF0DF]/95 underline decoration-[#ECD29A]/45 underline-offset-4 group-hover:decoration-[#ECD29A]">
+                  <MessageCircle className="h-4 w-4 text-[#ECD29A]" aria-hidden="true" />
+                  <span>{formattedPhone || wedding.texts.practical.whatsappCta}</span>
+                </span>
+              </a>
+            ) : (
+              <div className="mt-3">
+                <p className="font-script text-[36px] text-white">{scriptCoordName}</p>
+                <p className="mt-1 text-xs text-white/75">
+                  {wedding.texts.practical.whatsappPending}
+                </p>
+              </div>
+            )}
+          </div>
+        </Reveal>
+      </section>
+    );
+  }
 
   return (
     <section

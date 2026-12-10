@@ -60,6 +60,24 @@ export function formatCoordForUrl(value: number | string): string {
 }
 
 /**
+ * Construit un lien universel Yango (Dakar / international) pré-rempli avec la destination GPS.
+ */
+export function buildYangoUrl(lat: number | string, lng: number | string): string {
+  const la = formatCoordForUrl(lat);
+  const lo = formatCoordForUrl(lng);
+  return `https://yango.go.link/route?end-lat=${encodeURIComponent(la)}&end-lon=${encodeURIComponent(lo)}&adj_t=vokme8e_nd9s9z9&lang=fr`;
+}
+
+/**
+ * Construit un lien de partage Google Maps pour copier / ouvrir rapidement le point exact.
+ */
+export function buildGoogleMapsShareUrl(lat: number | string, lng: number | string): string {
+  const la = formatCoordForUrl(lat);
+  const lo = formatCoordForUrl(lng);
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(la)},${encodeURIComponent(lo)}`;
+}
+
+/**
  * Construit les liens profonds vers Google Maps, Waze, Apple Maps (iOS/iPad)
  * et le sélecteur d'application GPS Android (`geo:`), plus tout fournisseur additionnel.
  */

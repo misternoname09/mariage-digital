@@ -3,7 +3,11 @@
 import React from 'react';
 import { Heart, Quote } from 'lucide-react';
 import type { PublishedWish } from '@/lib/wishes';
-import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import {
+  formatScriptName,
+  isEditorialDuskTheme,
+  isIvoryRoyalTheme,
+} from '@/lib/wedding-helpers';
 import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
@@ -12,9 +16,80 @@ interface MurDeVoeuxProps {
   wishes: PublishedWish[];
 }
 
+const CARD_TILTS = ['-rotate-[1.1deg]', 'rotate-[0.8deg]', '-rotate-[0.65deg]', 'rotate-[1.05deg]'];
+
+function splitDropCap(text: string): { first: string; rest: string } {
+  const trimmed = text.trim();
+  const chars = Array.from(trimmed);
+  if (chars.length === 0) return { first: '', rest: '' };
+  return {
+    first: chars[0],
+    rest: chars.slice(1).join(''),
+  };
+}
+
 export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
+
+  if (isEditorialDusk) {
+    return (
+      <section id="voeux" className="px-5 py-16 text-white sm:px-6 sm:py-20">
+        <Reveal className="mx-auto max-w-[420px]">
+          <h2 className="font-script text-[50px] font-normal leading-none text-white drop-shadow-[0_2px_14px_rgba(24,4,10,0.3)] sm:text-[58px]">
+            Vos mots pour nous
+          </h2>
+
+          {wishes.length > 0 ? (
+            <div
+              className="mt-10 flex flex-col items-center space-y-6"
+              data-testid="published-wishes-wall"
+            >
+              {wishes.map((wish, idx) => {
+                const { first, rest } = splitDropCap(wish.message);
+                const tiltClass = CARD_TILTS[idx % CARD_TILTS.length];
+                return (
+                  <article
+                    key={wish.id}
+                    className={`wish-ruled-paper relative w-full max-w-[330px] rounded-[4px] px-6 pb-5 pt-6 text-[#381C1A] transition-transform duration-300 hover:rotate-0 sm:max-w-[350px] sm:px-7 ${tiltClass}`}
+                  >
+                    <p className="whitespace-pre-line font-serif text-[17.5px] italic leading-[28px] text-[#3B1E1B]">
+                      {first && (
+                        <span className="mr-0.5 font-script text-[40px] not-italic leading-[0.8] text-[#4E1A24]">
+                          {first}
+                        </span>
+                      )}
+                      {rest}
+                    </p>
+                    <p className="mt-4 text-right font-script text-[30px] leading-tight text-[#521C26]">
+                      {formatScriptName(wish.full_name)}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-8 rounded-2xl border border-[#F5E0C2]/22 bg-white/[0.04] px-6 py-7 text-center backdrop-blur-sm">
+              <p className="font-serif text-lg italic leading-relaxed text-[#FAF0DF]/85">
+                Laissez vos prières, bénédictions et mots d’affection aux mariés — les plus beaux messages apparaîtront ici sur des cartes manuscrites.
+              </p>
+            </div>
+          )}
+
+          {/* Bouton pilule contour fin (Page 21) */}
+          <div className="mt-10 flex justify-center">
+            <a
+              href="#rsvp"
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#E5CB90]/55 bg-white/[0.04] px-8 py-2.5 font-serif text-[15px] tracking-wide text-[#FAF0DF] transition hover:bg-white/12 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+            >
+              Écrire un mot aux mariés
+            </a>
+          </div>
+        </Reveal>
+      </section>
+    );
+  }
 
   if (wishes.length === 0) {
     return null;

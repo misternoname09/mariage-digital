@@ -3,12 +3,24 @@
 import React, { useMemo, useState } from 'react';
 import { Check, Copy, Share2 } from 'lucide-react';
 import { buildWhatsAppAnnouncement, buildWhatsAppShareUrl } from '@/lib/share';
-import { getCoupleDisplayNames, isIvoryRoyalTheme } from '@/lib/wedding-helpers';
-import { BotanicalCrest, HeartGoldDivider } from '@/components/Ornaments';
+import {
+  formatDayAndMonthFrench,
+  formatScriptName,
+  getCoupleDisplayNames,
+  isEditorialDuskTheme,
+  isIvoryRoyalTheme,
+  isTodoValue,
+} from '@/lib/wedding-helpers';
+import {
+  BotanicalCrest,
+  FloatingSkyLanterns,
+  HeartGoldDivider,
+} from '@/components/Ornaments';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 export function Footer() {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const [copied, setCopied] = useState(false);
 
@@ -24,6 +36,93 @@ export function Footer() {
       setCopied(false);
     }
   };
+
+  if (isEditorialDusk) {
+    const dayAndMonth = formatDayAndMonthFrench(wedding);
+    const hasValidDate = !isTodoValue(wedding.event.date);
+    const coupleLine = `${formatScriptName(wedding.couple.partner1)} & ${formatScriptName(
+      wedding.couple.partner2
+    )}`;
+    const venueSummary = !isTodoValue(wedding.venue.name)
+      ? `${wedding.venue.name}${!isTodoValue(wedding.venue.city) ? `, ${wedding.venue.city}` : ''}`
+      : '';
+
+    return (
+      <footer className="relative overflow-hidden px-5 pb-24 pt-16 text-center text-[#FAF0DF] sm:px-6 sm:pt-24">
+        {/* Lanternes célestes ambrées flottantes (Page 22 du modèle) */}
+        <FloatingSkyLanterns />
+
+        <div className="relative z-10 mx-auto max-w-[440px]">
+          {/* Verset coranique Sourate Ar-Rûm (30), verset 21 */}
+          <blockquote className="mx-auto max-w-sm">
+            <p className="font-serif text-[17px] italic leading-[1.75] text-[#F5E6D2]/90 sm:text-[18px]">
+              « Et parmi Ses signes, Il a créé de vous, pour vous, des épouses pour que vous
+              viviez en tranquillité avec elles, et Il a mis entre vous de l’affection et de la
+              bonté. »
+            </p>
+            <cite className="mt-4 flex items-center justify-center gap-3 not-italic text-[11px] tracking-[0.14em] text-[#C8AE8A]/85">
+              <span className="h-px w-8 bg-[#C8AE8A]/45" aria-hidden="true" />
+              <span>Sourate Ar-Rûm (30), verset 21</span>
+              <span className="h-px w-8 bg-[#C8AE8A]/45" aria-hidden="true" />
+            </cite>
+          </blockquote>
+
+          {/* Mention dynamique des mariés & grand rendez-vous calligraphié doré */}
+          <div className="mt-20 sm:mt-24">
+            <p className="font-serif text-[16px] italic text-[#EAD9C2]/85">
+              {coupleLine}
+              {venueSummary ? ` · ${venueSummary}` : ''}
+            </p>
+
+            <p className="mt-4 font-script text-[54px] font-normal leading-[1.06] text-[#E9CD92] drop-shadow-[0_6px_28px_rgba(233,205,146,0.22)] sm:text-[66px]">
+              <span className="block">Rendez-vous</span>
+              {hasValidDate && <span className="block">le {dayAndMonth}</span>}
+            </p>
+          </div>
+
+          {/* Partage WhatsApp & copie d'annonce (conservés à 100 %) */}
+          <div className="mx-auto mt-14 max-w-xs space-y-3 border-t border-[#E5CB90]/15 pt-8">
+            <p className="font-serif text-sm italic text-[#DEC8AC]/80">
+              {wedding.texts.footer.shareSubtitle}
+            </p>
+
+            <a
+              href={shareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="whatsapp-share-button"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E5CB90] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#280B12] shadow-[0_10px_24px_-10px_rgba(229,203,144,0.45)] transition hover:bg-[#F0DCA9] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+            >
+              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <span>{wedding.texts.footer.shareWhatsAppButton}</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyAnnouncement}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#E5CB90]/40 bg-white/[0.04] px-5 py-2.5 text-xs font-medium text-[#FAF0DF] transition hover:bg-white/10"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                  <span>{wedding.texts.footer.announcementCopied}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                  <span>{wedding.texts.footer.copyAnnouncementButton}</span>
+                </>
+              )}
+            </button>
+
+            <p className="pt-3 text-[11px] uppercase tracking-[0.22em] text-[#C8AE8A]/60">
+              {wedding.texts.footer.madeWithLove}
+            </p>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   if (isIvory) {
     return (

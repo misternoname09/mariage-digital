@@ -5,13 +5,16 @@ import Image from 'next/image';
 import { ChevronDown, Heart } from 'lucide-react';
 import { type PersonalizedGuest } from '@/config/wedding';
 import {
+  formatScriptName,
   formatWeddingDate,
+  isEditorialDuskTheme,
   isIvoryRoyalTheme,
   isTodoValue,
 } from '@/lib/wedding-helpers';
 import {
   BotanicalCrest,
   DelicateFlourish,
+  EditorialGoldWave,
   HeartGoldDivider,
 } from '@/components/Ornaments';
 import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
@@ -35,6 +38,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   }, [hasCouplePhoto, couplePhotoUrl, wedding.couple.photoPlaceholder]);
 
   const formattedDate = formatWeddingDate(wedding);
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const showFormula =
     !isTodoValue(wedding.couple.invitationFormula) ||
@@ -50,6 +54,87 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
       setUsingPlaceholder(true);
     }
   };
+
+  /* --------------------------------------------------------------------------
+   * Thème éditorial « Aube & Velours » (Page 1 du modèle PDF) :
+   * Aube crème dorée, Bismillah, « Avec la bénédiction de leurs familles »,
+   * grands prénoms calligraphiés + onde dorée, date & ville en petites capitales
+   * -------------------------------------------------------------------------- */
+  if (isEditorialDusk) {
+    const scriptPartner1 = formatScriptName(wedding.couple.partner1);
+    const scriptPartner2 = formatScriptName(wedding.couple.partner2);
+    const maxNameLen = Math.max(scriptPartner1.length, scriptPartner2.length);
+    const scriptNameSizeClass =
+      maxNameLen > 16
+        ? 'text-[42px] leading-[1.08] sm:text-[58px]'
+        : maxNameLen > 11
+          ? 'text-[54px] leading-[1.02] sm:text-[68px]'
+          : 'text-[70px] leading-[0.95] sm:text-[86px]';
+    const dateCityLine = formattedDate.isValid
+      ? `${formattedDate.weekday} ${formattedDate.dayAndMonthYear}${
+          !isTodoValue(wedding.venue.city) ? `, ${wedding.venue.city}` : ''
+        }`
+      : wedding.event.date;
+
+    return (
+      <header
+        id="hero"
+        className="relative z-10 flex w-full flex-col items-center px-5 pb-3 pt-16 text-center text-[#2C1C14] sm:pt-20"
+      >
+        {guest && (
+          <p className="mb-4 rounded-full border border-[#C9A878]/50 bg-[#FFFDF8]/75 px-4 py-1 text-xs font-medium tracking-wide text-[#6E2233] backdrop-blur-sm">
+            {guest.greeting ?? guest.displayName}
+          </p>
+        )}
+
+        {showInvocation && (
+          <p
+            dir="auto"
+            className="mb-2 font-arabic text-[22px] font-normal tracking-wide text-[#8C6A3E] sm:text-[26px]"
+          >
+            {invocationText}
+          </p>
+        )}
+
+        <p className="font-serif text-[16px] italic tracking-[0.02em] text-[#6B5447] sm:text-[18px]">
+          Avec la bénédiction de leurs familles
+        </p>
+
+        {/* Prénoms calligraphiés géants adaptés à la longueur des prénoms */}
+        <h1 className="mt-5 flex max-w-full flex-col items-center font-script font-normal text-[#2A1912]">
+          <span className={`block max-w-full break-words px-2 ${scriptNameSizeClass}`}>
+            {scriptPartner1}
+          </span>
+          <span className="my-1.5 block font-serif text-[25px] font-normal italic leading-none text-[#9B7A47] sm:text-[29px]">
+            et
+          </span>
+          <span className={`block max-w-full break-words px-2 ${scriptNameSizeClass}`}>
+            {scriptPartner2}
+          </span>
+        </h1>
+
+        <EditorialGoldWave className="my-3.5 sm:my-4" />
+
+        <p className="font-serif text-[13px] font-medium uppercase tracking-[0.22em] text-[#7D6455] sm:text-[14px]">
+          {dateCityLine}
+        </p>
+
+        {showLandmark && (
+          <p className="mt-1.5 font-serif text-[13px] italic text-[#8D7162]">
+            {wedding.venue.name} · {wedding.venue.landmark}
+          </p>
+        )}
+
+        {/* Lien RSVP discret & raffiné (≥ 44px) intégré dans l'en-tête */}
+        <a
+          href="#rsvp"
+          className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#C8A874]/65 bg-[#FFFDF8]/75 px-6 py-2 font-serif text-[13px] font-medium uppercase tracking-[0.18em] text-[#5C3A2E] shadow-[0_6px_20px_-10px_rgba(110,62,48,0.25)] backdrop-blur-sm transition hover:border-[#9E7840] hover:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+        >
+          <span>{wedding.texts.hero.ctaRsvp}</span>
+        </a>
+      </header>
+    );
+  }
 
   /* --------------------------------------------------------------------------
    * Thème « Ivoire Royal & Or » : carte arche lumineuse, photo en arche dorée,

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Music } from 'lucide-react';
-import { isIvoryRoyalTheme } from '@/lib/wedding-helpers';
+import { isEditorialDuskTheme, isIvoryRoyalTheme } from '@/lib/wedding-helpers';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 /**
@@ -34,6 +34,7 @@ function isSafeAudioUrl(raw: string): boolean {
 
 export function AmbientMusicPlayer() {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const enabled = wedding.experience.musicEnabled;
   const customUrl = wedding.experience.musicUrl?.trim() ?? '';
@@ -213,10 +214,12 @@ export function AmbientMusicPlayer() {
         isPlaying ? wedding.texts.music.pauseLabel : wedding.texts.music.playLabel
       }
       data-testid="music-toggle"
-      className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(104,88,68,0.32)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
-        isIvory
-          ? 'bg-accent text-white ring-2 ring-white/90 hover:bg-accent-dark'
-          : 'bg-accent text-gold-light ring-2 ring-gold/60 hover:bg-accent-dark'
+      className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(24,8,12,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
+        isEditorialDusk
+          ? 'bg-[#2E1E16] text-[#FBF4E6] ring-1 ring-[#E5CB90]/45 hover:bg-[#3F2A1F]'
+          : isIvory
+            ? 'bg-accent text-white ring-2 ring-white/90 hover:bg-accent-dark'
+            : 'bg-accent text-gold-light ring-2 ring-gold/60 hover:bg-accent-dark'
       }`}
     >
       {isPlaying ? (

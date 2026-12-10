@@ -13,6 +13,7 @@ export function isTodoValue(value: unknown): boolean {
 export function getThemePalette(config: WeddingConfig = wedding): ThemePalette {
   const base =
     config.theme.presets[config.theme.accentPreset] ??
+    config.theme.presets['editorial-dusk'] ??
     config.theme.presets['ivory-royal'] ??
     config.theme.presets['deep-green'];
   return {
@@ -21,8 +22,40 @@ export function getThemePalette(config: WeddingConfig = wedding): ThemePalette {
   };
 }
 
+export function isEditorialDuskTheme(config: WeddingConfig = wedding): boolean {
+  return config.theme.accentPreset === 'editorial-dusk';
+}
+
 export function isIvoryRoyalTheme(config: WeddingConfig = wedding): boolean {
   return config.theme.accentPreset === 'ivory-royal';
+}
+
+/**
+ * Met en forme un prénom pour une typographie calligraphique (Great Vibes),
+ * où les TOUT-MAJUSCULES perdent leur lisibilité : « BAMBA » -> « Bamba ».
+ */
+export function formatScriptName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed || isTodoValue(trimmed)) return trimmed;
+  const hasLower = /[a-zà-öø-ÿ]/.test(trimmed);
+  if (hasLower) return trimmed;
+  return trimmed
+    .toLowerCase()
+    .replace(/(^|[\s'-])([a-zà-öø-ÿ])/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+}
+
+/**
+ * Formate un numéro WhatsApp (ex. 221781210104) pour l'affichage éditorial (+221 78 121 01 04).
+ */
+export function formatPhoneDisplay(raw: string): string {
+  const digits = raw.replace(/[^\d]/g, '');
+  if (digits.length === 12 && digits.startsWith('221')) {
+    return `+221 ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8, 10)} ${digits.slice(10, 12)}`;
+  }
+  if (digits.length >= 10) {
+    return `+${digits.slice(0, 3)} ${digits.slice(3).replace(/(\d{2})(?=\d)/g, '$1 ')}`.trim();
+  }
+  return raw.trim();
 }
 
 /**
@@ -309,6 +342,26 @@ export function formatTimeDisplay(timeStr: string): string {
   const parts = parseTimeParts(timeStr);
   if (!parts) return timeStr;
   return `${String(parts.hour).padStart(2, '0')}h${String(parts.minute).padStart(2, '0')}`;
+}
+
+export function formatEditorialTime(timeStr: string): string {
+  const parts = parseTimeParts(timeStr);
+  if (!parts) return timeStr;
+  if (parts.minute === 0) {
+    return `${parts.hour} h`;
+  }
+  return `${parts.hour} h ${String(parts.minute).padStart(2, '0')}`;
+}
+
+export function formatDayAndMonthFrench(config: WeddingConfig = wedding): string {
+  const parts = parseDateParts(config.event.date);
+  if (!parts) return config.event.date;
+  const middayUtc = new Date(Date.UTC(parts.year, parts.month - 1, parts.day, 12, 0, 0));
+  return new Intl.DateTimeFormat(config.locale, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(middayUtc);
 }
 
 export function parseCoordinate(value: number | string): number | null {

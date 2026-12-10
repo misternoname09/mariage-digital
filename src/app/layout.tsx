@@ -8,6 +8,7 @@ import {
   getSiteUrl,
   getThemePalette,
   hexToRgbChannels,
+  isEditorialDuskTheme,
 } from '@/lib/wedding-helpers';
 import { getEffectiveWeddingState } from '@/lib/wedding-store';
 import { WeddingConfigProvider } from '@/components/WeddingConfigContext';
@@ -125,6 +126,13 @@ export default async function RootLayout({
             as="image"
             href="/images/decor/envelope-flap.jpg"
             fetchPriority="high"
+          />
+        )}
+        {isEditorialDuskTheme(state.config) && (
+          <link
+            rel="preload"
+            as="image"
+            href="/images/decor/hero-floral-corner.jpg"
           />
         )}
         {state.hasCouplePhoto && (

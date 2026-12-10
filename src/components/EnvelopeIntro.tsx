@@ -6,6 +6,7 @@ import {
   getCoupleDisplayNames,
   getVenueCityCountry,
   getWaxSealMonogram,
+  isEditorialDuskTheme,
   isTodoValue,
 } from '@/lib/wedding-helpers';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
@@ -127,29 +128,40 @@ function PressedBeigeSprig({ released }: { released: boolean }) {
 function BeigeWaxSeal({
   monogram,
   breaking,
+  variant = 'beige',
 }: {
   monogram: string;
   breaking: boolean;
+  variant?: 'beige' | 'burgundy';
 }) {
+  const isBurgundy = variant === 'burgundy';
   return (
     <span className="relative flex h-[112px] w-[112px] items-center justify-center sm:h-[124px] sm:w-[124px]">
-      {/* Aura douce beige nacré derrière le sceau */}
+      {/* Aura douce derrière le sceau */}
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute -inset-6 rounded-full transition-all duration-500 ${
           breaking
-            ? 'scale-150 bg-[#E6D9C6]/85 opacity-100 blur-2xl'
-            : 'animate-envelope-aura bg-[radial-gradient(circle,rgba(205,186,162,0.52)_0%,rgba(205,186,162,0.16)_48%,transparent_74%)] blur-xl'
+            ? isBurgundy
+              ? 'scale-150 bg-[#E5C98E]/75 opacity-100 blur-2xl'
+              : 'scale-150 bg-[#E6D9C6]/85 opacity-100 blur-2xl'
+            : isBurgundy
+              ? 'animate-envelope-aura bg-[radial-gradient(circle,rgba(164,66,86,0.38)_0%,rgba(214,179,112,0.18)_48%,transparent_74%)] blur-xl'
+              : 'animate-envelope-aura bg-[radial-gradient(circle,rgba(205,186,162,0.52)_0%,rgba(205,186,162,0.16)_48%,transparent_74%)] blur-xl'
         }`}
       />
 
-      {/* Éclats nacrés lors du clic */}
+      {/* Éclats lumineux lors du clic */}
       {breaking &&
         SEAL_BURST_SPARKLES.map((s, idx) => (
           <span
             key={idx}
             aria-hidden="true"
-            className="animate-seal-sparkle pointer-events-none absolute left-1/2 top-1/2 rounded-full bg-[#F5EDE2] shadow-[0_0_8px_#C7B299]"
+            className={`animate-seal-sparkle pointer-events-none absolute left-1/2 top-1/2 rounded-full ${
+              isBurgundy
+                ? 'bg-[#F5E0B5] shadow-[0_0_8px_#D6B370]'
+                : 'bg-[#F5EDE2] shadow-[0_0_8px_#C7B299]'
+            }`}
             style={
               {
                 width: `${s.size}px`,
@@ -166,38 +178,46 @@ function BeigeWaxSeal({
         className={`relative h-full w-full overflow-visible transition-all duration-500 ${
           breaking
             ? 'scale-115 opacity-0'
-            : 'drop-shadow-[0_14px_20px_rgba(92,76,58,0.34)] group-hover:scale-[1.045] group-active:scale-95'
+            : isBurgundy
+              ? 'drop-shadow-[0_14px_22px_rgba(68,14,26,0.42)] group-hover:scale-[1.045] group-active:scale-95'
+              : 'drop-shadow-[0_14px_20px_rgba(92,76,58,0.34)] group-hover:scale-[1.045] group-active:scale-95'
         }`}
         aria-hidden="true"
       >
         <defs>
-          {/* Cire satinée beige cachemire / sable chaud */}
+          {/* Cire satinée : bordeaux velours (Aube & Velours) ou beige cachemire */}
           <radialGradient id="beigeWaxBody" cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stopColor="#DFD2C0" />
-            <stop offset="30%" stopColor="#C1AC93" />
-            <stop offset="70%" stopColor="#9C866C" />
-            <stop offset="93%" stopColor="#7B6750" />
-            <stop offset="100%" stopColor="#63523E" />
+            <stop offset="0%" stopColor={isBurgundy ? '#A93A52' : '#DFD2C0'} />
+            <stop offset="30%" stopColor={isBurgundy ? '#842339' : '#C1AC93'} />
+            <stop offset="70%" stopColor={isBurgundy ? '#5F1627' : '#9C866C'} />
+            <stop offset="93%" stopColor={isBurgundy ? '#440D1B' : '#7B6750'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#2F0812' : '#63523E'} />
           </radialGradient>
 
           {/* Cuve centrale pressée par le tampon */}
           <radialGradient id="beigeWaxRecess" cx="62%" cy="66%" r="70%">
-            <stop offset="0%" stopColor="#B8A287" />
-            <stop offset="58%" stopColor="#957F66" />
-            <stop offset="100%" stopColor="#725F4A" />
+            <stop offset="0%" stopColor={isBurgundy ? '#771E32' : '#B8A287'} />
+            <stop offset="58%" stopColor={isBurgundy ? '#581323' : '#957F66'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#390A15' : '#725F4A'} />
           </radialGradient>
 
-          {/* Blanc nacré & beige perlé embossé */}
+          {/* Dorure champagne ou blanc nacré embossé */}
           <linearGradient id="pearlWhiteFoil" x1="15%" y1="10%" x2="85%" y2="90%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="35%" stopColor="#FBF7F1" />
-            <stop offset="68%" stopColor="#EDE2D3" />
-            <stop offset="100%" stopColor="#FFFFFF" />
+            <stop offset="0%" stopColor={isBurgundy ? '#FFF4D8' : '#FFFFFF'} />
+            <stop offset="35%" stopColor={isBurgundy ? '#F0D49B' : '#FBF7F1'} />
+            <stop offset="68%" stopColor={isBurgundy ? '#D4B06B' : '#EDE2D3'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#FFF4D8' : '#FFFFFF'} />
           </linearGradient>
 
           {/* Filtre de relief fin sur le monogramme */}
           <filter id="pearlEmbossShadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="1.3" stdDeviation="1.2" floodColor="#4E3F2E" floodOpacity="0.65" />
+            <feDropShadow
+              dx="0"
+              dy="1.3"
+              stdDeviation="1.2"
+              floodColor={isBurgundy ? '#26050D' : '#4E3F2E'}
+              floodOpacity="0.68"
+            />
           </filter>
 
           {/* Masque pour le reflet lumineux glissant */}
@@ -339,6 +359,7 @@ export function EnvelopeIntro() {
     setHydrated(true);
   }, []);
 
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const monogram = getWaxSealMonogram(wedding);
   const coupleNames = getCoupleDisplayNames(wedding);
   const formattedDate = formatWeddingDate(wedding);
@@ -588,7 +609,11 @@ export function EnvelopeIntro() {
                 aria-label={wedding.texts.envelope.sealAriaLabel}
                 className="group relative flex min-h-[112px] min-w-[112px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-[#FDFBF8]"
               >
-                <BeigeWaxSeal monogram={monogram} breaking={isBreaking} />
+                <BeigeWaxSeal
+                  monogram={monogram}
+                  breaking={isBreaking}
+                  variant={isEditorialDusk ? 'burgundy' : 'beige'}
+                />
               </button>
             </div>
           </div>
@@ -616,7 +641,13 @@ export function EnvelopeIntro() {
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/70" />
           </div>
 
-          <p className="font-serif text-[26px] font-medium tracking-[0.2em] text-accent sm:text-[28px]">
+          <p
+            className={`font-serif font-medium text-accent ${
+              coupleNames.length > 24
+                ? 'text-[20px] leading-snug tracking-[0.15em] sm:text-[23px]'
+                : 'text-[26px] tracking-[0.2em] sm:text-[28px]'
+            }`}
+          >
             {coupleNames}
           </p>
 

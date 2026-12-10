@@ -1,4 +1,8 @@
-export type ThemePresetName = 'ivory-royal' | 'deep-green' | 'burgundy';
+export type ThemePresetName =
+  | 'editorial-dusk'
+  | 'ivory-royal'
+  | 'deep-green'
+  | 'burgundy';
 
 export interface ThemePalette {
   background: string;
@@ -362,8 +366,21 @@ export const wedding: WeddingConfig = {
     askPhone: true,
   },
   theme: {
-    accentPreset: 'ivory-royal',
+    accentPreset: 'editorial-dusk',
     presets: {
+      'editorial-dusk': {
+        background: '#FCF6EC',
+        surface: '#FFFDF9',
+        surfaceAlt: '#F4E5DB',
+        gold: '#D6B370',
+        goldLight: '#EDD5A2',
+        goldDark: '#9A7840',
+        accent: '#6E2233',
+        accentDark: '#3A0E19',
+        accentSoft: '#F6E8E8',
+        text: '#2B1B15',
+        textMuted: '#735B52',
+      },
       'ivory-royal': {
         background: '#FAF7F2',
         surface: '#FFFFFF',

@@ -5,8 +5,10 @@ import Image from 'next/image';
 import { Download, Smartphone, X, ZoomIn } from 'lucide-react';
 import { type WeddingConfig } from '@/config/wedding';
 import {
+  formatScriptName,
   formatWeddingDate,
   getVenueCityCountry,
+  isEditorialDuskTheme,
   isIvoryRoyalTheme,
 } from '@/lib/wedding-helpers';
 import {
@@ -99,6 +101,7 @@ function PosterPreview({
 
 export function Affiche({ hasCouplePhoto }: AfficheProps) {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const couplePhotoUrl = useCouplePhotoUrl();
   const [isZoomOpen, setIsZoomOpen] = useState(false);
@@ -125,6 +128,132 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
       setUsingPlaceholder(true);
     }
   };
+
+  if (isEditorialDusk) {
+    const scriptP1 = formatScriptName(wedding.couple.partner1);
+    const scriptP2 = formatScriptName(wedding.couple.partner2);
+
+    return (
+      <section id="affiche" className="px-5 py-12 sm:px-6 sm:py-16">
+        <Reveal className="mx-auto max-w-[420px] text-center">
+          <h2 className="font-script text-[46px] font-normal leading-none text-[#4B2729] sm:text-[54px]">
+            {wedding.texts.poster.sectionTitle}
+          </h2>
+          <p className="mt-2 font-serif text-base italic text-[#694446]">
+            {wedding.texts.poster.sectionSubtitle}
+          </p>
+
+          {/* Aperçu affiche en arche lumineuse (Page 9 « Nous deux ») */}
+          <button
+            type="button"
+            onClick={() => setIsZoomOpen(true)}
+            aria-label={wedding.texts.poster.zoomAction}
+            className="group relative mx-auto mt-7 block w-full max-w-[330px] cursor-zoom-in rounded-t-[200px] rounded-b-2xl focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+          >
+            <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F5E6D3]/65 bg-[#FFFDF9]/92 p-4 pb-5 shadow-[0_24px_56px_-22px_rgba(74,28,36,0.32)] backdrop-blur-sm">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#F2E5D8]">
+                <Image
+                  src={imgSrc}
+                  alt={wedding.couple.photoAlt}
+                  fill
+                  sizes="(max-width: 480px) 82vw, 310px"
+                  unoptimized
+                  onError={handleImageError}
+                  className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                />
+              </div>
+
+              <div className="mt-4 px-2">
+                <p className="font-script text-[32px] leading-[1.12] text-[#3A1C21] sm:text-[36px]">
+                  <span className="block">{scriptP1}</span>
+                  <span className="my-0.5 block font-serif text-xl italic text-[#A17E49]">
+                    et
+                  </span>
+                  <span className="block">{scriptP2}</span>
+                </p>
+                <p className="mt-1.5 font-serif text-sm font-medium tracking-wide text-[#5B2A33]">
+                  {formattedDate.fullDate}
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E6D45]">
+                  {cityLabel}
+                </p>
+              </div>
+            </div>
+
+            <span className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium text-[#5A3237] transition group-hover:text-[#3A141C]">
+              <ZoomIn className="h-4 w-4 text-[#8C6138]" aria-hidden="true" />
+              <span>{wedding.texts.poster.zoomHint}</span>
+            </span>
+          </button>
+
+          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+            <a
+              href="/affiche?download=1"
+              download="faire-part-mariage.png"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#6E2233] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FCF6EC] shadow-[0_12px_26px_-12px_rgba(68,16,30,0.55)] transition hover:bg-[#521624] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+            >
+              <Download className="h-4 w-4 text-[#EAD098]" aria-hidden="true" />
+              <span>{wedding.texts.poster.downloadPng}</span>
+            </a>
+
+            <a
+              href="/affiche?format=story&download=1"
+              download="faire-part-mariage-story.png"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#6E2233]/35 bg-[#FFFDF9]/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5B202E] transition hover:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+            >
+              <Smartphone className="h-4 w-4 text-[#9A7840]" aria-hidden="true" />
+              <span>{wedding.texts.poster.downloadStory}</span>
+            </a>
+          </div>
+        </Reveal>
+
+        {isZoomOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={wedding.texts.poster.sectionTitle}
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#18050A]/88 p-4 backdrop-blur-sm"
+            onClick={() => setIsZoomOpen(false)}
+          >
+            <div
+              className="relative w-full max-w-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsZoomOpen(false)}
+                  aria-label={wedding.texts.poster.closeZoom}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-[#E5CB90]/55 bg-[#2B0A13]/90 px-4 text-sm font-medium text-[#FAF0E0] transition hover:bg-[#441321]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  <span>{wedding.texts.poster.closeZoom}</span>
+                </button>
+              </div>
+              <PosterPreview
+                wedding={wedding}
+                enlarged
+                imgSrc={imgSrc}
+                onImageError={handleImageError}
+                formattedDate={formattedDate.fullDate}
+                cityLabel={cityLabel}
+              />
+              <div className="mt-4 flex justify-center">
+                <a
+                  href="/affiche?download=1"
+                  download="faire-part-mariage.png"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#E5CB90] px-6 py-3 text-sm font-semibold text-[#2A1116] shadow-gold transition hover:bg-[#F0DCA9]"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>{wedding.texts.poster.downloadPng}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section id="affiche" className="px-4 py-14">

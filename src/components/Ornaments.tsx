@@ -217,3 +217,146 @@ export function ArchTransitionOrnament({ className = '' }: { className?: string 
     </div>
   );
 }
+
+/** Fin filet ondulé doré sous les prénoms calligraphiés (modèle Aube & Velours) */
+export function EditorialGoldWave({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 180 14"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`h-3.5 w-36 text-[#C4A265] ${className}`}
+    >
+      <path
+        d="M8 8.5C28 2.5 52 12.5 82 7C112 1.5 142 11.5 172 6"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeOpacity="0.82"
+      />
+    </svg>
+  );
+}
+
+/** Enveloppe ouverte décorative crème & doublure bordeaux étoilée (section RSVP / Messages) */
+export function EditorialOpenEnvelopeIcon({ className = '' }: { className?: string }) {
+  return (
+    <div aria-hidden="true" className={`relative inline-flex items-center justify-center ${className}`}>
+      {/* Doux halo bordeaux-doré derrière l'enveloppe */}
+      <div className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(166,76,94,0.34)_0%,rgba(90,20,36,0.12)_52%,transparent_75%)] blur-xl" />
+      <svg
+        viewBox="0 0 160 132"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="relative h-28 w-36 drop-shadow-[0_14px_24px_rgba(8,1,4,0.65)] sm:h-32 sm:w-40"
+      >
+        <defs>
+          <linearGradient id="envCreamL" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FAF1DF" />
+            <stop offset="100%" stopColor="#E6D2B2" />
+          </linearGradient>
+          <linearGradient id="envCreamR" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#F5E8CE" />
+            <stop offset="100%" stopColor="#DEC6A0" />
+          </linearGradient>
+          <linearGradient id="envCreamB" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#F7ECD8" />
+            <stop offset="100%" stopColor="#E8D4B4" />
+          </linearGradient>
+          <linearGradient id="envBurgundyLiner" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#722334" />
+            <stop offset="55%" stopColor="#581625" />
+            <stop offset="100%" stopColor="#3B0C17" />
+          </linearGradient>
+          <pattern
+            id="envGoldDots"
+            x="0"
+            y="0"
+            width="9"
+            height="9"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle cx="4.5" cy="4.5" r="0.85" fill="#EAD09B" fillOpacity="0.48" />
+          </pattern>
+        </defs>
+
+        {/* Rabat supérieur ouvert avec doublure bordeaux à pois dorés */}
+        <path d="M12 52 L80 6 L148 52 L80 96 Z" fill="url(#envBurgundyLiner)" />
+        <path d="M12 52 L80 6 L148 52 L80 96 Z" fill="url(#envGoldDots)" />
+        <path
+          d="M14 52 L80 8 L146 52"
+          stroke="#EAD09B"
+          strokeOpacity="0.28"
+          strokeWidth="1"
+        />
+
+        {/* Corps crème de la pochette */}
+        <rect x="12" y="52" width="136" height="72" rx="3" fill="#EFE0C4" />
+        {/* Pli latéral gauche */}
+        <polygon points="12,52 80,92 12,124" fill="url(#envCreamL)" />
+        {/* Pli latéral droit */}
+        <polygon points="148,52 80,92 148,124" fill="url(#envCreamR)" />
+        {/* Pli inférieur */}
+        <polygon points="12,124 80,82 148,124" fill="url(#envCreamB)" />
+        {/* Fines lignes de pliure */}
+        <path
+          d="M12 52 L80 92 L148 52"
+          stroke="#C7AD85"
+          strokeOpacity="0.45"
+          strokeWidth="0.9"
+        />
+        <path
+          d="M12 124 L80 82 L148 124"
+          stroke="#C7AD85"
+          strokeOpacity="0.42"
+          strokeWidth="0.9"
+        />
+      </svg>
+    </div>
+  );
+}
+
+const SKY_LANTERNS = [
+  { top: '8%', left: '14%', width: 15, height: 19, delay: '0s', duration: '8.2s', blur: '' },
+  { top: '23%', left: '84%', width: 18, height: 22, delay: '1.6s', duration: '9.0s', blur: '' },
+  { top: '44%', left: '82%', width: 22, height: 28, delay: '0.8s', duration: '7.4s', blur: '' },
+  { top: '54%', left: '10%', width: 15, height: 19, delay: '2.4s', duration: '9.6s', blur: 'blur-[0.6px]' },
+  { top: '69%', left: '86%', width: 16, height: 20, delay: '1.1s', duration: '8.0s', blur: '' },
+  { top: '83%', left: '12%', width: 20, height: 25, delay: '3.0s', duration: '7.8s', blur: '' },
+  { top: '92%', left: '78%', width: 12, height: 15, delay: '2.1s', duration: '10.2s', blur: 'blur-[0.8px]' },
+];
+
+/** Lanternes célestes ambrées flottantes dans la nuit velours (Pied de page) */
+export function FloatingSkyLanterns() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      {SKY_LANTERNS.map((lantern, idx) => (
+        <span
+          key={idx}
+          className={`animate-lantern-float absolute ${lantern.blur}`}
+          style={{
+            top: lantern.top,
+            left: lantern.left,
+            width: `${lantern.width}px`,
+            height: `${lantern.height}px`,
+            animationDelay: lantern.delay,
+            animationDuration: lantern.duration,
+          }}
+        >
+          {/* Halo lumineux ambré */}
+          <span className="absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(244,185,96,0.45)_0%,rgba(218,132,46,0.14)_52%,transparent_76%)] blur-md" />
+          {/* Corps de lanterne papier éclairé de l'intérieur */}
+          <span
+            className="relative block h-full w-full rounded-t-[45%] rounded-b-[28%] border border-[#FFE5A8]/45"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 62%, #FFF7DC 0%, #F7C773 48%, #C9762D 92%)',
+              boxShadow: '0 0 18px rgba(246, 186, 92, 0.65)',
+            }}
+          />
+        </span>
+      ))}
+    </div>
+  );
+}

@@ -5,6 +5,7 @@ import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import {
   formatTimeDisplay,
   formatWeddingDate,
+  isEditorialDuskTheme,
   isIvoryRoyalTheme,
 } from '@/lib/wedding-helpers';
 import { GoldDivider, HeartGoldDivider } from '@/components/Ornaments';
@@ -17,8 +18,94 @@ export function DateHeure({ config = defaultWedding }: { config?: WeddingConfig 
   const welcomeTime = formatTimeDisplay(wedding.event.welcomeTime);
   const startTime = formatTimeDisplay(wedding.event.startTime);
   const googleCalendarUrl = buildGoogleCalendarUrl(wedding);
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const showScratch = wedding.experience.scratchDateEnabled && formattedDate.isValid;
+
+  if (isEditorialDusk) {
+    return (
+      <section id="date-heure" className="px-5 py-12 sm:px-6 sm:py-16">
+        <Reveal className="mx-auto max-w-[420px] text-center">
+          <div className="relative rounded-[28px] border border-[#C8A679]/35 bg-[#FFFDF8]/60 px-5 py-8 shadow-[0_18px_46px_-26px_rgba(92,48,38,0.18)] backdrop-blur-sm sm:px-7">
+            <h2 className="font-script text-[44px] font-normal leading-none text-[#331F18] sm:text-[50px]">
+              {showScratch
+                ? wedding.texts.scratchDate.title
+                : wedding.texts.dateTime.sectionTitle}
+            </h2>
+
+            <div className="mt-4">
+              {showScratch ? (
+                <ScratchDateCard wedding={wedding} />
+              ) : (
+                <>
+                  {formattedDate.isValid ? (
+                    <>
+                      <p className="font-serif text-xs font-medium uppercase tracking-[0.24em] text-[#8E6D45]">
+                        {formattedDate.weekday}
+                      </p>
+                      <p className="mt-1 font-serif text-3xl font-medium text-[#3A221A]">
+                        {formattedDate.dayAndMonthYear}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 font-serif text-2xl font-medium text-[#3A221A]">
+                      {wedding.event.date}
+                    </p>
+                  )}
+                </>
+              )}
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-3 text-center">
+              <div className="rounded-2xl border border-[#CFAF82]/35 bg-[#FFFDF8]/75 px-3 py-3.5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#84695C]">
+                  {wedding.texts.dateTime.welcomeLabel}
+                </p>
+                <p className="mt-1 font-serif text-2xl font-medium text-[#4A2029]">
+                  {welcomeTime}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#CFAF82]/35 bg-[#FFFDF8]/75 px-3 py-3.5">
+                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#84695C]">
+                  {wedding.texts.dateTime.startLabel}
+                </p>
+                <p className="mt-1 font-serif text-2xl font-medium text-[#4A2029]">
+                  {startTime}
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[#7D6357]">
+              <Globe className="h-3.5 w-3.5 text-[#9A7840]" aria-hidden="true" />
+              <span>
+                {wedding.texts.dateTime.timezoneLabel} : {wedding.event.timezone}
+              </span>
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <a
+                href="/calendrier.ics"
+                download="faire-part-mariage.ics"
+                className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[#6E2233] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FCF6EC] shadow-[0_10px_24px_-12px_rgba(78,20,34,0.5)] transition hover:bg-[#521624] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+              >
+                <CalendarPlus className="h-4 w-4 text-[#EAD098]" aria-hidden="true" />
+                <span>{wedding.texts.dateTime.addToCalendarIcs}</span>
+              </a>
+              <a
+                href={googleCalendarUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#B99564]/65 bg-[#FFFDF8]/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5B2230] transition hover:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+              >
+                <Calendar className="h-4 w-4 text-[#9A7840]" aria-hidden="true" />
+                <span>{wedding.texts.dateTime.addToGoogleCalendar}</span>
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    );
+  }
 
   return (
     <section id="date-heure" className="px-4 py-14">

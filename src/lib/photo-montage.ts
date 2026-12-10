@@ -59,7 +59,7 @@ export const MONTAGE_WIDTH = 1080;
 export const MONTAGE_HEIGHT = 1350;
 
 function getPaletteColors(preset: ThemePresetName) {
-  if (preset === 'burgundy') {
+  if (preset === 'burgundy' || preset === 'editorial-dusk') {
     return {
       deep: '#3D111B',
       mid: '#6B2434',

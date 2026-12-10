@@ -2,17 +2,32 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { ChevronRight, ExternalLink, MapPin, Maximize2, Navigation } from 'lucide-react';
-import { buildNavigationLinks } from '@/lib/navigation';
 import {
+  Check,
+  ChevronRight,
+  Copy,
+  ExternalLink,
+  MapPin,
+  Maximize2,
+  Navigation,
+} from 'lucide-react';
+import {
+  buildGoogleMapsShareUrl,
+  buildNavigationLinks,
+  buildYangoUrl,
+} from '@/lib/navigation';
+import {
+  formatEditorialTime,
   getValidatedCoordinates,
   getVenueFullAddress,
+  isEditorialDuskTheme,
   isIvoryRoyalTheme,
   isTodoValue,
+  parseCoordinate,
 } from '@/lib/wedding-helpers';
 import { GoldDivider } from '@/components/Ornaments';
 import { Reveal } from '@/components/Reveal';
-import { LocationModal } from '@/components/LocationModal';
+import { LocationModal, type LocationTarget } from '@/components/LocationModal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 const LeafletMap = dynamic(() => import('@/components/LeafletMap'), {
@@ -27,9 +42,12 @@ const LeafletMap = dynamic(() => import('@/components/LeafletMap'), {
 export function Lieu() {
   const wedding = useWeddingConfig();
   const [modalOpen, setModalOpen] = useState(false);
+  const [modalOverride, setModalOverride] = useState<LocationTarget | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mapNearViewport, setMapNearViewport] = useState(false);
   const mapHostRef = useRef<HTMLDivElement | null>(null);
 
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const fullAddress = getVenueFullAddress(wedding);
   const addressIsMissing = isTodoValue(wedding.venue.address);
@@ -69,6 +87,251 @@ export function Lieu() {
     });
     return links.find((l) => l.id === 'google-maps')?.href ?? '#lieu';
   }, [coords, wedding]);
+
+  // Liste unifiée des lieux pour l'arche éditoriale (lieu principal + étapes avec GPS distinct)
+  const editorialVenues = useMemo(() => {
+    const mainSubtitle = [
+      hasLandmark ? wedding.venue.landmark : '',
+      !addressIsMissing ? fullAddress : `${wedding.venue.city}, ${wedding.venue.country}`,
+    ]
+      .filter((s) => Boolean(s && !isTodoValue(s)))
+      .join(' · ');
+
+    const list: Array<{
+      id: string;
+      name: string;
+      subtitle: string;
+      lat: number | string;
+      lng: number | string;
+      address: string;
+      landmark?: string;
+    }> = [
+      {
+        id: 'main-venue',
+        name: wedding.venue.name,
+        subtitle: mainSubtitle || fullAddress,
+        lat: coords ? coords.lat : wedding.venue.lat,
+        lng: coords ? coords.lng : wedding.venue.lng,
+        address: fullAddress,
+        landmark: hasLandmark ? wedding.venue.landmark : undefined,
+      },
+    ];
+
+    wedding.schedule.forEach((step, idx) => {
+      if (step.lat === undefined || step.lng === undefined) return;
+      const latNum = parseCoordinate(step.lat);
+      const lngNum = parseCoordinate(step.lng);
+      if (
+        latNum === null ||
+        lngNum === null ||
+        latNum < -90 ||
+        latNum > 90 ||
+        lngNum < -180 ||
+        lngNum > 180
+      ) {
+        return;
+      }
+      // Évite de dupliquer si exactement les mêmes coordonnées que le lieu principal
+      if (
+        coords &&
+        Math.abs(coords.lat - latNum) < 0.0001 &&
+        Math.abs(coords.lng - lngNum) < 0.0001
+      ) {
+        return;
+      }
+      list.push({
+        id: `step-venue-${idx}`,
+        name: step.location || step.title,
+        subtitle: `À ${formatEditorialTime(step.time)} · ${step.title}${
+          step.landmark ? ` (${step.landmark})` : ''
+        }`,
+        lat: latNum,
+        lng: lngNum,
+        address: step.address || `${wedding.venue.city}, ${wedding.venue.country}`,
+        landmark: step.landmark,
+      });
+    });
+
+    return list;
+  }, [addressIsMissing, coords, fullAddress, hasLandmark, wedding]);
+
+  const handleCopyVenueLink = async (id: string, lat: number | string, lng: number | string) => {
+    const link = buildGoogleMapsShareUrl(lat, lng);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId(null), 2200);
+    } catch {
+      setCopiedId(null);
+    }
+  };
+
+  if (isEditorialDusk) {
+    return (
+      <section id="lieu" className="px-4 py-12 text-white sm:px-6 sm:py-16">
+        <Reveal className="mx-auto max-w-[440px]">
+          {/* Grande arche géométrique fine emblématique (Pages 10–11 du modèle) */}
+          <div className="relative overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F5E0C2]/30 px-5 pb-9 pt-14 text-center sm:px-8 sm:pt-16">
+            <h2 className="sr-only">{wedding.texts.venue.sectionTitle}</h2>
+
+            <div className="space-y-11">
+              {editorialVenues.map((item, idx) => {
+                const links = buildNavigationLinks({
+                  lat: item.lat,
+                  lng: item.lng,
+                  venueName: item.name,
+                  platform: 'other',
+                  labels: wedding.texts.venue.navApps,
+                });
+                const gmapsHref =
+                  links.find((l) => l.id === 'google-maps')?.href ?? '#lieu';
+                const wazeHref = links.find((l) => l.id === 'waze')?.href ?? '#lieu';
+                const yangoHref = buildYangoUrl(item.lat, item.lng);
+                const isCopied = copiedId === item.id;
+
+                return (
+                  <div
+                    key={item.id}
+                    className={
+                      idx > 0 ? 'border-t border-[#F5E0C2]/18 pt-9' : ''
+                    }
+                  >
+                    {/* Badge circulaire numéroté fin */}
+                    <span
+                      aria-hidden="true"
+                      className="mx-auto mb-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F5E0C2]/45 font-sans text-[11px] font-medium text-[#F5E0C2]"
+                    >
+                      {idx + 1}
+                    </span>
+
+                    <h3 className="font-script text-[42px] font-normal leading-tight text-white sm:text-[48px]">
+                      {item.name}
+                    </h3>
+
+                    {item.subtitle && (
+                      <p className="mx-auto mt-1.5 max-w-xs font-serif text-[15.5px] italic leading-relaxed text-[#FAF0E0]/85">
+                        {item.subtitle}
+                      </p>
+                    )}
+
+                    {/* Bouton pilule or champagne : Commander un Yango */}
+                    <div className="mt-5 flex justify-center">
+                      <a
+                        href={yangoHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#E5CB90] px-7 py-2.5 font-serif text-[15px] font-semibold tracking-[0.02em] text-[#2B1415] shadow-[0_10px_24px_-12px_rgba(24,5,10,0.45)] transition hover:bg-[#EFE0B8] focus:outline-none focus:ring-2 focus:ring-white/70"
+                      >
+                        Commander un Yango
+                      </a>
+                    </div>
+
+                    {/* Rangée de 3 pilules contour fin : Google Maps | Waze | Copier le lien */}
+                    <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                      <a
+                        href={gmapsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#F5E0C2]/45 bg-white/[0.04] px-4 py-2 font-serif text-[13.5px] text-white/95 transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+                      >
+                        Google Maps
+                      </a>
+                      <a
+                        href={wazeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#F5E0C2]/45 bg-white/[0.04] px-4 py-2 font-serif text-[13.5px] text-white/95 transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+                      >
+                        Waze
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyVenueLink(item.id, item.lat, item.lng)}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#F5E0C2]/45 bg-white/[0.04] px-4 py-2 font-serif text-[13.5px] text-white/95 transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-[#E5CB90]" aria-hidden="true" />
+                            <span>Lien copié</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5 text-[#E5CB90]/85" aria-hidden="true" />
+                            <span>Copier le lien</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Carte interactive intégrée (chargée uniquement à l'approche du scroll) */}
+            {showInlineMap && coords && (
+              <div
+                ref={mapHostRef}
+                className="relative mt-9 w-full overflow-hidden rounded-2xl border border-[#F5E0C2]/30 bg-black/20 shadow-lg"
+                data-testid="inline-venue-map"
+              >
+                {mapNearViewport ? (
+                  <LeafletMap
+                    lat={coords.lat}
+                    lng={coords.lng}
+                    venueName={wedding.venue.name}
+                    address={fullAddress}
+                  />
+                ) : (
+                  <div className="flex h-56 w-full items-center justify-center bg-black/15 text-xs text-white/75">
+                    Préparation de la carte…
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalOverride(null);
+                    setModalOpen(true);
+                  }}
+                  aria-label={wedding.texts.venue.openFullscreenMap}
+                  className="absolute right-2.5 top-2.5 z-[400] inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E5CB90]/50 bg-[#2C0B15]/90 px-3 py-1.5 text-xs font-medium text-[#FAF0DF] shadow-sm backdrop-blur-sm transition hover:bg-[#441322]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5 text-[#E5CB90]" aria-hidden="true" />
+                  <span>Agrandir</span>
+                </button>
+              </div>
+            )}
+
+            {/* Bouton modale complète (Apple Maps / Android geo / adresse complète) */}
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  setModalOverride(null);
+                  setModalOpen(true);
+                }}
+                data-testid="venue-trigger"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#F5E0C2]/50 bg-white/[0.08] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF0DF] backdrop-blur-sm transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+              >
+                <Navigation className="h-3.5 w-3.5 text-[#E5CB90]" aria-hidden="true" />
+                <span>{wedding.texts.venue.otherAppsButton}</span>
+              </button>
+            </div>
+          </div>
+        </Reveal>
+
+        {modalOpen && (
+          <LocationModal
+            open={modalOpen}
+            onClose={() => {
+              setModalOpen(false);
+              setModalOverride(null);
+            }}
+            venueOverride={modalOverride}
+          />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section

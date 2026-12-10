@@ -4,7 +4,9 @@ import React, { useState } from 'react';
 import { ChevronRight, Clock, MapPin, Navigation } from 'lucide-react';
 import type { ScheduleStep } from '@/config/wedding';
 import {
+  formatEditorialTime,
   formatTimeDisplay,
+  isEditorialDuskTheme,
   isIvoryRoyalTheme,
   parseCoordinate,
 } from '@/lib/wedding-helpers';
@@ -36,6 +38,7 @@ function hasStepCoordinates(step: ScheduleStep): boolean {
 
 export function Programme() {
   const wedding = useWeddingConfig();
+  const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const [selectedTarget, setSelectedTarget] = useState<LocationTarget | null>(null);
 
@@ -50,6 +53,82 @@ export function Programme() {
       lng: step.lng,
     });
   };
+
+  if (isEditorialDusk) {
+    return (
+      <section id="programme" className="px-6 pb-8 pt-16 text-white sm:px-8 sm:pt-20">
+        <Reveal className="mx-auto max-w-[420px]">
+          {/* En-tête calligraphié « Le grand jour » (Page 10 du modèle) */}
+          <h2 className="font-script text-[52px] font-normal leading-none text-white drop-shadow-[0_2px_14px_rgba(74,20,32,0.18)] sm:text-[60px]">
+            Le grand jour
+          </h2>
+
+          {/* Chronologie éditoriale sans boîtes avec losanges dorés */}
+          <ol className="mt-9 space-y-9">
+            {wedding.schedule.map((step, index) => {
+              const hasGps = hasStepCoordinates(step);
+              return (
+                <li
+                  key={`${step.time}-${step.title}-${index}`}
+                  className="grid grid-cols-[16px_1fr] items-start gap-x-3.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mt-3 text-[11px] leading-none text-[#ECD29A]"
+                  >
+                    ◆
+                  </span>
+
+                  <div className="min-w-0">
+                    <p className="font-serif text-[32px] font-normal leading-none tracking-[0.02em] text-[#ECD29A] sm:text-[36px]">
+                      {formatEditorialTime(step.time)}
+                    </p>
+
+                    <h3 className="mt-2 font-serif text-[21px] font-medium leading-snug text-white sm:text-[23px]">
+                      {step.title}
+                    </h3>
+
+                    {(step.location || step.description) && (
+                      <p className="mt-1 font-serif text-[16px] italic leading-relaxed text-white/85">
+                        {step.description
+                          ? `${step.description}${step.location ? ` · ${step.location}` : ''}`
+                          : step.location}
+                      </p>
+                    )}
+
+                    {step.landmark && (
+                      <p className="mt-0.5 font-serif text-sm italic text-[#F4DFC0]/80">
+                        Repère : {step.landmark}
+                      </p>
+                    )}
+
+                    {hasGps && (
+                      <button
+                        type="button"
+                        onClick={() => openStepLocation(step)}
+                        className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F5E0C2]/45 bg-white/[0.06] px-4 py-1.5 text-xs font-medium text-white/95 backdrop-blur-sm transition hover:bg-white/15"
+                      >
+                        <Navigation className="h-3.5 w-3.5 text-[#ECD29A]" aria-hidden="true" />
+                        <span>{wedding.texts.schedule.openStepMap}</span>
+                      </button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Reveal>
+
+        {selectedTarget !== null && (
+          <LocationModal
+            open={selectedTarget !== null}
+            onClose={() => setSelectedTarget(null)}
+            venueOverride={selectedTarget}
+          />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section id="programme" className="px-4 py-14">

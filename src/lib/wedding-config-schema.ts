@@ -92,7 +92,9 @@ export const weddingOverridesSchema = z.object({
     .optional(),
   theme: z
     .object({
-      accentPreset: z.enum(['ivory-royal', 'deep-green', 'burgundy']).optional(),
+      accentPreset: z
+        .enum(['editorial-dusk', 'ivory-royal', 'deep-green', 'burgundy'])
+        .optional(),
     })
     .optional(),
   experience: z

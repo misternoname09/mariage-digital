@@ -1010,9 +1010,15 @@ export function WeddingSettingsTab({
           </h2>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           {(
             [
+              {
+                id: 'editorial-dusk' as const,
+                title: 'Aube & Velours (Modèle éditorial)',
+                subtitle: 'Dégradé crème dorée, rose poudré & bordeaux nuit, cartes lignées & lanternes',
+                colors: ['#FCF6EC', '#D6B370', '#B97B82', '#3A0E19'],
+              },
               {
                 id: 'ivory-royal' as const,
                 title: 'Blanc & Beige (Épuré)',
