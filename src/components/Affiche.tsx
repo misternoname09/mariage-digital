@@ -134,12 +134,12 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
     const scriptP2 = formatScriptName(wedding.couple.partner2);
 
     return (
-      <section id="affiche" className="px-5 py-12 sm:px-6 sm:py-16">
-        <Reveal className="mx-auto max-w-[420px] text-center">
-          <h2 className="font-script text-[46px] font-normal leading-none text-[#4B2729] sm:text-[54px]">
+      <section id="affiche" className="px-5 py-12 text-white sm:px-6 sm:py-16">
+        <Reveal className="mx-auto max-w-[440px] text-center">
+          <h2 className="font-script text-[48px] font-normal leading-none text-white sm:text-[56px]">
             {wedding.texts.poster.sectionTitle}
           </h2>
-          <p className="mt-2 font-serif text-base italic text-[#694446]">
+          <p className="mt-2 font-serif text-base italic text-[#EEDEC8]/85">
             {wedding.texts.poster.sectionSubtitle}
           </p>
 
@@ -150,16 +150,14 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
             aria-label={wedding.texts.poster.zoomAction}
             className="group relative mx-auto mt-7 block w-full max-w-[330px] cursor-zoom-in rounded-t-[200px] rounded-b-2xl focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
           >
-            <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F5E6D3]/65 bg-[#FFFDF9]/92 p-4 pb-5 shadow-[0_24px_56px_-22px_rgba(74,28,36,0.32)] backdrop-blur-sm">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#F2E5D8]">
+            <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F3DEC0]/35 bg-[#FFFDF9]/95 p-4 pb-5 shadow-[0_24px_56px_-18px_rgba(8,1,4,0.65)]">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#EFE2D4]">
                 <Image
-                  src={imgSrc}
-                  alt={wedding.couple.photoAlt}
+                  src="/images/decor/decor-arch-2.jpg"
+                  alt="Montage décoratif floral et lanternes dorées du faire-part"
                   fill
                   sizes="(max-width: 480px) 82vw, 310px"
-                  unoptimized
-                  onError={handleImageError}
-                  className="object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                  className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
                 />
               </div>
 
@@ -180,8 +178,8 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               </div>
             </div>
 
-            <span className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium text-[#5A3237] transition group-hover:text-[#3A141C]">
-              <ZoomIn className="h-4 w-4 text-[#8C6138]" aria-hidden="true" />
+            <span className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium text-[#EAD9C0]/85 transition group-hover:text-white">
+              <ZoomIn className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
               <span>{wedding.texts.poster.zoomHint}</span>
             </span>
           </button>
@@ -190,18 +188,18 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
             <a
               href="/affiche?download=1"
               download="faire-part-mariage.png"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#6E2233] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FCF6EC] shadow-[0_12px_26px_-12px_rgba(68,16,30,0.55)] transition hover:bg-[#521624] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#E5CB90] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#280B12] shadow-[0_12px_26px_-10px_rgba(229,203,144,0.45)] transition hover:bg-[#F0DCA9] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
             >
-              <Download className="h-4 w-4 text-[#EAD098]" aria-hidden="true" />
+              <Download className="h-4 w-4" aria-hidden="true" />
               <span>{wedding.texts.poster.downloadPng}</span>
             </a>
 
             <a
               href="/affiche?format=story&download=1"
               download="faire-part-mariage-story.png"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#6E2233]/35 bg-[#FFFDF9]/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#5B202E] transition hover:bg-[#FFFDF9] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#F3DEC0]/45 bg-white/[0.06] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#FAF0DF] transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
             >
-              <Smartphone className="h-4 w-4 text-[#9A7840]" aria-hidden="true" />
+              <Smartphone className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
               <span>{wedding.texts.poster.downloadStory}</span>
             </a>
           </div>
@@ -233,7 +231,7 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               <PosterPreview
                 wedding={wedding}
                 enlarged
-                imgSrc={imgSrc}
+                imgSrc="/images/decor/decor-arch-2.jpg"
                 onImageError={handleImageError}
                 formattedDate={formattedDate.fullDate}
                 cityLabel={cityLabel}

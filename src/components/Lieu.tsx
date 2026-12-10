@@ -168,8 +168,8 @@ export function Lieu() {
 
   if (isEditorialDusk) {
     return (
-      <section id="lieu" className="px-4 py-12 text-white sm:px-6 sm:py-16">
-        <Reveal className="mx-auto max-w-[440px]">
+      <section id="lieu" className="px-4 py-10 text-white sm:px-6 lg:px-0 lg:py-8">
+        <Reveal className="mx-auto max-w-[440px] lg:ml-auto lg:mr-0">
           {/* Grande arche géométrique fine emblématique (Pages 10–11 du modèle) */}
           <div className="relative overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F5E0C2]/30 px-5 pb-9 pt-14 text-center sm:px-8 sm:pt-16">
             <h2 className="sr-only">{wedding.texts.venue.sectionTitle}</h2>

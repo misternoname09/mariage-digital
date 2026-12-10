@@ -6,6 +6,10 @@ import { EnvelopeIntro } from '@/components/EnvelopeIntro';
 import { AmbientMusicPlayer } from '@/components/AmbientMusicPlayer';
 import { Hero } from '@/components/Hero';
 import { EditorialCouplePortrait } from '@/components/EditorialCouplePortrait';
+import {
+  EditorialPourVousDeux,
+  EditorialSunsetInterlude,
+} from '@/components/EditorialPourVousDeux';
 import { DateHeure } from '@/components/DateHeure';
 import { CompteARebours } from '@/components/CompteARebours';
 import { Programme } from '@/components/Programme';
@@ -112,32 +116,41 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <CompteARebours />
           </div>
 
-          {/* Portrait des mariés en grande arche épurée & formule d'invitation */}
-          <EditorialCouplePortrait hasCouplePhoto={hasCouplePhoto} />
+          {/* 4 chapitres décoratifs en arches alternées avec fil d'or central */}
+          <EditorialCouplePortrait />
 
           {/* La date (avec cases à gratter optionnelles & boutons calendrier) */}
           <DateHeure config={config} />
 
-          {/* L'affiche du mariage façon galerie arche */}
-          <Affiche hasCouplePhoto={hasCouplePhoto} />
+          {/* Horizon rosé lumineux (transition poétique vers la nuit étoilée) */}
+          <EditorialSunsetInterlude />
 
-          {/* Le grand jour : programme éditorial à losanges dorés */}
-          <Programme />
+          {/* Ciel velours bordeaux étoilé continu : Pour vous deux -> Le grand jour -> Lieux -> Vœux -> RSVP -> Finale */}
+          <div className="editorial-starry-velvet">
+            {/* Bénédiction « Pour vous deux » dans la nuit étoilée */}
+            <EditorialPourVousDeux />
 
-          {/* Pour tout renseignement (contact coordinateur + infos pratiques optionnelles) */}
-          <InfosPratiques />
+            {/* Galerie décorative & Affiche officielle téléchargeable */}
+            <Affiche hasCouplePhoto={hasCouplePhoto} />
 
-          {/* L'arche des lieux : Yango, Google Maps, Waze, copier le lien & carte */}
-          <Lieu />
+            {/* Le grand jour : mise en page 2 colonnes sur ordinateur (Programme + Contact à gauche | Arche des lieux à droite) */}
+            <div className="mx-auto max-w-[1040px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start lg:gap-12 lg:px-8 lg:py-12">
+              <div>
+                <Programme />
+                <InfosPratiques />
+              </div>
+              <Lieu />
+            </div>
 
-          {/* Vos mots pour nous : cartes papeterie crème lignées */}
-          <MurDeVoeux wishes={publishedWishes} />
+            {/* Vos mots pour nous : cartes papeterie crème lignées */}
+            <MurDeVoeux wishes={publishedWishes} />
 
-          {/* Confirmer votre présence : enveloppe bordeaux & formulaire velours */}
-          <Rsvp inviteCode={inviteCode || undefined} guest={guest} />
+            {/* Confirmer votre présence : enveloppe bordeaux & formulaire velours */}
+            <Rsvp inviteCode={inviteCode || undefined} guest={guest} />
 
-          {/* Finale nocturne aux lanternes flottantes, Sourate Ar-Rûm & partage WhatsApp */}
-          <Footer />
+            {/* Finale nocturne : constellation d'initiales, lanternes flottantes & partage WhatsApp */}
+            <Footer />
+          </div>
         </main>
       ) : (
         <main className="min-h-screen w-full overflow-x-hidden bg-ivory text-ink">

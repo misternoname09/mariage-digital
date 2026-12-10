@@ -153,23 +153,96 @@
 }
 
 /* ============================================================================
- * Thème éditorial « Aube & Velours » (Modèle dégradé continu Aube -> Nuit)
+ * Thème éditorial « Aube & Velours » (Modèle dégradé continu Aube -> Nuit étoilée)
  * ============================================================================ */
 .editorial-dusk-canvas {
   background: linear-gradient(
     180deg,
     #FCF7EE 0%,
-    #FCF6EC 13%,
-    #F9EFE4 23%,
-    #F2DDD5 34%,
-    #DFB5B6 45%,
-    #C48990 55%,
-    #A25765 65%,
-    #6C2232 76%,
-    #3E0F1B 86%,
-    #23070E 94%,
-    #160409 100%
+    #FBF2E4 22%,
+    #F8EBDC 40%,
+    #F6E6DC 56%,
+    #4B1323 70%,
+    #260711 86%,
+    #110207 100%
   );
+}
+
+/* Ciel velours bordeaux étoilé & nébuleuse douce (Images 6–9) */
+.editorial-starry-velvet {
+  position: relative;
+  background-color: #2B0813;
+  background-image:
+    /* Nébuleuses velours rosées/bordeaux douces */
+    radial-gradient(ellipse 68% 42% at 22% 18%, rgba(145, 48, 76, 0.42) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 38% at 80% 34%, rgba(128, 38, 66, 0.36) 0%, transparent 70%),
+    radial-gradient(ellipse 72% 46% at 48% 66%, rgba(112, 30, 56, 0.34) 0%, transparent 74%),
+    radial-gradient(ellipse 62% 40% at 18% 86%, rgba(92, 22, 44, 0.38) 0%, transparent 72%),
+    /* Couche d'étoiles fines scintillantes (0 Ko réseau, pur CSS GPU) */
+    radial-gradient(1.2px 1.2px at 11% 9%, rgba(255, 246, 228, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 26% 14%, rgba(246, 222, 180, 0.72) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 44% 7%, rgba(255, 250, 240, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 67% 12%, rgba(255, 244, 220, 0.7) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 18%, rgba(255, 248, 232, 0.92) 50%, transparent 100%),
+    radial-gradient(1px 1px at 17% 31%, rgba(255, 242, 215, 0.65) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 54% 28%, rgba(255, 248, 236, 0.82) 50%, transparent 100%),
+    radial-gradient(1px 1px at 73% 38%, rgba(244, 214, 166, 0.68) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 91% 45%, rgba(255, 246, 230, 0.86) 50%, transparent 100%),
+    radial-gradient(1px 1px at 8% 54%, rgba(255, 244, 224, 0.74) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 36% 59%, rgba(255, 250, 238, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 63% 62%, rgba(244, 216, 170, 0.66) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 72%, rgba(255, 248, 234, 0.88) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 79%, rgba(255, 242, 220, 0.72) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 49% 84%, rgba(255, 249, 236, 0.84) 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 91%, rgba(244, 216, 172, 0.7) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 93% 88%, rgba(255, 246, 230, 0.8) 50%, transparent 100%),
+    linear-gradient(180deg, #4B1323 0%, #370C1A 24%, #260711 56%, #19040B 82%, #110207 100%);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    340px 340px,
+    420px 420px,
+    380px 380px,
+    460px 460px,
+    360px 360px,
+    400px 400px,
+    350px 350px,
+    440px 440px,
+    390px 390px,
+    410px 410px,
+    370px 370px,
+    450px 450px,
+    360px 360px,
+    430px 430px,
+    380px 380px,
+    420px 420px,
+    350px 350px,
+    100% 100%;
+}
+
+/* Transition horizon solaire rosé (Image 5) */
+.editorial-sunset-horizon {
+  background:
+    radial-gradient(circle at 50% 96%, rgba(255, 248, 234, 0.92) 0%, rgba(248, 218, 198, 0.56) 20%, rgba(226, 180, 178, 0.25) 45%, transparent 72%),
+    linear-gradient(180deg, #F6E6DC 0%, #E7C4C0 48%, #C99199 84%, #4B1323 100%);
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 3.8s ease-in-out infinite;
 }
 
 /* Carte papeterie lignée crème pour « Vos mots pour nous » */

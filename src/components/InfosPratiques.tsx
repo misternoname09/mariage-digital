@@ -87,8 +87,8 @@ export function InfosPratiques() {
     const scriptCoordName = formatScriptName(wedding.coordinator.name);
 
     return (
-      <section id="infos-pratiques" className="px-6 py-8 text-white sm:px-8">
-        <Reveal className="mx-auto max-w-[420px]">
+      <section id="infos-pratiques" className="px-6 py-8 text-white sm:px-8 lg:px-0">
+        <Reveal className="mx-auto max-w-[440px] lg:mx-0">
           {/* Blocs pratiques optionnels si activés dans /admin */}
           {hasPracticalDetails && (
             <div className="mb-9 space-y-3.5">

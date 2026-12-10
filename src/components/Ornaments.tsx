@@ -360,3 +360,140 @@ export function FloatingSkyLanterns() {
     </div>
   );
 }
+
+const CONSTELLATION_STARS = [
+  { x: 96, y: 46, r: 7.5, delay: '0s' },
+  { x: 145, y: 38, r: 5.5, delay: '0.7s' },
+  { x: 112, y: 94, r: 8, delay: '1.3s' },
+  { x: 158, y: 80, r: 5, delay: '2.1s' },
+  { x: 224, y: 52, r: 6.5, delay: '0.4s' },
+  { x: 242, y: 92, r: 7, delay: '1.8s' },
+  { x: 306, y: 88, r: 6.5, delay: '1.0s' },
+  { x: 334, y: 40, r: 8, delay: '2.4s' },
+  { x: 368, y: 74, r: 6, delay: '0.6s' },
+  { x: 382, y: 38, r: 5.5, delay: '1.5s' },
+];
+
+/**
+ * Monogramme calligraphique en constellation d'étoiles dorées (Image 9).
+ * Affiche dynamiquement les initiales réelles des mariés (ex. « C & N » ou « B & A »).
+ */
+export function ConstellationMonogram({
+  initial1,
+  initial2,
+  className = '',
+}: {
+  initial1: string;
+  initial2: string;
+  className?: string;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`relative mx-auto flex w-full max-w-[360px] items-center justify-center sm:max-w-[440px] ${className}`}
+    >
+      <svg
+        viewBox="0 0 460 138"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-auto w-full overflow-visible"
+      >
+        <defs>
+          <filter id="constellationGlow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="2.6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <linearGradient id="constellationStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFF5DC" stopOpacity="0.95" />
+            <stop offset="50%" stopColor="#ECD092" stopOpacity="1" />
+            <stop offset="100%" stopColor="#FFF5DC" stopOpacity="0.95" />
+          </linearGradient>
+        </defs>
+
+        {/* Initiale 1 en tracé étoilé délicat */}
+        <text
+          x="120"
+          y="96"
+          textAnchor="middle"
+          fill="rgba(255, 245, 220, 0.12)"
+          stroke="url(#constellationStroke)"
+          strokeWidth="1.25"
+          strokeDasharray="1.8 3.2"
+          strokeLinecap="round"
+          filter="url(#constellationGlow)"
+          style={{
+            fontFamily: 'var(--font-script), "Great Vibes", Georgia, serif',
+            fontSize: '96px',
+          }}
+        >
+          {initial1}
+        </text>
+
+        {/* Esperluette centrale en tracé étoilé */}
+        <text
+          x="232"
+          y="92"
+          textAnchor="middle"
+          fill="rgba(255, 245, 220, 0.1)"
+          stroke="url(#constellationStroke)"
+          strokeWidth="1.15"
+          strokeDasharray="1.6 3.0"
+          strokeLinecap="round"
+          filter="url(#constellationGlow)"
+          style={{
+            fontFamily: 'var(--font-script), "Great Vibes", Georgia, serif',
+            fontSize: '74px',
+          }}
+        >
+          &amp;
+        </text>
+
+        {/* Initiale 2 en tracé étoilé délicat */}
+        <text
+          x="344"
+          y="96"
+          textAnchor="middle"
+          fill="rgba(255, 245, 220, 0.12)"
+          stroke="url(#constellationStroke)"
+          strokeWidth="1.25"
+          strokeDasharray="1.8 3.2"
+          strokeLinecap="round"
+          filter="url(#constellationGlow)"
+          style={{
+            fontFamily: 'var(--font-script), "Great Vibes", Georgia, serif',
+            fontSize: '96px',
+          }}
+        >
+          {initial2}
+        </text>
+
+        {/* Étoiles scintillantes à 4 branches posées le long de la constellation */}
+        {CONSTELLATION_STARS.map((star, idx) => (
+          <g key={idx} transform={`translate(${star.x} ${star.y})`}>
+            <g
+              className="animate-star-twinkle"
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: 'center',
+                animationDelay: star.delay,
+              }}
+            >
+              <path
+                d={`M0 ${-star.r} L${star.r * 0.22} ${-star.r * 0.22} L${star.r} 0 L${
+                  star.r * 0.22
+                } ${star.r * 0.22} L0 ${star.r} L${-star.r * 0.22} ${
+                  star.r * 0.22
+                } L${-star.r} 0 L${-star.r * 0.22} ${-star.r * 0.22} Z`}
+                fill="#FFF9EB"
+                filter="url(#constellationGlow)"
+              />
+            </g>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}

@@ -13,6 +13,7 @@ import {
 } from '@/lib/wedding-helpers';
 import {
   BotanicalCrest,
+  ConstellationMonogram,
   FloatingSkyLanterns,
   HeartGoldDivider,
 } from '@/components/Ornaments';
@@ -40,6 +41,12 @@ export function Footer() {
   if (isEditorialDusk) {
     const dayAndMonth = formatDayAndMonthFrench(wedding);
     const hasValidDate = !isTodoValue(wedding.event.date);
+    const initial1 = isTodoValue(wedding.couple.partner1)
+      ? 'M'
+      : wedding.couple.partner1.trim().charAt(0).toUpperCase();
+    const initial2 = isTodoValue(wedding.couple.partner2)
+      ? 'M'
+      : wedding.couple.partner2.trim().charAt(0).toUpperCase();
     const coupleLine = `${formatScriptName(wedding.couple.partner1)} & ${formatScriptName(
       wedding.couple.partner2
     )}`;
@@ -49,13 +56,13 @@ export function Footer() {
 
     return (
       <footer className="relative overflow-hidden px-5 pb-24 pt-16 text-center text-[#FAF0DF] sm:px-6 sm:pt-24">
-        {/* Lanternes célestes ambrées flottantes (Page 22 du modèle) */}
+        {/* Lanternes célestes ambrées flottantes (Image 9 du modèle) */}
         <FloatingSkyLanterns />
 
-        <div className="relative z-10 mx-auto max-w-[440px]">
+        <div className="relative z-10 mx-auto max-w-[680px]">
           {/* Verset coranique Sourate Ar-Rûm (30), verset 21 */}
-          <blockquote className="mx-auto max-w-sm">
-            <p className="font-serif text-[17px] italic leading-[1.75] text-[#F5E6D2]/90 sm:text-[18px]">
+          <blockquote className="mx-auto max-w-md">
+            <p className="font-serif text-[17px] italic leading-[1.75] text-[#F5E6D2]/90 sm:text-[18.5px]">
               « Et parmi Ses signes, Il a créé de vous, pour vous, des épouses pour que vous
               viviez en tranquillité avec elles, et Il a mis entre vous de l’affection et de la
               bonté. »
@@ -67,58 +74,64 @@ export function Footer() {
             </cite>
           </blockquote>
 
+          {/* Constellation calligraphique scintillante d'initiales (Image 9) */}
+          <ConstellationMonogram
+            initial1={initial1}
+            initial2={initial2}
+            className="mt-16 sm:mt-20"
+          />
+
           {/* Mention dynamique des mariés & grand rendez-vous calligraphié doré */}
-          <div className="mt-20 sm:mt-24">
-            <p className="font-serif text-[16px] italic text-[#EAD9C2]/85">
+          <div className="mt-4">
+            <p className="font-serif text-[17px] italic text-[#EAD9C2]/90 sm:text-[19px]">
               {coupleLine}
               {venueSummary ? ` · ${venueSummary}` : ''}
             </p>
 
-            <p className="mt-4 font-script text-[54px] font-normal leading-[1.06] text-[#E9CD92] drop-shadow-[0_6px_28px_rgba(233,205,146,0.22)] sm:text-[66px]">
-              <span className="block">Rendez-vous</span>
-              {hasValidDate && <span className="block">le {dayAndMonth}</span>}
+            <p className="mt-5 font-script text-[54px] font-normal leading-[1.06] text-[#E9CD92] drop-shadow-[0_6px_28px_rgba(233,205,146,0.28)] sm:text-[74px]">
+              {hasValidDate ? `Rendez-vous le ${dayAndMonth}` : 'Rendez-vous très bientôt'}
+            </p>
+
+            <p className="mt-4 font-serif text-[15px] italic text-[#DEC8AC]/80 sm:text-[16px]">
+              Merci de faire partie de notre histoire.
             </p>
           </div>
 
-          {/* Partage WhatsApp & copie d'annonce (conservés à 100 %) */}
-          <div className="mx-auto mt-14 max-w-xs space-y-3 border-t border-[#E5CB90]/15 pt-8">
-            <p className="font-serif text-sm italic text-[#DEC8AC]/80">
-              {wedding.texts.footer.shareSubtitle}
-            </p>
-
+          {/* Partage WhatsApp & copie d'annonce (style ovale fin sur velours étoilé) */}
+          <div className="mx-auto mt-10 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
             <a
               href={shareUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-testid="whatsapp-share-button"
-              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E5CB90] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#280B12] shadow-[0_10px_24px_-10px_rgba(229,203,144,0.45)] transition hover:bg-[#F0DCA9] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5CB90]/55 bg-[#2A0B14]/75 px-7 py-3 font-serif text-[15px] tracking-wide text-[#FAF0DF] shadow-[0_10px_28px_-10px_rgba(233,205,146,0.3)] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-[#E5CB90] hover:text-[#280B12] focus:outline-none focus:ring-2 focus:ring-[#E5CB90] sm:w-auto"
             >
-              <Share2 className="h-4 w-4" aria-hidden="true" />
+              <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{wedding.texts.footer.shareWhatsAppButton}</span>
             </a>
 
             <button
               type="button"
               onClick={handleCopyAnnouncement}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#E5CB90]/40 bg-white/[0.04] px-5 py-2.5 text-xs font-medium text-[#FAF0DF] transition hover:bg-white/10"
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5CB90]/35 bg-white/[0.04] px-6 py-2.5 font-serif text-[14px] text-[#EEDEC8] transition hover:bg-white/10 sm:w-auto"
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-[#E5CB90]" aria-hidden="true" />
                   <span>{wedding.texts.footer.announcementCopied}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                  <Copy className="h-4 w-4 shrink-0 text-[#E5CB90]" aria-hidden="true" />
                   <span>{wedding.texts.footer.copyAnnouncementButton}</span>
                 </>
               )}
             </button>
-
-            <p className="pt-3 text-[11px] uppercase tracking-[0.22em] text-[#C8AE8A]/60">
-              {wedding.texts.footer.madeWithLove}
-            </p>
           </div>
+
+          <p className="mt-8 text-[11px] uppercase tracking-[0.22em] text-[#C8AE8A]/55">
+            {wedding.texts.footer.madeWithLove}
+          </p>
         </div>
       </footer>
     );

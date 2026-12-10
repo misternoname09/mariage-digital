@@ -1,92 +1,233 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
-import { isTodoValue } from '@/lib/wedding-helpers';
+import {
+  formatEditorialTime,
+  formatScriptName,
+  formatWeddingDate,
+  isTodoValue,
+} from '@/lib/wedding-helpers';
 import { Reveal } from '@/components/Reveal';
-import { useCouplePhotoUrl, useWeddingConfig } from '@/components/WeddingConfigContext';
+import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
-interface EditorialCouplePortraitProps {
-  hasCouplePhoto: boolean;
+interface EditorialChapter {
+  id: string;
+  title: string;
+  body: string;
+  image: string;
+  imageAlt: string;
+  imagePosition: 'left' | 'right';
 }
 
 /**
- * Section Portrait en Arche & Bénédiction (Pages 2–5 du modèle éditorial Aube & Velours).
- * Met en valeur la vraie photo des mariés dans une grande arche épurée sans cadre lourd,
- * accompagnée de leur véritable formule d'invitation.
+ * 4 chapitres éditoriaux en arches alternées séparés par un fil d'or vertical
+ * avec losanges dorés et halos solaires (Images 1–4 du modèle),
+ * illustrés par 4 montages décoratifs de mariage haute couture différents.
  */
-export function EditorialCouplePortrait({
-  hasCouplePhoto,
-}: EditorialCouplePortraitProps) {
+export function EditorialCouplePortrait() {
   const wedding = useWeddingConfig();
-  const couplePhotoUrl = useCouplePhotoUrl();
-  const [imgSrc, setImgSrc] = useState<string>(
-    hasCouplePhoto ? couplePhotoUrl : wedding.couple.photoPlaceholder
-  );
-  const [usingPlaceholder, setUsingPlaceholder] = useState<boolean>(!hasCouplePhoto);
+  const formattedDate = formatWeddingDate(wedding);
+  const p1 = formatScriptName(wedding.couple.partner1);
+  const p2 = formatScriptName(wedding.couple.partner2);
+  const city = !isTodoValue(wedding.venue.city) ? wedding.venue.city : 'Dakar';
+  const venueName = !isTodoValue(wedding.venue.name) ? wedding.venue.name : '';
 
-  useEffect(() => {
-    setImgSrc(hasCouplePhoto ? couplePhotoUrl : wedding.couple.photoPlaceholder);
-    setUsingPlaceholder(!hasCouplePhoto);
-  }, [hasCouplePhoto, couplePhotoUrl, wedding.couple.photoPlaceholder]);
+  const ceremonyStep =
+    wedding.schedule.find((s) => /takk|nikah|union|cérémonie|religieu/i.test(s.title)) ??
+    wedding.schedule[1] ??
+    wedding.schedule[0];
+  const receptionStep =
+    wedding.schedule.find((s) => /réception|fête|soir|dîner|diner/i.test(s.title)) ??
+    wedding.schedule[wedding.schedule.length - 1];
 
-  const showFormula =
+  const hasFormula =
     Boolean(wedding.couple.invitationFormula?.trim()) &&
     !isTodoValue(wedding.couple.invitationFormula);
 
-  const handlePhotoError = () => {
-    if (!usingPlaceholder) {
-      setImgSrc(wedding.couple.photoPlaceholder);
-      setUsingPlaceholder(true);
-    }
-  };
+  const formulaBody = hasFormula
+    ? wedding.couple.invitationFormula
+    : `C’est avec une profonde gratitude envers Allah que les familles de ${p1} et ${p2} ont la joie de vous convier à célébrer leur union.`;
+
+  const ceremonyTime = ceremonyStep?.time
+    ? formatEditorialTime(ceremonyStep.time)
+    : formatEditorialTime(wedding.event.startTime);
+  const ceremonyTitle =
+    ceremonyStep?.title && !isTodoValue(ceremonyStep.title)
+      ? ceremonyStep.title
+      : 'la cérémonie religieuse';
+
+  const receptionTime = receptionStep?.time
+    ? formatEditorialTime(receptionStep.time)
+    : '20 h';
+
+  const fullDateLabel = formattedDate.isValid
+    ? formattedDate.fullDate.toLowerCase()
+    : wedding.event.date;
+
+  const chapters: EditorialChapter[] = [
+    {
+      id: 'benediction',
+      title: 'La bénédiction',
+      body: formulaBody,
+      image: '/images/decor/decor-arch-1.jpg',
+      imageAlt: 'Alliances dorées dans leur écrin en velours bordeaux entourées de roses poudrées',
+      imagePosition: 'left',
+    },
+    {
+      id: 'union-sacree',
+      title: 'L’union sacrée',
+      body: `À ${ceremonyTime}, ${ceremonyTitle} consacrera l’union de ${p1} et ${p2}${
+        venueName ? ` à ${venueName}` : ''
+      } (${city}), entourés de leurs familles, de leurs proches et de leurs plus belles prières.`,
+      image: '/images/decor/decor-arch-2.jpg',
+      imageAlt: 'Arche cérémoniale sculptée ornée de fleurs blanches et lanternes dorées',
+      imagePosition: 'right',
+    },
+    {
+      id: 'celebration',
+      title: 'La célébration',
+      body: `Dès ${receptionTime}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`,
+      image: '/images/decor/decor-arch-3.jpg',
+      imageAlt: 'Table de réception aux chandelles, velours bordeaux et compositions florales',
+      imagePosition: 'left',
+    },
+    {
+      id: 'pour-la-vie',
+      title: 'Pour la vie',
+      body: `Ce ${fullDateLabel} scelle une promesse de sérénité, de tendresse et de baraka. Votre présence et vos bénédictions illumineront à jamais ce grand jour.`,
+      image: '/images/decor/decor-arch-4.jpg',
+      imageAlt: 'Encensoir doré, sceau de cire bordeaux, soie poudrée et lueurs de lanternes',
+      imagePosition: 'right',
+    },
+  ];
 
   return (
     <section
-      aria-label="Portrait des mariés"
-      className="px-5 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12"
+      aria-label="Notre union en images"
+      className="relative overflow-hidden px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14"
     >
-      <Reveal className="mx-auto max-w-[420px]">
-        <h2 className="text-center font-script text-[46px] font-normal leading-none text-[#2C1C14] sm:text-[54px]">
-          Notre union
-        </h2>
+      {/* Douces poussières lumineuses dorées dans le fond crème */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="absolute left-[14%] top-[18%] h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,252,242,0.75)_0%,transparent_70%)] blur-xl" />
+        <span className="absolute right-[12%] top-[52%] h-28 w-28 rounded-full bg-[radial-gradient(circle,rgba(255,248,232,0.7)_0%,transparent_70%)] blur-xl" />
+        <span className="absolute left-[24%] top-[82%] h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,244,226,0.65)_0%,transparent_70%)] blur-xl" />
+      </div>
 
-        {/* Grande arche photo épurée sans bordure lourde (object-top : aucun visage coupé) */}
-        <div className="relative mx-auto mt-7 w-full max-w-[360px] sm:max-w-[390px]">
-          {usingPlaceholder && (
-            <div className="mb-3 text-center">
-              <span className="inline-flex items-center rounded-full border border-[#C8A878]/55 bg-[#FFFDF8]/80 px-3 py-1 text-[11px] font-medium text-[#8C6A3B]">
-                {wedding.texts.hero.photoTodoBadge}
-              </span>
-            </div>
-          )}
+      <div className="relative z-10 mx-auto max-w-[980px]">
+        <Reveal className="text-center">
+          <h2 className="font-script text-[50px] font-normal leading-none text-[#2B1A13] sm:text-[62px]">
+            Notre union
+          </h2>
+        </Reveal>
 
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#F2E5D8] shadow-[0_26px_58px_-24px_rgba(62,28,22,0.28)]">
-            <Image
-              src={imgSrc}
-              alt={wedding.couple.photoAlt}
-              fill
-              priority
-              sizes="(max-width: 640px) 88vw, 390px"
-              unoptimized
-              onError={handlePhotoError}
-              className="object-cover object-top"
-            />
-          </div>
+        {/* Conteneur des 4 chapitres avec fil d'or vertical central sur grand écran */}
+        <div className="relative mt-12 space-y-16 md:mt-16 md:space-y-24">
+          {/* Fil vertical doré central (desktop) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-10 left-1/2 top-4 hidden w-px -translate-x-1/2 bg-gradient-to-b from-[#C7A46B]/85 via-[#C7A46B]/55 to-[#C7A46B]/15 md:block"
+          />
+
+          {chapters.map((chapter, idx) => {
+            const isLeft = chapter.imagePosition === 'left';
+            return (
+              <Reveal key={chapter.id}>
+                <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_56px_1fr] md:gap-8">
+                  {/* Halo solaire doux derrière le fil central (Images 1–4) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-1/2 hidden h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,253,246,0.92)_0%,rgba(248,229,192,0.45)_38%,transparent_72%)] blur-md md:block"
+                  />
+
+                  {/* Colonne 1 : Image si gauche, Texte si droite */}
+                  <div
+                    className={
+                      isLeft
+                        ? 'flex justify-center md:col-start-1 md:row-start-1 md:justify-end'
+                        : 'order-2 text-left md:order-none md:col-start-1 md:row-start-1 md:pr-6'
+                    }
+                  >
+                    {isLeft ? (
+                      <div className="relative aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_26px_58px_-22px_rgba(68,26,24,0.28)] sm:max-w-[380px]">
+                        <Image
+                          src={chapter.image}
+                          alt={chapter.imageAlt}
+                          fill
+                          priority={idx === 0}
+                          sizes="(max-width: 768px) 88vw, 380px"
+                          className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mx-auto max-w-[370px] md:ml-auto md:mr-0">
+                        <h3 className="font-script text-[40px] font-normal leading-tight text-[#2E1C15] sm:text-[46px]">
+                          {chapter.title}
+                        </h3>
+                        <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
+                          {chapter.body}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Colonne centrale : Losange doré sur le fil vertical (desktop) */}
+                  <div
+                    aria-hidden="true"
+                    className="relative z-10 hidden items-center justify-center md:col-start-2 md:row-start-1 md:flex"
+                  >
+                    <span className="text-[12px] leading-none text-[#C49F5E] drop-shadow-[0_0_8px_rgba(255,250,235,0.95)]">
+                      ◆
+                    </span>
+                  </div>
+
+                  {/* Colonne 3 : Texte si gauche, Image si droite */}
+                  <div
+                    className={
+                      isLeft
+                        ? 'text-left md:col-start-3 md:row-start-1 md:pl-6'
+                        : 'order-1 flex justify-center md:order-none md:col-start-3 md:row-start-1 md:justify-start'
+                    }
+                  >
+                    {isLeft ? (
+                      <div className="mx-auto max-w-[370px] md:ml-0 md:mr-auto">
+                        <h3 className="font-script text-[40px] font-normal leading-tight text-[#2E1C15] sm:text-[46px]">
+                          {chapter.title}
+                        </h3>
+                        <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
+                          {chapter.body}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="relative aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_26px_58px_-22px_rgba(68,26,24,0.28)] sm:max-w-[380px]">
+                        <Image
+                          src={chapter.image}
+                          alt={chapter.imageAlt}
+                          fill
+                          sizes="(max-width: 768px) 88vw, 380px"
+                          className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Petit losange doré discret entre les chapitres sur mobile */}
+                {idx < chapters.length - 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="mt-12 flex items-center justify-center gap-3 md:hidden"
+                  >
+                    <span className="h-px w-10 bg-[#C7A46B]/40" />
+                    <span className="text-[9px] text-[#C49F5E]">◆</span>
+                    <span className="h-px w-10 bg-[#C7A46B]/40" />
+                  </div>
+                )}
+              </Reveal>
+            );
+          })}
         </div>
-
-        {/* Formule d'invitation réelle des mariés façon chapitre éditorial */}
-        {showFormula && (
-          <div className="mx-auto mt-8 max-w-[360px] text-left sm:mt-10 sm:max-w-[390px]">
-            <p className="font-script text-[36px] font-normal leading-tight text-[#3A241C] sm:text-[40px]">
-              Avec joie &amp; gratitude
-            </p>
-            <p className="mt-3 whitespace-pre-line font-serif text-[18px] leading-[1.72] text-[#4C362D] sm:text-[19px]">
-              {wedding.couple.invitationFormula}
-            </p>
-          </div>
-        )}
-      </Reveal>
+      </div>
     </section>
   );
 }

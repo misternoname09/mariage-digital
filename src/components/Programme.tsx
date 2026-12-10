@@ -56,25 +56,32 @@ export function Programme() {
 
   if (isEditorialDusk) {
     return (
-      <section id="programme" className="px-6 pb-8 pt-16 text-white sm:px-8 sm:pt-20">
-        <Reveal className="mx-auto max-w-[420px]">
-          {/* En-tête calligraphié « Le grand jour » (Page 10 du modèle) */}
-          <h2 className="font-script text-[52px] font-normal leading-none text-white drop-shadow-[0_2px_14px_rgba(74,20,32,0.18)] sm:text-[60px]">
+      <section
+        id="programme"
+        className="px-6 pb-8 pt-14 text-white sm:px-8 lg:px-0 lg:pt-8"
+      >
+        <Reveal className="mx-auto max-w-[440px] lg:mx-0">
+          {/* En-tête calligraphié « Le grand jour » (Image 7 du modèle) */}
+          <h2 className="font-script text-[52px] font-normal leading-none text-white drop-shadow-[0_2px_16px_rgba(12,2,6,0.45)] sm:text-[62px]">
             Le grand jour
           </h2>
 
-          {/* Chronologie éditoriale sans boîtes avec losanges dorés */}
-          <ol className="mt-9 space-y-9">
+          {/* Chronologie éditoriale avec fil vertical doré continu traversant les losanges */}
+          <ol className="relative mt-10 space-y-10 pl-1">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-3 left-[10px] top-3 w-px bg-gradient-to-b from-[#EAD098]/75 via-[#EAD098]/45 to-transparent"
+            />
             {wedding.schedule.map((step, index) => {
               const hasGps = hasStepCoordinates(step);
               return (
                 <li
                   key={`${step.time}-${step.title}-${index}`}
-                  className="grid grid-cols-[16px_1fr] items-start gap-x-3.5"
+                  className="relative grid grid-cols-[18px_1fr] items-start gap-x-4"
                 >
                   <span
                     aria-hidden="true"
-                    className="mt-3 text-[11px] leading-none text-[#ECD29A]"
+                    className="relative z-10 mt-3 text-[11px] leading-none text-[#F2D9A2] drop-shadow-[0_0_8px_rgba(242,217,162,0.7)]"
                   >
                     ◆
                   </span>

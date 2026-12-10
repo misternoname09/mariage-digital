@@ -128,19 +128,27 @@ export default async function RootLayout({
             fetchPriority="high"
           />
         )}
-        {isEditorialDuskTheme(state.config) && (
-          <link
-            rel="preload"
-            as="image"
-            href="/images/decor/hero-floral-corner.jpg"
-          />
-        )}
-        {state.hasCouplePhoto && (
-          <link
-            rel="preload"
-            as="image"
-            href={`/api/couple-photo?v=${encodeURIComponent(state.photoVersion)}`}
-          />
+        {isEditorialDuskTheme(state.config) ? (
+          <>
+            <link
+              rel="preload"
+              as="image"
+              href="/images/decor/hero-floral-corner.jpg"
+            />
+            <link
+              rel="preload"
+              as="image"
+              href="/images/decor/decor-arch-1.jpg"
+            />
+          </>
+        ) : (
+          state.hasCouplePhoto && (
+            <link
+              rel="preload"
+              as="image"
+              href={`/api/couple-photo?v=${encodeURIComponent(state.photoVersion)}`}
+            />
+          )
         )}
       </head>
       <body
