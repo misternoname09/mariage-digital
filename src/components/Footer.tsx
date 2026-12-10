@@ -71,7 +71,7 @@ export function Footer() {
 
           <div className="mx-auto my-8 h-px w-24 bg-gold/45" aria-hidden="true" />
 
-          <p className="font-serif text-2xl font-medium tracking-wide text-[#B38B3D]">
+          <p className="font-serif text-2xl font-medium tracking-wide text-accent">
             {getCoupleDisplayNames(wedding)}
           </p>
           <p className="mt-1 text-xs uppercase tracking-[0.22em] text-ink-muted">

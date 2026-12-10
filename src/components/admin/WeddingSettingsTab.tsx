@@ -1015,9 +1015,9 @@ export function WeddingSettingsTab({
             [
               {
                 id: 'ivory-royal' as const,
-                title: 'Ivoire Royal, Or & Sceau',
-                subtitle: 'Style luxe calligraphié, arche photo & mosquée',
-                colors: ['#FAF7F2', '#C49A45', '#B12130'],
+                title: 'Blanc & Beige (Épuré)',
+                subtitle: 'Style haute papeterie blanc pur, beige sable & sceau nacré',
+                colors: ['#FFFFFF', '#F2EBE0', '#8C775E'],
               },
               {
                 id: 'deep-green' as const,

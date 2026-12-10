@@ -37,12 +37,12 @@ function ScratchTile({
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, w, h);
 
-    // Dégradé champagne-or satiné
+    // Dégradé beige satiné / sable nacré
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#E9D5A1');
-    grad.addColorStop(0.35, '#D2AE63');
-    grad.addColorStop(0.65, '#E4CA89');
-    grad.addColorStop(1, '#BC9444');
+    grad.addColorStop(0, '#EFE7DC');
+    grad.addColorStop(0.35, '#D7C7B2');
+    grad.addColorStop(0.65, '#E4D8C7');
+    grad.addColorStop(1, '#BDA990');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 

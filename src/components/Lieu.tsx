@@ -131,7 +131,7 @@ export function Lieu() {
                 aria-hidden="true"
                 loading="lazy"
                 decoding="async"
-                className="watercolor-blend mx-auto h-auto w-full object-contain"
+                className="watercolor-blend mx-auto h-auto w-full object-contain saturate-[0.45] brightness-[1.02]"
               />
             </div>
 

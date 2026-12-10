@@ -213,9 +213,9 @@ export function AmbientMusicPlayer() {
         isPlaying ? wedding.texts.music.pauseLabel : wedding.texts.music.playLabel
       }
       data-testid="music-toggle"
-      className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(120,24,34,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
+      className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(104,88,68,0.32)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
         isIvory
-          ? 'bg-[#B12130] text-white ring-2 ring-white/85 hover:bg-[#971926]'
+          ? 'bg-accent text-white ring-2 ring-white/90 hover:bg-accent-dark'
           : 'bg-accent text-gold-light ring-2 ring-gold/60 hover:bg-accent-dark'
       }`}
     >

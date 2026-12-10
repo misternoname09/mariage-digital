@@ -61,14 +61,14 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
         id="hero"
         className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-ivory px-3.5 pb-10 pt-5 text-ink sm:px-6 sm:py-10"
       >
-        {/* Halo champagne délicat sur les bords du papier ivoire */}
+        {/* Halo beige sable très doux sur fond blanc-beige */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(232,211,162,0.22)_0%,rgba(250,247,242,0)_58%),radial-gradient(ellipse_at_bottom,rgba(218,187,125,0.18)_0%,rgba(250,247,242,0)_55%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(222,208,189,0.28)_0%,rgba(250,247,242,0)_58%),radial-gradient(ellipse_at_bottom,rgba(214,197,175,0.22)_0%,rgba(250,247,242,0)_55%)]"
         />
 
-        {/* Carte d'invitation principale en arche ivoire & or */}
-        <div className="relative z-10 mx-auto w-full max-w-[460px] overflow-hidden rounded-t-[230px] rounded-b-3xl border border-gold/45 bg-surface shadow-[0_22px_60px_-24px_rgba(128,96,42,0.22)] sm:max-w-[500px]">
+        {/* Carte d'invitation principale en arche Blanc & Beige */}
+        <div className="relative z-10 mx-auto w-full max-w-[460px] overflow-hidden rounded-t-[230px] rounded-b-3xl border border-gold/55 bg-surface shadow-[0_22px_60px_-24px_rgba(120,101,80,0.18)] sm:max-w-[500px]">
           {/* Double filet intérieur en arche */}
           <div
             aria-hidden="true"
@@ -121,8 +121,8 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
               </div>
             </div>
 
-            {/* Prénoms en serif doré avec filets latéraux autour du « & » */}
-            <h1 className="mt-6 w-full font-serif text-[42px] font-medium leading-[1.06] tracking-[0.04em] text-[#B38B3D] sm:text-5xl">
+            {/* Prénoms en serif beige cachemire avec filets latéraux autour du « & » */}
+            <h1 className="mt-6 w-full font-serif text-[42px] font-medium leading-[1.06] tracking-[0.04em] text-accent sm:text-5xl">
               <span className="block">{wedding.couple.partner1}</span>
               <span className="my-1.5 flex items-center justify-center gap-4">
                 <span className="h-px w-14 bg-gold/45 sm:w-16" aria-hidden="true" />
@@ -175,7 +175,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
             </a>
           </div>
 
-          {/* Illustration aquarelle originale : lanterne dorée, silhouette de mosquée et fleurs blanches & or */}
+          {/* Illustration aquarelle originale adoucie en tons Blanc & Beige */}
           <div className="relative -mt-3 w-full select-none overflow-hidden px-1 pb-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -184,7 +184,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
               aria-hidden="true"
               loading="lazy"
               decoding="async"
-              className="watercolor-blend h-auto w-full object-cover object-bottom"
+              className="watercolor-blend h-auto w-full object-cover object-bottom saturate-[0.45] brightness-[1.03]"
             />
           </div>
         </div>
