@@ -237,7 +237,7 @@ const getCachedSupabasePublicSettings = unstable_cache(
       return null;
     }
   },
-  ['wedding-settings-public-v1'],
+  ['wedding-settings-public-v2'],
   {
     tags: [WEDDING_CONFIG_CACHE_TAG],
     revalidate: 300,
