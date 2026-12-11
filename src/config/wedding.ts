@@ -49,6 +49,10 @@ export interface WeddingConfig {
     partner2: string;
     /** Monogramme personnalisé pour le sceau et la constellation (ex. « A & B ») */
     monogram?: string;
+    /** Noms des deux familles (ex. « Famille Sow & Famille Ndiaye ») */
+    familiesLabel?: string;
+    /** Citation ou doua dédiée aux deux familles */
+    familyDua?: string;
     /** Calligraphie ou invocation discrète au-dessus de la formule (ex. Bismillah) */
     invocation?: string;
     invitationFormula: string;
@@ -99,8 +103,14 @@ export interface WeddingConfig {
   };
   coordinator: {
     name: string;
-    /** Numéro WhatsApp au format international sans « + » ni espaces (ex. 221770000000) */
+    /** Numéro WhatsApp / téléphone au format international (ex. +221 77 000 00 00) */
     whatsapp: string;
+    /** Libellé optionnel (ex. « Côté famille du marié ») */
+    role?: string;
+    /** 2e contact optionnel (ex. côté famille de la mariée) */
+    secondaryName?: string;
+    secondaryWhatsapp?: string;
+    secondaryRole?: string;
   };
   rsvp: {
     deadline: string;
@@ -295,6 +305,8 @@ export const wedding: WeddingConfig = {
     partner1: 'TODO_PRENOM_1',
     partner2: 'TODO_PRENOM_2',
     monogram: '',
+    familiesLabel: '',
+    familyDua: '',
     invocation: '',
     invitationFormula: 'TODO_FORMULE',
     photo: '/images/couple.jpg',
@@ -362,6 +374,10 @@ export const wedding: WeddingConfig = {
   coordinator: {
     name: 'TODO_CONTACT_NOM',
     whatsapp: 'TODO_CONTACT',
+    role: 'Côté famille du marié',
+    secondaryName: '',
+    secondaryWhatsapp: '',
+    secondaryRole: 'Côté famille de la mariée',
   },
   rsvp: {
     deadline: 'TODO_DATE_RSVP',

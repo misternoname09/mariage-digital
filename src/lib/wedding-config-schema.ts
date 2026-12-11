@@ -33,6 +33,8 @@ export const weddingOverridesSchema = z.object({
       partner1: z.string().trim().min(1).max(80).optional(),
       partner2: z.string().trim().min(1).max(80).optional(),
       monogram: z.string().trim().max(24).optional(),
+      familiesLabel: z.string().trim().max(180).optional(),
+      familyDua: z.string().trim().max(400).optional(),
       invocation: z.string().trim().max(160).optional(),
       invitationFormula: z.string().trim().max(400).optional(),
       photoAlt: z.string().trim().max(140).optional(),
@@ -82,6 +84,10 @@ export const weddingOverridesSchema = z.object({
     .object({
       name: z.string().trim().max(120).optional(),
       whatsapp: z.string().trim().max(40).optional(),
+      role: z.string().trim().max(80).optional(),
+      secondaryName: z.string().trim().max(120).optional(),
+      secondaryWhatsapp: z.string().trim().max(40).optional(),
+      secondaryRole: z.string().trim().max(80).optional(),
     })
     .optional(),
   rsvp: z

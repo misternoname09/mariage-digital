@@ -63,6 +63,8 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   if (isEditorialDusk) {
     const scriptPartner1 = formatScriptName(wedding.couple.partner1);
     const scriptPartner2 = formatScriptName(wedding.couple.partner2);
+    const familiesLabel = wedding.couple.familiesLabel?.trim() ?? '';
+    const showFamilies = Boolean(familiesLabel) && !isTodoValue(familiesLabel);
     const maxNameLen = Math.max(scriptPartner1.length, scriptPartner2.length);
     const scriptNameSizeClass =
       maxNameLen > 16
@@ -99,6 +101,12 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
         <p className="font-serif text-[16px] italic tracking-[0.02em] text-[#6B5447] sm:text-[18px]">
           Avec la bénédiction de leurs familles
         </p>
+
+        {showFamilies && (
+          <p className="mt-1.5 font-serif text-[12.5px] font-semibold uppercase tracking-[0.2em] text-[#9A7640] sm:text-[13.5px]">
+            {familiesLabel}
+          </p>
+        )}
 
         {/* Prénoms calligraphiés géants adaptés à la longueur des prénoms */}
         <h1 className="mt-5 flex max-w-full flex-col items-center font-script font-normal text-[#2A1912]">

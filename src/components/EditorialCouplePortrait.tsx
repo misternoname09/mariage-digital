@@ -16,7 +16,9 @@ interface EditorialChapter {
   numeral: string;
   eyebrow: string;
   title: string;
+  subtitle?: string;
   body: string;
+  duaQuote?: string;
   image: string;
   imageAlt: string;
   imagePosition: 'left' | 'right';
@@ -46,6 +48,10 @@ export function EditorialCouplePortrait() {
   const hasFormula =
     Boolean(wedding.couple.invitationFormula?.trim()) &&
     !isTodoValue(wedding.couple.invitationFormula);
+  const familiesLabel = wedding.couple.familiesLabel?.trim() ?? '';
+  const showFamilies = Boolean(familiesLabel) && !isTodoValue(familiesLabel);
+  const familyDua = wedding.couple.familyDua?.trim() ?? '';
+  const showFamilyDua = Boolean(familyDua) && !isTodoValue(familyDua);
 
   const formulaBody = hasFormula
     ? wedding.couple.invitationFormula
@@ -73,7 +79,9 @@ export function EditorialCouplePortrait() {
       numeral: 'I',
       eyebrow: 'La promesse',
       title: 'La bénédiction',
+      subtitle: showFamilies ? familiesLabel : undefined,
       body: formulaBody,
+      duaQuote: showFamilyDua ? familyDua : undefined,
       image: '/images/decor/decor-arch-1.jpg',
       imageAlt: 'Alliances dorées dans leur écrin en velours bordeaux entourées de roses poudrées',
       imagePosition: 'left',
@@ -188,9 +196,25 @@ export function EditorialCouplePortrait() {
                         <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
                           {chapter.title}
                         </h3>
+                        {chapter.subtitle && (
+                          <p className="mt-2 font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-[#8E683B]">
+                            {chapter.subtitle}
+                          </p>
+                        )}
                         <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
                           {chapter.body}
                         </p>
+                        {chapter.duaQuote && (
+                          <blockquote className="mt-5 border-l-2 border-[#CFA968]/75 pl-4 font-serif text-[16.5px] italic leading-[1.72] text-[#6B3E38]">
+                            <span
+                              aria-hidden="true"
+                              className="mr-1.5 text-[11px] not-italic text-[#C49F5E]"
+                            >
+                              ✦
+                            </span>
+                            {chapter.duaQuote}
+                          </blockquote>
+                        )}
                       </div>
                     )}
                   </div>
@@ -221,9 +245,25 @@ export function EditorialCouplePortrait() {
                         <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
                           {chapter.title}
                         </h3>
+                        {chapter.subtitle && (
+                          <p className="mt-2 font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-[#8E683B]">
+                            {chapter.subtitle}
+                          </p>
+                        )}
                         <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
                           {chapter.body}
                         </p>
+                        {chapter.duaQuote && (
+                          <blockquote className="mt-5 border-l-2 border-[#CFA968]/75 pl-4 font-serif text-[16.5px] italic leading-[1.72] text-[#6B3E38]">
+                            <span
+                              aria-hidden="true"
+                              className="mr-1.5 text-[11px] not-italic text-[#C49F5E]"
+                            >
+                              ✦
+                            </span>
+                            {chapter.duaQuote}
+                          </blockquote>
+                        )}
                       </div>
                     ) : (
                       <div className="relative w-full max-w-[340px] sm:max-w-[380px]">

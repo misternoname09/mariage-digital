@@ -69,6 +69,8 @@ export function WeddingSettingsTab({
   const [partner1, setPartner1] = useState(config.couple.partner1);
   const [partner2, setPartner2] = useState(config.couple.partner2);
   const [monogram, setMonogram] = useState(config.couple.monogram ?? '');
+  const [familiesLabel, setFamiliesLabel] = useState(config.couple.familiesLabel ?? '');
+  const [familyDua, setFamilyDua] = useState(config.couple.familyDua ?? '');
   const [invocation, setInvocation] = useState(config.couple.invocation ?? '');
   const [invitationFormula, setInvitationFormula] = useState(
     config.couple.invitationFormula
@@ -95,6 +97,18 @@ export function WeddingSettingsTab({
   const [coordinatorName, setCoordinatorName] = useState(config.coordinator.name);
   const [coordinatorWhatsapp, setCoordinatorWhatsapp] = useState(
     config.coordinator.whatsapp
+  );
+  const [coordinatorRole, setCoordinatorRole] = useState(
+    config.coordinator.role ?? 'Côté famille du marié'
+  );
+  const [secondaryCoordName, setSecondaryCoordName] = useState(
+    config.coordinator.secondaryName ?? ''
+  );
+  const [secondaryCoordWhatsapp, setSecondaryCoordWhatsapp] = useState(
+    config.coordinator.secondaryWhatsapp ?? ''
+  );
+  const [secondaryCoordRole, setSecondaryCoordRole] = useState(
+    config.coordinator.secondaryRole ?? 'Côté famille de la mariée'
   );
   const [rsvpDeadline, setRsvpDeadline] = useState(config.rsvp.deadline);
   const [rsvpMaxGuests, setRsvpMaxGuests] = useState(config.rsvp.maxGuests);
@@ -179,6 +193,8 @@ export function WeddingSettingsTab({
         partner1: partner1.trim() || 'TODO_PRENOM_1',
         partner2: partner2.trim() || 'TODO_PRENOM_2',
         monogram: monogram.trim(),
+        familiesLabel: familiesLabel.trim(),
+        familyDua: familyDua.trim(),
         invocation: invocation.trim(),
         invitationFormula: invitationFormula.trim(),
       },
@@ -219,6 +235,10 @@ export function WeddingSettingsTab({
       coordinator: {
         name: coordinatorName.trim(),
         whatsapp: coordinatorWhatsapp.trim(),
+        role: coordinatorRole.trim(),
+        secondaryName: secondaryCoordName.trim(),
+        secondaryWhatsapp: secondaryCoordWhatsapp.trim(),
+        secondaryRole: secondaryCoordRole.trim(),
       },
       rsvp: {
         deadline: rsvpDeadline.trim(),
@@ -343,6 +363,62 @@ export function WeddingSettingsTab({
               placeholder="Ex. A & B (laisser vide pour utiliser les 1res lettres des prénoms)"
               className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
             />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="cfg-families" className="mb-1 block text-xs font-semibold text-accent">
+              Noms des deux familles (affichés sous « Avec la bénédiction de leurs familles » et dans La bénédiction)
+            </label>
+            <input
+              id="cfg-families"
+              type="text"
+              maxLength={180}
+              value={familiesLabel}
+              onChange={(e) => setFamiliesLabel(e.target.value)}
+              placeholder="Ex. Famille Sow & Famille Ndiaye"
+              className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="cfg-family-dua" className="mb-1 block text-xs font-semibold text-accent">
+              Citation / Doua dédiée aux deux familles (optionnel)
+            </label>
+            <textarea
+              id="cfg-family-dua"
+              rows={2}
+              maxLength={400}
+              value={familyDua}
+              onChange={(e) => setFamilyDua(e.target.value)}
+              placeholder="Ex. Qu’Allah bénisse et protège nos deux familles, récompense nos parents et mette Sa baraka dans cette union."
+              className="w-full rounded-xl border border-gold/45 bg-ivory px-3.5 py-2.5 text-sm"
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[
+                {
+                  label: 'Doua pour nos parents & familles',
+                  value:
+                    'Qu’Allah bénisse et protège nos deux familles, récompense nos parents et mette Sa baraka dans cette union. Amine.',
+                },
+                {
+                  label: 'Barakallahu lakuma',
+                  value:
+                    'Barakallahu lakuma wa baraka ‘alaykuma wa jama‘a baynakuma fi khayr — Qu’Allah unisse nos deux familles dans le bien.',
+                },
+                { label: 'Aucune', value: '' },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setFamilyDua(preset.value)}
+                  className={`min-h-[34px] rounded-full border px-3 text-xs transition ${
+                    familyDua === preset.value
+                      ? 'border-accent bg-accent text-ivory'
+                      : 'border-gold/45 bg-ivory text-ink-muted hover:text-accent'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="cfg-invocation" className="mb-1 block text-xs font-semibold text-accent">
@@ -798,29 +874,99 @@ export function WeddingSettingsTab({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="cfg-coord-name" className="mb-1 block text-xs font-semibold text-accent">
-              Nom du coordinateur
-            </label>
-            <input
-              id="cfg-coord-name"
-              type="text"
-              value={coordinatorName}
-              onChange={(e) => setCoordinatorName(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
-            />
+          {/* Contact 1 : côté famille du marié */}
+          <div className="rounded-xl border border-gold/35 bg-ivory/75 p-3.5 sm:col-span-2">
+            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gold-dark">
+              Contact 1 (WhatsApp + Appel direct)
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="cfg-coord-role" className="mb-1 block text-xs font-semibold text-accent">
+                  Libellé / Côté
+                </label>
+                <input
+                  id="cfg-coord-role"
+                  type="text"
+                  value={coordinatorRole}
+                  onChange={(e) => setCoordinatorRole(e.target.value)}
+                  placeholder="Côté famille du marié"
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="cfg-coord-name" className="mb-1 block text-xs font-semibold text-accent">
+                  Nom du contact 1
+                </label>
+                <input
+                  id="cfg-coord-name"
+                  type="text"
+                  value={coordinatorName}
+                  onChange={(e) => setCoordinatorName(e.target.value)}
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="cfg-coord-wa" className="mb-1 block text-xs font-semibold text-accent">
+                  Téléphone / WhatsApp *
+                </label>
+                <input
+                  id="cfg-coord-wa"
+                  type="text"
+                  value={coordinatorWhatsapp}
+                  onChange={(e) => setCoordinatorWhatsapp(e.target.value)}
+                  placeholder="+221 77 000 00 00"
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 font-mono text-sm"
+                />
+              </div>
+            </div>
           </div>
-          <div>
-            <label htmlFor="cfg-coord-wa" className="mb-1 block text-xs font-semibold text-accent">
-              WhatsApp coordinateur (ex. 221770000000) *
-            </label>
-            <input
-              id="cfg-coord-wa"
-              type="text"
-              value={coordinatorWhatsapp}
-              onChange={(e) => setCoordinatorWhatsapp(e.target.value)}
-              className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 font-mono text-sm"
-            />
+
+          {/* Contact 2 : côté famille de la mariée (optionnel) */}
+          <div className="rounded-xl border border-gold/35 bg-ivory/75 p-3.5 sm:col-span-2">
+            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gold-dark">
+              Contact 2 (côté famille de la mariée — WhatsApp + Appel direct)
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <label htmlFor="cfg-coord2-role" className="mb-1 block text-xs font-semibold text-accent">
+                  Libellé / Côté
+                </label>
+                <input
+                  id="cfg-coord2-role"
+                  type="text"
+                  value={secondaryCoordRole}
+                  onChange={(e) => setSecondaryCoordRole(e.target.value)}
+                  placeholder="Côté famille de la mariée"
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="cfg-coord2-name" className="mb-1 block text-xs font-semibold text-accent">
+                  Nom du contact 2
+                </label>
+                <input
+                  id="cfg-coord2-name"
+                  type="text"
+                  value={secondaryCoordName}
+                  onChange={(e) => setSecondaryCoordName(e.target.value)}
+                  placeholder="Ex. Prénom & Nom"
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                />
+              </div>
+              <div>
+                <label htmlFor="cfg-coord2-wa" className="mb-1 block text-xs font-semibold text-accent">
+                  Téléphone / WhatsApp
+                </label>
+                <input
+                  id="cfg-coord2-wa"
+                  type="text"
+                  value={secondaryCoordWhatsapp}
+                  onChange={(e) => setSecondaryCoordWhatsapp(e.target.value)}
+                  placeholder="+221 77 000 00 00"
+                  className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 font-mono text-sm"
+                />
+              </div>
+            </div>
           </div>
           <div>
             <label htmlFor="cfg-rsvp-deadline" className="mb-1 block text-xs font-semibold text-accent">

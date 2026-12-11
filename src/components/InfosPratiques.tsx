@@ -10,9 +10,13 @@ import {
   Info,
   MessageCircle,
   ParkingCircle,
+  Phone,
   Shirt,
 } from 'lucide-react';
-import { buildCoordinatorWhatsAppUrl } from '@/lib/share';
+import {
+  buildDirectCallUrl,
+  buildWhatsAppUrlForPhone,
+} from '@/lib/share';
 import {
   formatPhoneDisplay,
   formatScriptName,
@@ -29,7 +33,40 @@ export function InfosPratiques() {
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const [copiedMethod, setCopiedMethod] = useState<string | null>(null);
-  const whatsappUrl = buildCoordinatorWhatsAppUrl(wedding);
+
+  const primaryPhone = wedding.coordinator.whatsapp?.trim() ?? '';
+  const secondaryName = wedding.coordinator.secondaryName?.trim() ?? '';
+  const secondaryPhone = wedding.coordinator.secondaryWhatsapp?.trim() ?? '';
+  const hasSecondaryContact =
+    (Boolean(secondaryName) && !isTodoValue(secondaryName)) ||
+    (Boolean(secondaryPhone) && !isTodoValue(secondaryPhone));
+
+  const coordinatorContacts = [
+    {
+      id: 'primary',
+      role: wedding.coordinator.role?.trim() || 'Côté famille du marié',
+      name: wedding.coordinator.name,
+      phone: primaryPhone,
+      formattedPhone: !isTodoValue(primaryPhone) ? formatPhoneDisplay(primaryPhone) : '',
+      whatsappUrl: buildWhatsAppUrlForPhone(primaryPhone, wedding),
+      callUrl: buildDirectCallUrl(primaryPhone),
+    },
+    ...(hasSecondaryContact
+      ? [
+          {
+            id: 'secondary',
+            role: wedding.coordinator.secondaryRole?.trim() || 'Côté famille de la mariée',
+            name: secondaryName || 'Contact famille',
+            phone: secondaryPhone,
+            formattedPhone: !isTodoValue(secondaryPhone)
+              ? formatPhoneDisplay(secondaryPhone)
+              : '',
+            whatsappUrl: buildWhatsAppUrlForPhone(secondaryPhone, wedding),
+            callUrl: buildDirectCallUrl(secondaryPhone),
+          },
+        ]
+      : []),
+  ];
 
   const infoCards = wedding.practicalInfo.enabled
     ? [
@@ -81,11 +118,6 @@ export function InfosPratiques() {
   };
 
   if (isEditorialDusk) {
-    const formattedPhone = !isTodoValue(wedding.coordinator.whatsapp)
-      ? formatPhoneDisplay(wedding.coordinator.whatsapp)
-      : '';
-    const scriptCoordName = formatScriptName(wedding.coordinator.name);
-
     return (
       <section id="infos-pratiques" className="px-6 py-8 text-white sm:px-8 lg:px-0">
         <Reveal className="mx-auto max-w-[440px] lg:mx-0">
@@ -186,35 +218,66 @@ export function InfosPratiques() {
             </div>
           )}
 
-          {/* Bloc minimaliste « Pour tout renseignement » (Page 10 du modèle) */}
+          {/* Bloc minimaliste « Pour tout renseignement » : 1 ou 2 contacts (WhatsApp + Appel direct) */}
           <div className="border-t border-white/15 pt-7">
-            <CoordinatorHeading className="font-serif text-[16px] italic text-[#F5E3C8]/85">
+            <CoordinatorHeading className="font-serif text-[16.5px] italic text-[#F5E3C8]/88">
               Pour tout renseignement
             </CoordinatorHeading>
 
-            {whatsappUrl ? (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group mt-3 inline-flex min-h-[48px] flex-wrap items-baseline gap-x-5 gap-y-1 rounded-2xl py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#ECD29A]"
-              >
-                <span className="font-script text-[36px] font-normal leading-none text-white sm:text-[40px]">
-                  {scriptCoordName}
-                </span>
-                <span className="inline-flex items-center gap-2 font-serif text-[18px] tracking-wide text-[#FAF0DF]/95 underline decoration-[#ECD29A]/45 underline-offset-4 group-hover:decoration-[#ECD29A]">
-                  <MessageCircle className="h-4 w-4 text-[#ECD29A]" aria-hidden="true" />
-                  <span>{formattedPhone || wedding.texts.practical.whatsappCta}</span>
-                </span>
-              </a>
-            ) : (
-              <div className="mt-3">
-                <p className="font-script text-[36px] text-white">{scriptCoordName}</p>
-                <p className="mt-1 text-xs text-white/75">
-                  {wedding.texts.practical.whatsappPending}
-                </p>
-              </div>
-            )}
+            <div className="mt-4 space-y-5">
+              {coordinatorContacts.map((contact, idx) => (
+                <div
+                  key={contact.id}
+                  className={idx > 0 ? 'border-t border-white/12 pt-5' : ''}
+                >
+                  {hasSecondaryContact && contact.role && (
+                    <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5CB90]/80">
+                      {contact.role}
+                    </p>
+                  )}
+
+                  <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                    <span className="font-script text-[36px] font-normal leading-none text-white sm:text-[40px]">
+                      {formatScriptName(contact.name)}
+                    </span>
+                    {contact.formattedPhone && (
+                      <span className="font-serif text-[17.5px] tracking-wide text-[#FAF0DF]/92">
+                        {contact.formattedPhone}
+                      </span>
+                    )}
+                  </div>
+
+                  {contact.whatsappUrl || contact.callUrl ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                      {contact.whatsappUrl && (
+                        <a
+                          href={contact.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#E5CB90]/45 bg-white/[0.06] px-4 py-2 font-serif text-[13.5px] text-[#FAF0DF] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-[#E5CB90] hover:text-[#280B12] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                      {contact.callUrl && (
+                        <a
+                          href={contact.callUrl}
+                          className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#F5E0C2]/35 bg-white/[0.04] px-4 py-2 font-serif text-[13.5px] text-[#FAF0DF]/95 backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+                        >
+                          <Phone className="h-3.5 w-3.5 text-[#ECD29A]" aria-hidden="true" />
+                          <span>Appeler</span>
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-white/70">
+                      {wedding.texts.practical.whatsappPending}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </Reveal>
       </section>
@@ -346,7 +409,7 @@ export function InfosPratiques() {
             </div>
           )}
 
-          {/* Contact WhatsApp du coordinateur */}
+          {/* Contacts organisateurs (1 ou 2 familles, WhatsApp + Appel direct) */}
           <div
             className={
               isIvory
@@ -366,41 +429,86 @@ export function InfosPratiques() {
             <p className={isIvory ? 'mt-1 text-sm text-ink-muted' : 'mt-1 text-sm text-ivory/85'}>
               {wedding.texts.practical.coordinatorSubtitle}
             </p>
-            <p
-              className={
-                isIvory
-                  ? 'mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark'
-                  : 'mt-2 text-xs font-medium uppercase tracking-[0.18em] text-gold-light'
-              }
-            >
-              {wedding.coordinator.name}
-            </p>
 
-            {whatsappUrl ? (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={
-                  isIvory
-                    ? 'mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-accent px-5 py-3 text-sm font-semibold text-ivory shadow-card transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold'
-                    : 'mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-accent-dark shadow-gold transition hover:bg-gold-light focus:outline-none focus:ring-2 focus:ring-gold-light'
-                }
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>{wedding.texts.practical.whatsappCta}</span>
-              </a>
-            ) : (
-              <div
-                className={
-                  isIvory
-                    ? 'mt-4 rounded-xl border border-gold/40 bg-ivory px-4 py-3 text-xs text-gold-dark'
-                    : 'mt-4 rounded-xl border border-gold/40 bg-accent-dark/60 px-4 py-3 text-xs text-gold-light'
-                }
-              >
-                {wedding.texts.practical.whatsappPending}
-              </div>
-            )}
+            <div className="mt-4 space-y-5">
+              {coordinatorContacts.map((contact, idx) => (
+                <div
+                  key={contact.id}
+                  className={
+                    idx > 0
+                      ? isIvory
+                        ? 'border-t border-gold/30 pt-4'
+                        : 'border-t border-gold/30 pt-4'
+                      : ''
+                  }
+                >
+                  {hasSecondaryContact && contact.role && (
+                    <p
+                      className={
+                        isIvory
+                          ? 'text-[11px] font-medium uppercase tracking-[0.16em] text-ink-muted'
+                          : 'text-[11px] font-medium uppercase tracking-[0.16em] text-ivory/75'
+                      }
+                    >
+                      {contact.role}
+                    </p>
+                  )}
+                  <p
+                    className={
+                      isIvory
+                        ? 'mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark'
+                        : 'mt-1 text-xs font-medium uppercase tracking-[0.18em] text-gold-light'
+                    }
+                  >
+                    {contact.name}
+                    {contact.formattedPhone ? ` · ${contact.formattedPhone}` : ''}
+                  </p>
+
+                  {contact.whatsappUrl || contact.callUrl ? (
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      {contact.whatsappUrl && (
+                        <a
+                          href={contact.whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={
+                            isIvory
+                              ? 'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-gold/60 bg-accent px-5 py-3 text-sm font-semibold text-ivory shadow-card transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold'
+                              : 'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-gold px-5 py-3 text-sm font-semibold text-accent-dark shadow-gold transition hover:bg-gold-light focus:outline-none focus:ring-2 focus:ring-gold-light'
+                          }
+                        >
+                          <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                      {contact.callUrl && (
+                        <a
+                          href={contact.callUrl}
+                          className={
+                            isIvory
+                              ? 'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-gold bg-ivory px-5 py-3 text-sm font-semibold text-accent transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-gold'
+                              : 'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-gold/60 bg-accent-dark/45 px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold-light'
+                          }
+                        >
+                          <Phone className="h-4 w-4" aria-hidden="true" />
+                          <span>Appeler</span>
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        isIvory
+                          ? 'mt-3 rounded-xl border border-gold/40 bg-ivory px-4 py-3 text-xs text-gold-dark'
+                          : 'mt-3 rounded-xl border border-gold/40 bg-accent-dark/60 px-4 py-3 text-xs text-gold-light'
+                      }
+                    >
+                      {wedding.texts.practical.whatsappPending}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </Reveal>

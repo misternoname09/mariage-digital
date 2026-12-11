@@ -46,16 +46,34 @@ export function sanitizeWhatsAppPhone(phone: string): string {
   return phone.replace(/[^\d]/g, '');
 }
 
-export function buildCoordinatorWhatsAppUrl(
+export function buildWhatsAppUrlForPhone(
+  phone: string,
   config: WeddingConfig = wedding
 ): string | null {
-  if (isTodoValue(config.coordinator.whatsapp)) {
+  if (isTodoValue(phone)) {
     return null;
   }
-  const cleanPhone = sanitizeWhatsAppPhone(config.coordinator.whatsapp);
+  const cleanPhone = sanitizeWhatsAppPhone(phone);
   if (cleanPhone.length < 7) {
     return null;
   }
   const text = `${config.texts.practical.whatsappPrefill} ${getCoupleDisplayNames(config)}.`;
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildDirectCallUrl(phone: string): string | null {
+  if (isTodoValue(phone)) {
+    return null;
+  }
+  const cleanPhone = sanitizeWhatsAppPhone(phone);
+  if (cleanPhone.length < 7) {
+    return null;
+  }
+  return `tel:+${cleanPhone}`;
+}
+
+export function buildCoordinatorWhatsAppUrl(
+  config: WeddingConfig = wedding
+): string | null {
+  return buildWhatsAppUrlForPhone(config.coordinator.whatsapp, config);
 }
