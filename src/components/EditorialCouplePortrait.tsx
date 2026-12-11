@@ -7,6 +7,7 @@ import {
   formatScriptName,
   formatWeddingDate,
   isTodoValue,
+  parseTimeParts,
 } from '@/lib/wedding-helpers';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
@@ -68,6 +69,19 @@ export function EditorialCouplePortrait() {
   const receptionTime = receptionStep?.time
     ? formatEditorialTime(receptionStep.time)
     : '20 h';
+  const hasClockReceptionTime = Boolean(
+    receptionStep?.time && parseTimeParts(receptionStep.time)
+  );
+  const receptionLead = hasClockReceptionTime
+    ? `Dès ${receptionTime}`
+    : receptionTime || 'Le soir';
+  const receptionCustomDescription =
+    receptionStep?.description?.trim() && !isTodoValue(receptionStep.description)
+      ? receptionStep.description.trim().replace(/\.$/, '')
+      : '';
+  const receptionBody = receptionCustomDescription
+    ? `${receptionLead}, ${receptionCustomDescription.charAt(0).toLowerCase()}${receptionCustomDescription.slice(1)}, dans la chaleur des retrouvailles et la lumière de la fête.`
+    : `${receptionLead}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`;
 
   const fullDateLabel = formattedDate.isValid
     ? formattedDate.fullDate.toLowerCase()
@@ -103,7 +117,7 @@ export function EditorialCouplePortrait() {
       numeral: 'III',
       eyebrow: 'La soirée',
       title: 'La célébration',
-      body: `Dès ${receptionTime}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`,
+      body: receptionBody,
       image: '/images/decor/decor-arch-3.jpg',
       imageAlt: 'Table de réception aux chandelles, velours bordeaux et compositions florales',
       imagePosition: 'left',
