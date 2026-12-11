@@ -65,7 +65,7 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
                     >
                       ✦
                     </span>
-                    <p className="whitespace-pre-line font-serif text-[17px] italic leading-[28px] text-[#3B1E1B]">
+                    <p className="whitespace-pre-line break-words font-serif text-[17px] italic leading-[28px] text-[#3B1E1B]">
                       {first && (
                         <span className="mr-0.5 font-script text-[38px] not-italic leading-[0.8] text-[#4E1A24]">
                           {first}
@@ -73,7 +73,13 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
                       )}
                       {rest}
                     </p>
-                    <p className="mt-5 text-right font-script text-[28px] leading-tight text-[#521C26]">
+                    <p
+                      className={`mt-5 break-words text-right font-script leading-tight text-[#521C26] ${
+                        wish.full_name.trim().length > 22
+                          ? 'text-[22px] sm:text-[24px]'
+                          : 'text-[28px]'
+                      }`}
+                    >
                       {formatScriptName(wish.full_name)}
                     </p>
                   </article>
