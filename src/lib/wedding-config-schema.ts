@@ -32,6 +32,7 @@ export const weddingOverridesSchema = z.object({
     .object({
       partner1: z.string().trim().min(1).max(80).optional(),
       partner2: z.string().trim().min(1).max(80).optional(),
+      monogram: z.string().trim().max(24).optional(),
       invocation: z.string().trim().max(160).optional(),
       invitationFormula: z.string().trim().max(400).optional(),
       photoAlt: z.string().trim().max(140).optional(),

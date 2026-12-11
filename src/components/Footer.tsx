@@ -7,6 +7,7 @@ import {
   formatDayAndMonthFrench,
   formatScriptName,
   getCoupleDisplayNames,
+  getCoupleMonogramParts,
   isEditorialDuskTheme,
   isIvoryRoyalTheme,
   isTodoValue,
@@ -41,12 +42,7 @@ export function Footer() {
   if (isEditorialDusk) {
     const dayAndMonth = formatDayAndMonthFrench(wedding);
     const hasValidDate = !isTodoValue(wedding.event.date);
-    const initial1 = isTodoValue(wedding.couple.partner1)
-      ? 'M'
-      : wedding.couple.partner1.trim().charAt(0).toUpperCase();
-    const initial2 = isTodoValue(wedding.couple.partner2)
-      ? 'M'
-      : wedding.couple.partner2.trim().charAt(0).toUpperCase();
+    const monogramParts = getCoupleMonogramParts(wedding);
     const coupleLine = `${formatScriptName(wedding.couple.partner1)} & ${formatScriptName(
       wedding.couple.partner2
     )}`;
@@ -74,21 +70,25 @@ export function Footer() {
             </cite>
           </blockquote>
 
-          {/* Constellation calligraphique scintillante d'initiales (Image 9) */}
+          {/* Constellation calligraphique scintillante d'initiales (ex. A & B) */}
           <ConstellationMonogram
-            initial1={initial1}
-            initial2={initial2}
+            initial1={monogramParts.first}
+            initial2={monogramParts.second}
             className="mt-16 sm:mt-20"
           />
 
           {/* Mention dynamique des mariés & grand rendez-vous calligraphié doré */}
-          <div className="mt-4">
+          <div className="relative mt-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-32 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(233,205,146,0.16)_0%,transparent_70%)] blur-2xl"
+            />
             <p className="font-serif text-[17px] italic text-[#EAD9C2]/90 sm:text-[19px]">
               {coupleLine}
               {venueSummary ? ` · ${venueSummary}` : ''}
             </p>
 
-            <p className="mt-5 font-script text-[54px] font-normal leading-[1.06] text-[#E9CD92] drop-shadow-[0_6px_28px_rgba(233,205,146,0.28)] sm:text-[74px]">
+            <p className="mt-5 font-script text-[56px] font-normal leading-[1.06] text-[#EED398] drop-shadow-[0_6px_32px_rgba(233,205,146,0.34)] sm:text-[78px]">
               {hasValidDate ? `Rendez-vous le ${dayAndMonth}` : 'Rendez-vous très bientôt'}
             </p>
 

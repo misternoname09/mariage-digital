@@ -47,6 +47,8 @@ export interface WeddingConfig {
   couple: {
     partner1: string;
     partner2: string;
+    /** Monogramme personnalisé pour le sceau et la constellation (ex. « A & B ») */
+    monogram?: string;
     /** Calligraphie ou invocation discrète au-dessus de la formule (ex. Bismillah) */
     invocation?: string;
     invitationFormula: string;
@@ -292,6 +294,7 @@ export const wedding: WeddingConfig = {
   couple: {
     partner1: 'TODO_PRENOM_1',
     partner2: 'TODO_PRENOM_2',
+    monogram: '',
     invocation: '',
     invitationFormula: 'TODO_FORMULE',
     photo: '/images/couple.jpg',
@@ -582,7 +585,7 @@ export const wedding: WeddingConfig = {
     },
     whatsappAnnouncement: {
       header: '✨ Nous avons la joie de vous annoncer notre mariage ✨',
-      ctaLine: 'Tous les détails, le plan d’accès et la confirmation de votre présence ici 👇',
+      ctaLine: 'Tous les détails, le programme et le plan d’accès ici 👇',
     },
   },
 };

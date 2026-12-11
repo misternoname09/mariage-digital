@@ -52,8 +52,15 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
                 return (
                   <article
                     key={wish.id}
-                    className={`wish-ruled-paper relative w-full max-w-[330px] rounded-[4px] px-6 pb-5 pt-6 text-[#381C1A] transition-transform duration-300 hover:rotate-0 sm:max-w-[350px] sm:px-7 ${tiltClass}`}
+                    className={`wish-ruled-paper relative w-full max-w-[330px] rounded-[5px] px-6 pb-5 pt-7 text-[#381C1A] transition-all duration-300 hover:-translate-y-1 hover:rotate-0 sm:max-w-[360px] sm:px-7 ${tiltClass}`}
                   >
+                    {/* Discret petit cachet doré en haut à droite de la carte manuscrite */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-4 top-3.5 text-[10px] text-[#B89055]/65"
+                    >
+                      ✦
+                    </span>
                     <p className="whitespace-pre-line font-serif text-[17.5px] italic leading-[28px] text-[#3B1E1B]">
                       {first && (
                         <span className="mr-0.5 font-script text-[40px] not-italic leading-[0.8] text-[#4E1A24]">

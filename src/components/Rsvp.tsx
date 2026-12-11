@@ -121,54 +121,43 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
 
   if (isEditorialDusk) {
     return (
-      <section id="rsvp" className="scroll-mt-6 px-5 py-16 text-[#FAF0DF] sm:px-6 sm:py-20">
-        <Reveal className="mx-auto max-w-[440px]">
+      <section id="rsvp" className="scroll-mt-6 px-5 py-16 text-[#FAF0DF] sm:px-6 sm:py-24">
+        <Reveal className="mx-auto max-w-[460px]">
           <div className="text-center">
-            <h2 className="font-script text-[50px] font-normal leading-tight text-white sm:text-[58px]">
-              {wedding.texts.rsvp.sectionTitle}
+            <h2 className="font-script text-[52px] font-normal leading-tight text-white drop-shadow-[0_4px_20px_rgba(12,2,6,0.45)] sm:text-[62px]">
+              Un mot pour les mariés
             </h2>
 
-            {/* Enveloppe ouverte bordeaux & crème à pois dorés (Page 21 du modèle) */}
-            <EditorialOpenEnvelopeIcon className="my-6" />
+            {/* Enveloppe ouverte bordeaux & crème à pois dorés (Modèle Pages 21–22) */}
+            <EditorialOpenEnvelopeIcon className="my-7" />
 
-            <p className="mx-auto max-w-sm font-serif text-[17px] italic leading-relaxed text-[#EEDEC8]/85">
-              {wedding.texts.rsvp.sectionSubtitle}
+            <p className="mx-auto max-w-sm font-serif text-[17.5px] italic leading-relaxed text-[#EEDEC8]/88">
+              Glissez vos prières, vos bénédictions et un doux message dans l’enveloppe pour
+              les mariés.
             </p>
-            {wedding.rsvp.deadline && (
-              <p className="mt-3 inline-block rounded-full border border-[#D8B982]/40 bg-white/[0.04] px-4 py-1 text-xs font-medium tracking-wide text-[#EAD098]">
-                {wedding.texts.rsvp.deadlinePrefix} {wedding.rsvp.deadline}
-              </p>
-            )}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-9">
             {submitted ? (
               <div
                 role="status"
                 aria-live="polite"
                 data-testid="rsvp-thank-you"
-                className="rounded-3xl border border-[#D8B982]/40 bg-[#250810]/85 px-6 py-8 text-center shadow-2xl backdrop-blur-sm"
+                className="rounded-3xl border border-[#E5CB90]/45 bg-[#250810]/85 px-6 py-9 text-center shadow-[0_24px_60px_-20px_rgba(8,1,4,0.75)] backdrop-blur-sm"
               >
                 <CheckCircle2
                   className="mx-auto h-12 w-12 text-[#E5CB90]"
                   aria-hidden="true"
                 />
-                <h3 className="mt-3 font-script text-[38px] font-normal leading-tight text-white">
-                  {submitted.attending
-                    ? wedding.texts.rsvp.thankYouAttendingTitle
-                    : wedding.texts.rsvp.thankYouDeclinedTitle}
+                <h3 className="mt-3 font-script text-[40px] font-normal leading-tight text-white">
+                  Merci pour votre doux message
                 </h3>
-                <p className="mt-2 font-serif text-base italic text-[#EEDEC8]/85">
-                  {submitted.attending
-                    ? wedding.texts.rsvp.thankYouAttendingMessage
-                    : wedding.texts.rsvp.thankYouDeclinedMessage}
+                <p className="mt-2 font-serif text-[17px] italic leading-relaxed text-[#EEDEC8]/88">
+                  Votre mot a bien été scellé dans l’enveloppe pour les mariés.
                 </p>
 
-                <p className="mt-4 rounded-2xl border border-[#D8B982]/30 bg-white/[0.05] px-4 py-2.5 text-xs font-medium text-[#EAD098]">
+                <p className="mt-4 inline-block rounded-full border border-[#D8B982]/35 bg-white/[0.05] px-5 py-1.5 font-serif text-sm text-[#EAD098]">
                   {submitted.fullName}
-                  {submitted.attending
-                    ? ` · ${submitted.guestsCount} personne${submitted.guestsCount > 1 ? 's' : ''}`
-                    : ''}
                 </p>
 
                 {submitted.mode === 'demo' && (
@@ -177,31 +166,22 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                   </p>
                 )}
 
-                {submitted.attending && (
-                  <a
-                    href="/calendrier.ics"
-                    download="faire-part-mariage.ics"
-                    className="mt-5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#E5CB90] px-5 py-3 text-sm font-semibold text-[#2A0E15] transition hover:bg-[#F0DCA9]"
+                <div className="mt-4">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex min-h-[44px] items-center justify-center px-4 text-xs font-medium text-[#E5CB90]/85 underline underline-offset-4 hover:text-[#FAF0DF]"
                   >
-                    <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-                    <span>{wedding.texts.dateTime.addToCalendarIcs}</span>
-                  </a>
-                )}
-
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="mt-3 inline-flex min-h-[44px] items-center justify-center px-4 text-xs font-medium text-[#E5CB90]/80 underline underline-offset-4 hover:text-[#FAF0DF]"
-                >
-                  {wedding.texts.rsvp.newResponseAction}
-                </button>
+                    Écrire un autre mot
+                  </button>
+                </div>
               </div>
             ) : (
               <form
                 onSubmit={handleSubmit}
                 noValidate
                 data-hydrated={hydrated ? 'true' : 'false'}
-                className="space-y-5"
+                className="space-y-6"
               >
                 {/* Honeypot anti-spam */}
                 <div aria-hidden="true" className="sr-only">
@@ -217,14 +197,13 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                   />
                 </div>
 
-                {/* Nom et prénom */}
+                {/* Votre prénom & nom */}
                 <div>
                   <label
                     htmlFor="rsvp-full-name"
-                    className="mb-2 block text-center font-serif text-[16px] text-[#F2E2CC]"
+                    className="mb-2.5 block text-center font-serif text-[16.5px] text-[#F2E2CC]"
                   >
-                    {wedding.texts.rsvp.fullNameLabel}{' '}
-                    <span className="text-[#E5CB90]">*</span>
+                    Votre prénom &amp; nom <span className="text-[#E5CB90]">*</span>
                   </label>
                   <input
                     ref={nameRef}
@@ -238,107 +217,17 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                     placeholder={wedding.texts.rsvp.fullNamePlaceholder}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="min-h-[48px] w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/70 px-4 py-3 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 focus:border-[#E5CB90] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/35"
+                    className="min-h-[50px] w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/65 px-5 py-3 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 transition focus:border-[#E5CB90] focus:bg-[#22070F]/80 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
                   />
                 </div>
 
-                {/* Présence Oui / Non */}
-                <fieldset>
-                  <legend className="mb-2.5 block w-full text-center font-serif text-[16px] text-[#F2E2CC]">
-                    {wedding.texts.rsvp.attendingLabel}{' '}
-                    <span className="text-[#E5CB90]">*</span>
-                  </legend>
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      aria-pressed={attending}
-                      onClick={() => setAttending(true)}
-                      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-semibold transition ${
-                        attending
-                          ? 'border-[#E5CB90] bg-[#E5CB90] text-[#280C13] shadow-[0_8px_20px_-10px_rgba(229,203,144,0.6)]'
-                          : 'border-[#C9A678]/45 bg-[#1B050B]/60 text-[#F2E2CC] hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      {attending && <Check className="h-4 w-4" aria-hidden="true" />}
-                      <span>{wedding.texts.rsvp.attendingYes}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-pressed={!attending}
-                      onClick={() => setAttending(false)}
-                      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-sm font-semibold transition ${
-                        !attending
-                          ? 'border-[#E5CB90] bg-[#E5CB90] text-[#280C13] shadow-[0_8px_20px_-10px_rgba(229,203,144,0.6)]'
-                          : 'border-[#C9A678]/45 bg-[#1B050B]/60 text-[#F2E2CC] hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      {!attending && <Check className="h-4 w-4" aria-hidden="true" />}
-                      <span>{wedding.texts.rsvp.attendingNo}</span>
-                    </button>
-                  </div>
-                </fieldset>
-
-                {/* Nombre de personnes */}
-                {attending && (
-                  <div>
-                    <label
-                      htmlFor="rsvp-guests-count"
-                      className="mb-2 flex items-center justify-center gap-1.5 font-serif text-[16px] text-[#F2E2CC]"
-                    >
-                      <Users className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
-                      <span>{wedding.texts.rsvp.guestsCountLabel}</span>
-                    </label>
-                    <select
-                      id="rsvp-guests-count"
-                      name="guestsCount"
-                      value={guestsCount}
-                      onChange={(e) => setGuestsCount(Number(e.target.value))}
-                      className="min-h-[48px] w-full rounded-2xl border border-[#C9A678]/45 bg-[#1E060D] px-4 py-3 text-base text-[#FAF0DF] focus:border-[#E5CB90] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/35"
-                    >
-                      {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
-                        <option key={n} value={n} className="bg-[#1E060D] text-[#FAF0DF]">
-                          {n} personne{n > 1 ? 's' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {/* Téléphone optionnel */}
-                {wedding.rsvp.askPhone && (
-                  <div>
-                    <label
-                      htmlFor="rsvp-phone"
-                      className="mb-2 flex items-center justify-between px-1 font-serif text-[15px] text-[#F2E2CC]"
-                    >
-                      <span>{wedding.texts.rsvp.phoneLabel}</span>
-                      <span className="text-xs italic text-[#C5AE9D]/75">
-                        {wedding.texts.rsvp.phoneOptional}
-                      </span>
-                    </label>
-                    <input
-                      ref={phoneRef}
-                      id="rsvp-phone"
-                      name="phone"
-                      type="tel"
-                      maxLength={30}
-                      autoComplete="tel"
-                      placeholder={wedding.texts.rsvp.phonePlaceholder}
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="min-h-[48px] w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/70 px-4 py-3 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 focus:border-[#E5CB90] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/35"
-                    />
-                  </div>
-                )}
-
-                {/* Message pour les mariés avec compteur 0 / 500 (Page 22) */}
+                {/* Votre message pour les mariés avec compteur 0 / 500 */}
                 <div>
                   <label
                     htmlFor="rsvp-message"
-                    className="mb-2 block text-center font-serif text-[16px] text-[#F2E2CC]"
+                    className="mb-2.5 block text-center font-serif text-[16.5px] text-[#F2E2CC]"
                   >
-                    {wedding.texts.rsvp.messageLabel}
+                    Votre message
                   </label>
                   <textarea
                     ref={messageRef}
@@ -346,12 +235,12 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                     name="message"
                     rows={4}
                     maxLength={500}
-                    placeholder={wedding.texts.rsvp.messagePlaceholder}
+                    placeholder="Vos prières, bénédictions et vœux de bonheur pour les mariés…"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/70 px-4 py-3 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 focus:border-[#E5CB90] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/35"
+                    className="w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/65 px-5 py-3.5 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 transition focus:border-[#E5CB90] focus:bg-[#22070F]/80 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
                   />
-                  <p className="mt-1 text-right font-serif text-xs text-[#C5AE9D]/70">
+                  <p className="mt-1.5 text-right font-serif text-xs text-[#C5AE9D]/70">
                     {message.length} / 500
                   </p>
                 </div>
@@ -369,17 +258,17 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex min-h-[50px] w-full max-w-[290px] items-center justify-center gap-2 rounded-full border border-[#E5CB90]/75 bg-[#E5CB90] px-7 py-3 text-sm font-semibold tracking-[0.06em] text-[#280B12] shadow-[0_12px_28px_-10px_rgba(229,203,144,0.45)] transition hover:bg-[#F1DFB2] focus:outline-none focus:ring-2 focus:ring-[#E5CB90] disabled:opacity-60"
+                    className="inline-flex min-h-[50px] w-full max-w-[260px] items-center justify-center gap-2 rounded-full border border-[#E5CB90]/65 bg-white/[0.06] px-8 py-3 font-serif text-[16px] tracking-wide text-[#FAF0DF] shadow-[0_12px_30px_-12px_rgba(229,203,144,0.35)] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-[#E5CB90] hover:text-[#280B12] focus:outline-none focus:ring-2 focus:ring-[#E5CB90] disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>{wedding.texts.rsvp.submittingButton}</span>
+                        <span>Envoi en cours…</span>
                       </>
                     ) : (
                       <>
-                        <Heart className="h-4 w-4" aria-hidden="true" />
-                        <span>{wedding.texts.rsvp.submitButton}</span>
+                        <Heart className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                        <span>Sceller mon message</span>
                       </>
                     )}
                   </button>

@@ -113,24 +113,35 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
           </span>
         </h1>
 
-        <EditorialGoldWave className="my-3.5 sm:my-4" />
+        <EditorialGoldWave className="my-4 sm:my-5" />
 
-        <p className="font-serif text-[13px] font-medium uppercase tracking-[0.22em] text-[#7D6455] sm:text-[14px]">
-          {dateCityLine}
+        <p className="inline-flex items-center gap-2.5 font-serif text-[13px] font-medium uppercase tracking-[0.22em] text-[#7D6455] sm:text-[14.5px]">
+          <span aria-hidden="true" className="text-[8px] text-[#C8A464]">
+            ◆
+          </span>
+          <span>{dateCityLine}</span>
+          <span aria-hidden="true" className="text-[8px] text-[#C8A464]">
+            ◆
+          </span>
         </p>
 
         {showLandmark && (
-          <p className="mt-1.5 font-serif text-[13px] italic text-[#8D7162]">
+          <p className="mt-1.5 font-serif text-[13.5px] italic text-[#8D7162]">
             {wedding.venue.name} · {wedding.venue.landmark}
           </p>
         )}
 
-        {/* Lien RSVP discret & raffiné (≥ 44px) intégré dans l'en-tête */}
+        {/* Invitation discrète à faire défiler (sans bouton de confirmation de présence) */}
         <a
-          href="#rsvp"
-          className="mt-5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#C8A874]/65 bg-[#FFFDF8]/75 px-6 py-2 font-serif text-[13px] font-medium uppercase tracking-[0.18em] text-[#5C3A2E] shadow-[0_6px_20px_-10px_rgba(110,62,48,0.25)] backdrop-blur-sm transition hover:border-[#9E7840] hover:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+          href="#notre-union"
+          aria-label={wedding.texts.hero.scrollHint}
+          className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 font-serif text-[12px] uppercase tracking-[0.22em] text-[#8A6D5B] transition hover:text-[#5B2230] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
         >
-          <span>{wedding.texts.hero.ctaRsvp}</span>
+          <span>Découvrir l’invitation</span>
+          <ChevronDown
+            className="h-3.5 w-3.5 animate-bounce text-[#C49F5E]"
+            aria-hidden="true"
+          />
         </a>
       </header>
     );

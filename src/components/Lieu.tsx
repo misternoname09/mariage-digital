@@ -170,8 +170,18 @@ export function Lieu() {
     return (
       <section id="lieu" className="px-4 py-10 text-white sm:px-6 lg:px-0 lg:py-8">
         <Reveal className="mx-auto max-w-[440px] lg:ml-auto lg:mr-0">
-          {/* Grande arche géométrique fine emblématique (Pages 10–11 du modèle) */}
-          <div className="relative overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F5E0C2]/30 px-5 pb-9 pt-14 text-center sm:px-8 sm:pt-16">
+          {/* Grande arche géométrique double filet avec losange doré au sommet */}
+          <div className="relative overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F5E0C2]/38 bg-white/[0.025] px-5 pb-9 pt-14 text-center shadow-[0_30px_70px_-24px_rgba(10,2,5,0.65)] backdrop-blur-[2px] sm:px-8 sm:pt-16">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-t-[999px] rounded-b-lg border border-[#F5E0C2]/18"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 text-[10px] text-[#EAD098] drop-shadow-[0_0_8px_rgba(234,208,152,0.8)]"
+            >
+              ◆
+            </span>
             <h2 className="sr-only">{wedding.texts.venue.sectionTitle}</h2>
 
             <div className="space-y-11">

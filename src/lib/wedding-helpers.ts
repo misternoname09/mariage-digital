@@ -84,24 +84,64 @@ export function getCoupleDisplayNames(config: WeddingConfig = wedding): string {
   return `${config.couple.partner1} & ${config.couple.partner2}`;
 }
 
-export function getCoupleInitials(config: WeddingConfig = wedding): string {
+/**
+ * Extrait les deux initiales pour le sceau de cire et la constellation étoilée.
+ * Prend en priorité `couple.monogram` (ex. « A & B » ou « A B »), puis se replie sur les initiales des prénoms.
+ */
+export function getCoupleMonogramParts(config: WeddingConfig = wedding): {
+  first: string;
+  second: string;
+  spaced: string;
+  compact: string;
+} {
+  const rawCustom = config.couple.monogram?.trim() ?? '';
+  if (rawCustom && !isTodoValue(rawCustom)) {
+    const tokens = rawCustom
+      .split(/[\s&+·/-]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (tokens.length >= 2) {
+      const first = tokens[0].toUpperCase();
+      const second = tokens[1].toUpperCase();
+      return {
+        first,
+        second,
+        spaced: `${first} & ${second}`,
+        compact: `${first}&${second}`,
+      };
+    }
+    if (tokens.length === 1 && tokens[0].length === 2) {
+      const first = tokens[0][0].toUpperCase();
+      const second = tokens[0][1].toUpperCase();
+      return {
+        first,
+        second,
+        spaced: `${first} & ${second}`,
+        compact: `${first}&${second}`,
+      };
+    }
+  }
+
   const first = isTodoValue(config.couple.partner1)
     ? 'M'
     : config.couple.partner1.trim().charAt(0).toUpperCase();
   const second = isTodoValue(config.couple.partner2)
     ? 'M'
     : config.couple.partner2.trim().charAt(0).toUpperCase();
-  return `${first} & ${second}`;
+  return {
+    first,
+    second,
+    spaced: `${first} & ${second}`,
+    compact: `${first}&${second}`,
+  };
+}
+
+export function getCoupleInitials(config: WeddingConfig = wedding): string {
+  return getCoupleMonogramParts(config).spaced;
 }
 
 export function getWaxSealMonogram(config: WeddingConfig = wedding): string {
-  const first = isTodoValue(config.couple.partner1)
-    ? 'M'
-    : config.couple.partner1.trim().charAt(0).toUpperCase();
-  const second = isTodoValue(config.couple.partner2)
-    ? 'M'
-    : config.couple.partner2.trim().charAt(0).toUpperCase();
-  return `${first}&${second}`;
+  return getCoupleMonogramParts(config).compact;
 }
 
 /**

@@ -318,13 +318,16 @@ export function EditorialOpenEnvelopeIcon({ className = '' }: { className?: stri
 }
 
 const SKY_LANTERNS = [
-  { top: '8%', left: '14%', width: 15, height: 19, delay: '0s', duration: '8.2s', blur: '' },
-  { top: '23%', left: '84%', width: 18, height: 22, delay: '1.6s', duration: '9.0s', blur: '' },
-  { top: '44%', left: '82%', width: 22, height: 28, delay: '0.8s', duration: '7.4s', blur: '' },
-  { top: '54%', left: '10%', width: 15, height: 19, delay: '2.4s', duration: '9.6s', blur: 'blur-[0.6px]' },
-  { top: '69%', left: '86%', width: 16, height: 20, delay: '1.1s', duration: '8.0s', blur: '' },
-  { top: '83%', left: '12%', width: 20, height: 25, delay: '3.0s', duration: '7.8s', blur: '' },
-  { top: '92%', left: '78%', width: 12, height: 15, delay: '2.1s', duration: '10.2s', blur: 'blur-[0.8px]' },
+  { top: '6%', left: '12%', width: 15, height: 19, delay: '0s', duration: '8.2s', blur: '' },
+  { top: '14%', left: '87%', width: 14, height: 18, delay: '2.2s', duration: '9.4s', blur: 'blur-[0.5px]' },
+  { top: '26%', left: '82%', width: 19, height: 24, delay: '1.3s', duration: '8.8s', blur: '' },
+  { top: '32%', left: '7%', width: 12, height: 15, delay: '3.1s', duration: '10.0s', blur: 'blur-[0.8px]' },
+  { top: '46%', left: '84%', width: 23, height: 29, delay: '0.7s', duration: '7.4s', blur: '' },
+  { top: '53%', left: '11%', width: 17, height: 21, delay: '2.4s', duration: '9.2s', blur: '' },
+  { top: '68%', left: '88%', width: 15, height: 19, delay: '1.1s', duration: '8.0s', blur: 'blur-[0.4px]' },
+  { top: '76%', left: '15%', width: 21, height: 26, delay: '2.8s', duration: '7.8s', blur: '' },
+  { top: '87%', left: '80%', width: 14, height: 18, delay: '1.9s', duration: '9.8s', blur: 'blur-[0.6px]' },
+  { top: '92%', left: '26%', width: 12, height: 15, delay: '0.4s', duration: '10.4s', blur: 'blur-[0.8px]' },
 ];
 
 /** Lanternes célestes ambrées flottantes dans la nuit velours (Pied de page) */
@@ -362,16 +365,16 @@ export function FloatingSkyLanterns() {
 }
 
 const CONSTELLATION_STARS = [
-  { x: 96, y: 46, r: 7.5, delay: '0s' },
-  { x: 145, y: 38, r: 5.5, delay: '0.7s' },
-  { x: 112, y: 94, r: 8, delay: '1.3s' },
-  { x: 158, y: 80, r: 5, delay: '2.1s' },
-  { x: 224, y: 52, r: 6.5, delay: '0.4s' },
-  { x: 242, y: 92, r: 7, delay: '1.8s' },
-  { x: 306, y: 88, r: 6.5, delay: '1.0s' },
-  { x: 334, y: 40, r: 8, delay: '2.4s' },
-  { x: 368, y: 74, r: 6, delay: '0.6s' },
-  { x: 382, y: 38, r: 5.5, delay: '1.5s' },
+  { x: 102, y: 88, r: 7.5, delay: '0s' },
+  { x: 128, y: 36, r: 8.5, delay: '0.7s' },
+  { x: 148, y: 74, r: 6, delay: '1.3s' },
+  { x: 164, y: 94, r: 5.5, delay: '2.1s' },
+  { x: 226, y: 50, r: 6.5, delay: '0.4s' },
+  { x: 244, y: 92, r: 7, delay: '1.8s' },
+  { x: 318, y: 42, r: 8, delay: '1.0s' },
+  { x: 356, y: 48, r: 6, delay: '2.4s' },
+  { x: 352, y: 76, r: 7.5, delay: '0.6s' },
+  { x: 326, y: 94, r: 6, delay: '1.5s' },
 ];
 
 /**
@@ -390,8 +393,10 @@ export function ConstellationMonogram({
   return (
     <div
       aria-hidden="true"
-      className={`relative mx-auto flex w-full max-w-[360px] items-center justify-center sm:max-w-[440px] ${className}`}
+      className={`relative mx-auto flex w-full max-w-[380px] items-center justify-center sm:max-w-[460px] ${className}`}
     >
+      {/* Doux halo stellaire derrière les initiales */}
+      <div className="pointer-events-none absolute inset-x-10 inset-y-4 rounded-full bg-[radial-gradient(circle,rgba(238,211,152,0.16)_0%,transparent_72%)] blur-xl" />
       <svg
         viewBox="0 0 460 138"
         fill="none"

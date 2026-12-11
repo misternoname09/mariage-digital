@@ -68,6 +68,7 @@ export function WeddingSettingsTab({
 }: WeddingSettingsTabProps) {
   const [partner1, setPartner1] = useState(config.couple.partner1);
   const [partner2, setPartner2] = useState(config.couple.partner2);
+  const [monogram, setMonogram] = useState(config.couple.monogram ?? '');
   const [invocation, setInvocation] = useState(config.couple.invocation ?? '');
   const [invitationFormula, setInvitationFormula] = useState(
     config.couple.invitationFormula
@@ -177,6 +178,7 @@ export function WeddingSettingsTab({
       couple: {
         partner1: partner1.trim() || 'TODO_PRENOM_1',
         partner2: partner2.trim() || 'TODO_PRENOM_2',
+        monogram: monogram.trim(),
         invocation: invocation.trim(),
         invitationFormula: invitationFormula.trim(),
       },
@@ -325,6 +327,20 @@ export function WeddingSettingsTab({
               type="text"
               value={partner2}
               onChange={(e) => setPartner2(e.target.value)}
+              className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="cfg-monogram" className="mb-1 block text-xs font-semibold text-accent">
+              Monogramme (sceau &amp; constellation, ex. A &amp; B — optionnel)
+            </label>
+            <input
+              id="cfg-monogram"
+              type="text"
+              maxLength={24}
+              value={monogram}
+              onChange={(e) => setMonogram(e.target.value)}
+              placeholder="Ex. A & B (laisser vide pour utiliser les 1res lettres des prénoms)"
               className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-ivory px-3.5 text-sm"
             />
           </div>

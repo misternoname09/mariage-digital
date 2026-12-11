@@ -135,54 +135,85 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
 
     return (
       <section id="affiche" className="px-5 py-12 text-white sm:px-6 sm:py-16">
-        <Reveal className="mx-auto max-w-[440px] text-center">
-          <h2 className="font-script text-[48px] font-normal leading-none text-white sm:text-[56px]">
+        <Reveal className="mx-auto max-w-[900px] text-center">
+          <h2 className="font-script text-[48px] font-normal leading-none text-white drop-shadow-[0_4px_20px_rgba(12,2,6,0.45)] sm:text-[58px]">
             {wedding.texts.poster.sectionTitle}
           </h2>
           <p className="mt-2 font-serif text-base italic text-[#EEDEC8]/85">
             {wedding.texts.poster.sectionSubtitle}
           </p>
 
-          {/* Aperçu affiche en arche lumineuse (Page 9 « Nous deux ») */}
-          <button
-            type="button"
-            onClick={() => setIsZoomOpen(true)}
-            aria-label={wedding.texts.poster.zoomAction}
-            className="group relative mx-auto mt-7 block w-full max-w-[330px] cursor-zoom-in rounded-t-[200px] rounded-b-2xl focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
-          >
-            <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F3DEC0]/35 bg-[#FFFDF9]/95 p-4 pb-5 shadow-[0_24px_56px_-18px_rgba(8,1,4,0.65)]">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#EFE2D4]">
-                <Image
-                  src="/images/decor/decor-arch-2.jpg"
-                  alt="Montage décoratif floral et lanternes dorées du faire-part"
-                  fill
-                  sizes="(max-width: 480px) 82vw, 310px"
-                  className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-
-              <div className="mt-4 px-2">
-                <p className="font-script text-[32px] leading-[1.12] text-[#3A1C21] sm:text-[36px]">
-                  <span className="block">{scriptP1}</span>
-                  <span className="my-0.5 block font-serif text-xl italic text-[#A17E49]">
-                    et
-                  </span>
-                  <span className="block">{scriptP2}</span>
-                </p>
-                <p className="mt-1.5 font-serif text-sm font-medium tracking-wide text-[#5B2A33]">
-                  {formattedDate.fullDate}
-                </p>
-                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E6D45]">
-                  {cityLabel}
-                </p>
-              </div>
+          {/* Triptyque d'arches décoratives sur ordinateur + arche centrale lumineuse cliquable */}
+          <div className="relative mt-8 flex items-center justify-center gap-5">
+            <div
+              aria-hidden="true"
+              className="relative hidden aspect-[4/5] w-[215px] shrink-0 overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F3DEC0]/40 bg-[#EFE2D4] opacity-90 shadow-[0_24px_54px_-18px_rgba(8,1,4,0.7)] md:block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/decor/decor-arch-1.jpg"
+                alt=""
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
             </div>
 
-            <span className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium text-[#EAD9C0]/85 transition group-hover:text-white">
-              <ZoomIn className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
-              <span>{wedding.texts.poster.zoomHint}</span>
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => setIsZoomOpen(true)}
+              aria-label={wedding.texts.poster.zoomAction}
+              className="group relative block w-full max-w-[330px] shrink-0 cursor-zoom-in rounded-t-[200px] rounded-b-2xl focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
+            >
+              <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F3DEC0]/55 bg-[#FFFDF9] p-4 pb-5 shadow-[0_28px_64px_-16px_rgba(8,1,4,0.75)]">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#EFE2D4]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/decor/decor-arch-2.jpg"
+                    alt="Montage décoratif floral et lanternes dorées du faire-part"
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <div className="mt-4 px-2">
+                  <p className="font-script text-[32px] leading-[1.12] text-[#3A1C21] sm:text-[36px]">
+                    <span className="block">{scriptP1}</span>
+                    <span className="my-0.5 block font-serif text-xl italic text-[#A17E49]">
+                      et
+                    </span>
+                    <span className="block">{scriptP2}</span>
+                  </p>
+                  <p className="mt-1.5 font-serif text-sm font-medium tracking-wide text-[#5B2A33]">
+                    {formattedDate.fullDate}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E6D45]">
+                    {cityLabel}
+                  </p>
+                </div>
+              </div>
+
+              <span className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-xs font-medium text-[#EAD9C0]/85 transition group-hover:text-white">
+                <ZoomIn className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
+                <span>{wedding.texts.poster.zoomHint}</span>
+              </span>
+            </button>
+
+            <div
+              aria-hidden="true"
+              className="relative hidden aspect-[4/5] w-[215px] shrink-0 overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F3DEC0]/40 bg-[#EFE2D4] opacity-90 shadow-[0_24px_54px_-18px_rgba(8,1,4,0.7)] md:block"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/decor/decor-arch-3.jpg"
+                alt=""
+                loading="eager"
+                decoding="async"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          </div>
 
           <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <a

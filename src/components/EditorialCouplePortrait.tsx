@@ -13,6 +13,8 @@ import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
 interface EditorialChapter {
   id: string;
+  numeral: string;
+  eyebrow: string;
   title: string;
   body: string;
   image: string;
@@ -68,6 +70,8 @@ export function EditorialCouplePortrait() {
   const chapters: EditorialChapter[] = [
     {
       id: 'benediction',
+      numeral: 'I',
+      eyebrow: 'La promesse',
       title: 'La bénédiction',
       body: formulaBody,
       image: '/images/decor/decor-arch-1.jpg',
@@ -76,6 +80,8 @@ export function EditorialCouplePortrait() {
     },
     {
       id: 'union-sacree',
+      numeral: 'II',
+      eyebrow: 'La cérémonie',
       title: 'L’union sacrée',
       body: `À ${ceremonyTime}, ${ceremonyTitle} consacrera l’union de ${p1} et ${p2}${
         venueName ? ` à ${venueName}` : ''
@@ -86,6 +92,8 @@ export function EditorialCouplePortrait() {
     },
     {
       id: 'celebration',
+      numeral: 'III',
+      eyebrow: 'La soirée',
       title: 'La célébration',
       body: `Dès ${receptionTime}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`,
       image: '/images/decor/decor-arch-3.jpg',
@@ -94,6 +102,8 @@ export function EditorialCouplePortrait() {
     },
     {
       id: 'pour-la-vie',
+      numeral: 'IV',
+      eyebrow: 'L’éternité',
       title: 'Pour la vie',
       body: `Ce ${fullDateLabel} scelle une promesse de sérénité, de tendresse et de baraka. Votre présence et vos bénédictions illumineront à jamais ce grand jour.`,
       image: '/images/decor/decor-arch-4.jpg',
@@ -104,8 +114,9 @@ export function EditorialCouplePortrait() {
 
   return (
     <section
+      id="notre-union"
       aria-label="Notre union en images"
-      className="relative overflow-hidden px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14"
+      className="relative scroll-mt-4 overflow-hidden px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14"
     >
       {/* Douces poussières lumineuses dorées dans le fond crème */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -149,19 +160,32 @@ export function EditorialCouplePortrait() {
                     }
                   >
                     {isLeft ? (
-                      <div className="relative aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_26px_58px_-22px_rgba(68,26,24,0.28)] sm:max-w-[380px]">
-                        <Image
-                          src={chapter.image}
-                          alt={chapter.imageAlt}
-                          fill
-                          priority={idx === 0}
-                          sizes="(max-width: 768px) 88vw, 380px"
-                          className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                      <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#CFA968]/45"
                         />
+                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_28px_62px_-22px_rgba(68,26,24,0.32)]">
+                          <Image
+                            src={chapter.image}
+                            alt={chapter.imageAlt}
+                            fill
+                            priority={idx === 0}
+                            sizes="(max-width: 768px) 88vw, 380px"
+                            className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/25"
+                          />
+                        </div>
                       </div>
                     ) : (
                       <div className="mx-auto max-w-[370px] md:ml-auto md:mr-0">
-                        <h3 className="font-script text-[40px] font-normal leading-tight text-[#2E1C15] sm:text-[46px]">
+                        <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A27E46]">
+                          {chapter.numeral} · {chapter.eyebrow}
+                        </p>
+                        <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
                           {chapter.title}
                         </h3>
                         <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
@@ -176,7 +200,7 @@ export function EditorialCouplePortrait() {
                     aria-hidden="true"
                     className="relative z-10 hidden items-center justify-center md:col-start-2 md:row-start-1 md:flex"
                   >
-                    <span className="text-[12px] leading-none text-[#C49F5E] drop-shadow-[0_0_8px_rgba(255,250,235,0.95)]">
+                    <span className="text-[12px] leading-none text-[#C49F5E] drop-shadow-[0_0_10px_rgba(255,250,235,0.95)]">
                       ◆
                     </span>
                   </div>
@@ -191,7 +215,10 @@ export function EditorialCouplePortrait() {
                   >
                     {isLeft ? (
                       <div className="mx-auto max-w-[370px] md:ml-0 md:mr-auto">
-                        <h3 className="font-script text-[40px] font-normal leading-tight text-[#2E1C15] sm:text-[46px]">
+                        <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A27E46]">
+                          {chapter.numeral} · {chapter.eyebrow}
+                        </p>
+                        <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
                           {chapter.title}
                         </h3>
                         <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
@@ -199,14 +226,24 @@ export function EditorialCouplePortrait() {
                         </p>
                       </div>
                     ) : (
-                      <div className="relative aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_26px_58px_-22px_rgba(68,26,24,0.28)] sm:max-w-[380px]">
-                        <Image
-                          src={chapter.image}
-                          alt={chapter.imageAlt}
-                          fill
-                          sizes="(max-width: 768px) 88vw, 380px"
-                          className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                      <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#CFA968]/45"
                         />
+                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_28px_62px_-22px_rgba(68,26,24,0.32)]">
+                          <Image
+                            src={chapter.image}
+                            alt={chapter.imageAlt}
+                            fill
+                            sizes="(max-width: 768px) 88vw, 380px"
+                            className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/25"
+                          />
+                        </div>
                       </div>
                     )}
                   </div>

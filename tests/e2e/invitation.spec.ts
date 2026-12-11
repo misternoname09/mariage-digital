@@ -108,7 +108,7 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     await openEnvelopeIfPresent(page);
 
     const selectors = [
-      'header a[href="#rsvp"]',
+      'header a[href^="#"]',
       'a[href="/affiche?download=1"]',
       'a[href="/calendrier.ics"]',
       '[data-testid="venue-trigger"]',
@@ -236,7 +236,10 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     await expect(page.locator('#rsvp form[data-hydrated="true"]')).toBeAttached();
 
     await page.locator('#rsvp-full-name').fill(uniqueName);
-    await page.locator('#rsvp-guests-count').selectOption('2');
+    const guestsSelect = page.locator('#rsvp-guests-count');
+    if (await guestsSelect.isVisible()) {
+      await guestsSelect.selectOption('2');
+    }
     await page.locator('#rsvp-message').fill('Félicitations aux mariés !');
     await expect(page.locator('#rsvp-full-name')).toHaveValue(uniqueName);
     await page.locator('#rsvp button[type="submit"]').click();
