@@ -2,11 +2,12 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { ChevronDown, Heart } from 'lucide-react';
+import { ChevronDown, Heart, MapPin } from 'lucide-react';
 import { type PersonalizedGuest } from '@/config/wedding';
 import {
   formatScriptName,
   formatWeddingDate,
+  getCoupleMonogramParts,
   isEditorialDuskTheme,
   isIvoryRoyalTheme,
   isTodoValue,
@@ -63,15 +64,16 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
   if (isEditorialDusk) {
     const scriptPartner1 = formatScriptName(wedding.couple.partner1);
     const scriptPartner2 = formatScriptName(wedding.couple.partner2);
+    const monogramParts = getCoupleMonogramParts(wedding);
     const familiesLabel = wedding.couple.familiesLabel?.trim() ?? '';
     const showFamilies = Boolean(familiesLabel) && !isTodoValue(familiesLabel);
     const maxNameLen = Math.max(scriptPartner1.length, scriptPartner2.length);
     const scriptNameSizeClass =
       maxNameLen > 16
-        ? 'text-[42px] leading-[1.08] sm:text-[58px]'
+        ? 'text-[40px] leading-[1.06] sm:text-[56px]'
         : maxNameLen > 11
-          ? 'text-[54px] leading-[1.02] sm:text-[68px]'
-          : 'text-[70px] leading-[0.95] sm:text-[86px]';
+          ? 'text-[52px] leading-[1.0] sm:text-[68px]'
+          : 'text-[66px] leading-[0.94] sm:text-[88px]';
     const dateCityLine = formattedDate.isValid
       ? `${formattedDate.weekday} ${formattedDate.dayAndMonthYear}${
           !isTodoValue(wedding.venue.city) ? `, ${wedding.venue.city}` : ''
@@ -81,10 +83,31 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
     return (
       <header
         id="hero"
-        className="relative z-10 flex w-full flex-col items-center px-5 pb-3 pt-16 text-center text-[#2C1C14] sm:pt-20"
+        className="relative z-10 flex w-full flex-col items-center px-3 pb-3 pt-2 text-center text-[#3D1220] sm:px-5 sm:pt-3"
       >
+        {/* Filigrane monogramme très discret en arrière-plan de la calligraphie */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[48%] -z-10 -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap font-script text-[150px] leading-none text-[#CFA968]/[0.08] sm:text-[210px]"
+        >
+          {monogramParts.spaced}
+        </span>
+
+        {/* Couronne monogramme royale en haut de l'arche */}
+        <div className="mb-3 flex flex-col items-center" aria-hidden="true">
+          <div className="flex items-center gap-2.5">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#CFA968]/80" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFA968]/55 bg-[#FFFDF9]/85 px-3.5 py-1 font-serif text-[11px] font-semibold tracking-[0.26em] text-[#9A7132] shadow-[0_6px_18px_-8px_rgba(168,124,54,0.35)]">
+              <span>{monogramParts.first}</span>
+              <span className="text-[9px] text-[#CFA968]">✦</span>
+              <span>{monogramParts.second}</span>
+            </span>
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#CFA968]/80" />
+          </div>
+        </div>
+
         {guest && (
-          <p className="mb-4 rounded-full border border-[#C9A878]/50 bg-[#FFFDF8]/75 px-4 py-1 text-xs font-medium tracking-wide text-[#6E2233] backdrop-blur-sm">
+          <p className="mb-3 rounded-full border border-[#CFA968]/55 bg-[#FFFDF8]/85 px-4 py-1 text-xs font-medium tracking-wide text-[#6E2233] shadow-sm backdrop-blur-sm">
             {guest.greeting ?? guest.displayName}
           </p>
         )}
@@ -92,62 +115,92 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
         {showInvocation && (
           <p
             dir="auto"
-            className="mb-2 font-arabic text-[22px] font-normal tracking-wide text-[#8C6A3E] sm:text-[26px]"
+            className="mb-1.5 font-arabic text-[22px] font-normal tracking-wide text-[#956D30] sm:text-[26px]"
           >
             {invocationText}
           </p>
         )}
 
-        <p className="font-serif text-[16px] italic tracking-[0.02em] text-[#6B5447] sm:text-[18px]">
-          Avec la bénédiction de leurs familles
-        </p>
+        <div className="flex items-center justify-center gap-3">
+          <span
+            aria-hidden="true"
+            className="hidden h-px w-7 bg-gradient-to-r from-transparent to-[#CFA968]/70 sm:inline-block"
+          />
+          <p className="font-serif text-[15.5px] italic tracking-[0.03em] text-[#6B4B3E] sm:text-[17.5px]">
+            Avec la bénédiction de leurs familles
+          </p>
+          <span
+            aria-hidden="true"
+            className="hidden h-px w-7 bg-gradient-to-l from-transparent to-[#CFA968]/70 sm:inline-block"
+          />
+        </div>
 
         {showFamilies && (
-          <p className="mt-1.5 font-serif text-[12.5px] font-semibold uppercase tracking-[0.2em] text-[#9A7640] sm:text-[13.5px]">
+          <p className="mt-1.5 font-serif text-[12px] font-semibold uppercase tracking-[0.22em] text-[#9A7132] sm:text-[13px]">
             {familiesLabel}
           </p>
         )}
 
-        {/* Prénoms calligraphiés géants adaptés à la longueur des prénoms */}
-        <h1 className="mt-5 flex max-w-full flex-col items-center font-script font-normal text-[#2A1912]">
+        {/* Prénoms calligraphiés royaux bordeaux velours & liaison dorée */}
+        <h1 className="mt-3 flex max-w-full flex-col items-center font-script font-normal text-[#421120] drop-shadow-[0_6px_22px_rgba(212,175,106,0.24)] sm:mt-4">
           <span className={`block max-w-full break-words px-2 ${scriptNameSizeClass}`}>
             {scriptPartner1}
           </span>
-          <span className="my-1.5 block font-serif text-[25px] font-normal italic leading-none text-[#9B7A47] sm:text-[29px]">
-            et
+          <span className="my-1 flex items-center gap-3.5 sm:my-1.5">
+            <span
+              aria-hidden="true"
+              className="h-px w-10 bg-gradient-to-r from-transparent to-[#CFA968]/85 sm:w-14"
+            />
+            <span className="font-serif text-[23px] font-normal italic leading-none text-[#B48940] sm:text-[27px]">
+              et
+            </span>
+            <span
+              aria-hidden="true"
+              className="h-px w-10 bg-gradient-to-l from-transparent to-[#CFA968]/85 sm:w-14"
+            />
           </span>
           <span className={`block max-w-full break-words px-2 ${scriptNameSizeClass}`}>
             {scriptPartner2}
           </span>
         </h1>
 
-        <EditorialGoldWave className="my-4 sm:my-5" />
+        {/* Ornement doré central raffiné */}
+        <div className="my-2.5 flex items-center justify-center gap-2.5 sm:my-3" aria-hidden="true">
+          <span className="h-px w-14 bg-gradient-to-r from-transparent via-[#CFA968]/70 to-[#CFA968]" />
+          <span className="text-[11px] text-[#C59B4B]">✦</span>
+          <EditorialGoldWave className="w-24 sm:w-28" />
+          <span className="text-[11px] text-[#C59B4B]">✦</span>
+          <span className="h-px w-14 bg-gradient-to-l from-transparent via-[#CFA968]/70 to-[#CFA968]" />
+        </div>
 
-        <p className="inline-flex items-center gap-2.5 font-serif text-[13px] font-medium uppercase tracking-[0.22em] text-[#7D6455] sm:text-[14.5px]">
-          <span aria-hidden="true" className="text-[8px] text-[#C8A464]">
+        <p className="inline-flex items-center gap-2.5 font-serif text-[12.5px] font-semibold uppercase tracking-[0.22em] text-[#54202D] sm:text-[14px]">
+          <span aria-hidden="true" className="text-[8px] text-[#C89F54]">
             ◆
           </span>
           <span>{dateCityLine}</span>
-          <span aria-hidden="true" className="text-[8px] text-[#C8A464]">
+          <span aria-hidden="true" className="text-[8px] text-[#C89F54]">
             ◆
           </span>
         </p>
 
         {showLandmark && (
-          <p className="mt-1.5 font-serif text-[13.5px] italic text-[#8D7162]">
-            {wedding.venue.name} · {wedding.venue.landmark}
+          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#CFA968]/40 bg-[#FFFDF9]/70 px-4 py-1 font-serif text-[13px] italic text-[#7B5A47] shadow-[0_6px_18px_-10px_rgba(142,102,42,0.28)]">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C29548]" aria-hidden="true" />
+            <span>
+              {wedding.venue.name} · {wedding.venue.landmark}
+            </span>
           </p>
         )}
 
-        {/* Invitation discrète à faire défiler (sans bouton de confirmation de présence) */}
+        {/* Bouton pilule satiné ivoire-or invitant à découvrir la suite */}
         <a
           href="#notre-union"
           aria-label={wedding.texts.hero.scrollHint}
-          className="mt-4 inline-flex min-h-[44px] items-center justify-center gap-1.5 px-4 font-serif text-[12px] uppercase tracking-[0.22em] text-[#8A6D5B] transition hover:text-[#5B2230] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
+          className="group mt-3.5 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#CFA968]/65 bg-[linear-gradient(180deg,rgba(255,254,250,0.92)_0%,rgba(249,239,221,0.86)_100%)] px-6 py-2 font-serif text-[11.5px] font-semibold uppercase tracking-[0.2em] text-[#4E1828] shadow-[0_12px_26px_-12px_rgba(148,104,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C29547] hover:shadow-[0_16px_30px_-12px_rgba(148,104,42,0.45)] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
         >
           <span>Découvrir l’invitation</span>
           <ChevronDown
-            className="h-3.5 w-3.5 animate-bounce text-[#C49F5E]"
+            className="h-3.5 w-3.5 animate-bounce text-[#C29548]"
             aria-hidden="true"
           />
         </a>

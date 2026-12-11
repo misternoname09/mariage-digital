@@ -114,11 +114,11 @@ export function CompteARebours() {
     return (
       <section
         id="compte-a-rebours"
-        className="relative z-10 w-full px-4 pb-16 pt-4 text-center text-[#2C1C14]"
+        className="relative z-10 w-full px-2 pb-1 pt-3.5 text-center text-[#3D1220] sm:px-4 sm:pt-4"
       >
-        <div className="mx-auto max-w-sm">
+        <div className="mx-auto max-w-[440px]">
           {state.status === 'today' ? (
-            <div className="rounded-2xl border border-[#D4B57E]/50 bg-[#FFFDF8]/75 px-6 py-5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#CFA968]/55 bg-[#FFFDF9]/85 px-6 py-5 shadow-[0_18px_40px_-20px_rgba(128,84,38,0.28)] backdrop-blur-md">
               <p className="font-script text-4xl text-[#6E2233]">
                 {wedding.texts.countdown.todayTitle}
               </p>
@@ -127,7 +127,7 @@ export function CompteARebours() {
               </p>
             </div>
           ) : state.status === 'passed' ? (
-            <div className="rounded-2xl border border-[#D4B57E]/45 bg-[#FFFDF8]/70 px-6 py-5 backdrop-blur-sm">
+            <div className="rounded-2xl border border-[#CFA968]/50 bg-[#FFFDF9]/80 px-6 py-5 shadow-[0_18px_40px_-20px_rgba(128,84,38,0.24)] backdrop-blur-md">
               <p className="font-script text-4xl text-[#6E2233]">
                 {wedding.texts.countdown.passedTitle}
               </p>
@@ -137,35 +137,55 @@ export function CompteARebours() {
             </div>
           ) : (
             <>
-              <p className="font-serif text-[15px] italic text-[#7B6253]">
-                Jour J dans
-              </p>
+              <div className="flex items-center justify-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-gradient-to-r from-transparent to-[#CFA968]/75"
+                />
+                <span aria-hidden="true" className="text-[9px] text-[#C89F54]">
+                  ✦
+                </span>
+                <p className="font-serif text-[14.5px] italic tracking-[0.04em] text-[#845E34] sm:text-[15.5px]">
+                  Jour J dans
+                </p>
+                <span aria-hidden="true" className="text-[9px] text-[#C89F54]">
+                  ✦
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-gradient-to-l from-transparent to-[#CFA968]/75"
+                />
+              </div>
 
               <div
-                className="mt-2.5 flex items-start justify-center gap-2.5 sm:gap-4"
+                className="relative mt-3 overflow-hidden rounded-[20px] border border-[#D4AF6A]/55 bg-[linear-gradient(180deg,rgba(255,254,250,0.9)_0%,rgba(251,243,228,0.78)_100%)] px-3 py-4 shadow-[0_20px_46px_-22px_rgba(128,84,38,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-md sm:px-5 sm:py-5"
                 aria-live="off"
                 data-testid="countdown-grid"
               >
-                {editorialUnits.map((unit, idx) => (
-                  <React.Fragment key={unit.label}>
-                    <div className="flex min-w-[54px] flex-col items-center sm:min-w-[64px]">
-                      <span className="font-serif text-[34px] font-normal leading-none tabular-nums text-[#3B261C] sm:text-[42px]">
-                        {unit.value}
-                      </span>
-                      <span className="mt-2 font-serif text-[9.5px] font-medium uppercase tracking-[0.18em] text-[#8E7464]">
-                        {unit.label}
-                      </span>
-                    </div>
-                    {idx < editorialUnits.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="mt-3 text-[9px] text-[#C8A464]"
-                      >
-                        ◆
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
+                <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-center gap-1 sm:gap-2">
+                  {editorialUnits.map((unit, idx) => (
+                    <React.Fragment key={unit.label}>
+                      <div className="flex flex-col items-center">
+                        <span className="font-serif text-[32px] font-light leading-none tabular-nums text-[#431221] sm:text-[42px]">
+                          {unit.value}
+                        </span>
+                        <span className="mt-2 font-serif text-[8.5px] font-semibold uppercase tracking-[0.18em] text-[#9A743B] sm:text-[9.5px]">
+                          {unit.label}
+                        </span>
+                      </div>
+                      {idx < editorialUnits.length - 1 && (
+                        <div
+                          aria-hidden="true"
+                          className="flex flex-col items-center justify-center gap-1"
+                        >
+                          <span className="h-3 w-px bg-gradient-to-b from-transparent to-[#CFA968]/65" />
+                          <span className="text-[7px] leading-none text-[#C89F54]">◆</span>
+                          <span className="h-3 w-px bg-gradient-to-t from-transparent to-[#CFA968]/65" />
+                        </div>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </div>
               </div>
 
               {state.status === 'pending' && (
