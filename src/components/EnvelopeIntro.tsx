@@ -144,7 +144,7 @@ function RoyalGoldSprigAndRibbon({ released }: { released: boolean }) {
       viewBox="0 0 280 140"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none absolute left-1/2 top-1/2 h-[146px] w-[288px] -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${
+      className={`pointer-events-none absolute left-1/2 top-1/2 h-[clamp(112px,17svh,146px)] w-[clamp(220px,33svh,288px)] -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${
         released ? 'scale-110 opacity-0' : 'opacity-100'
       }`}
     >
@@ -432,7 +432,7 @@ function RoyalWaxSeal({
   const isDissolving = stage === 'dissolving';
 
   return (
-    <span className="relative flex h-[120px] w-[120px] items-center justify-center sm:h-[132px] sm:w-[132px]">
+    <span className="relative flex h-[clamp(96px,14.5svh,126px)] w-[clamp(96px,14.5svh,126px)] items-center justify-center">
       {/* Petites étoiles d'or scintillantes autour du sceau au repos */}
       {isClosed &&
         SEAL_IDLE_STARS.map((star, idx) => (
@@ -836,9 +836,9 @@ export function EnvelopeIntro() {
         }`}
       />
 
-      {/* Écrin Enveloppe 3D Haute-Couture plein écran sur mobile, centré sur desktop */}
+      {/* Écrin Enveloppe 3D Haute-Couture plein écran sur mobile, proportionné à la hauteur sur ordinateur */}
       <div
-        className={`relative flex h-full w-full max-w-[460px] flex-col justify-between overflow-hidden bg-[#FDF9F2] shadow-[0_38px_100px_-24px_rgba(68,18,30,0.28),0_12px_34px_-12px_rgba(168,132,74,0.22)] transition-transform duration-700 ease-out sm:h-[94svh] sm:max-h-[860px] sm:rounded-[30px] sm:border sm:border-[#D4AF6A]/55 ${
+        className={`relative flex h-full w-full max-w-[460px] flex-col justify-between overflow-hidden bg-[#FDF9F2] shadow-[0_38px_100px_-24px_rgba(68,18,30,0.28),0_12px_34px_-12px_rgba(168,132,74,0.22)] transition-transform duration-700 ease-out sm:h-[94svh] sm:max-h-[860px] sm:max-w-[min(450px,57svh)] sm:rounded-[30px] sm:border sm:border-[#D4AF6A]/55 ${
           isRevealing
             ? 'translate-y-7 scale-[1.04]'
             : isOpening
@@ -889,7 +889,7 @@ export function EnvelopeIntro() {
           aria-hidden="true"
           loading="eager"
           decoding="async"
-          className={`watercolor-blend pointer-events-none absolute -bottom-4 -left-4 z-[6] w-[158px] rotate-180 select-none transition-opacity duration-500 sm:w-[178px] ${
+          className={`watercolor-blend pointer-events-none absolute -bottom-4 -left-4 z-[6] w-[clamp(108px,17svh,168px)] rotate-180 select-none transition-opacity duration-500 ${
             isTriggered ? 'opacity-0' : 'opacity-100'
           }`}
         />
@@ -900,7 +900,7 @@ export function EnvelopeIntro() {
           aria-hidden="true"
           loading="eager"
           decoding="async"
-          className={`watercolor-blend pointer-events-none absolute -bottom-4 -right-4 z-[6] w-[158px] -scale-x-100 rotate-180 select-none transition-opacity duration-500 sm:w-[178px] ${
+          className={`watercolor-blend pointer-events-none absolute -bottom-4 -right-4 z-[6] w-[clamp(108px,17svh,168px)] -scale-x-100 rotate-180 select-none transition-opacity duration-500 ${
             isTriggered ? 'opacity-0' : 'opacity-100'
           }`}
         />
@@ -938,8 +938,8 @@ export function EnvelopeIntro() {
         </div>
 
         {/* === ZONE SUPÉRIEURE : Doublure velours/or + Lumière en fusion + Carte glissante + Rabat 3D === */}
-        <div className="relative z-20 w-full">
-          <div className="relative aspect-[1/0.84] w-full">
+        <div className="relative z-20 w-full shrink-0">
+          <div className="relative aspect-[1/0.80] w-full">
             {/* 1. INTÉRIEUR DE LA POCHETTE EN V (découpé exactement sur la gueule de l'enveloppe) */}
             <div
               aria-hidden="true"
@@ -1157,7 +1157,7 @@ export function EnvelopeIntro() {
                 onClick={handleOpen}
                 data-testid="envelope-seal"
                 aria-label={wedding.texts.envelope.sealAriaLabel}
-                className="group relative flex min-h-[120px] min-w-[120px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-[#FDF9F2]"
+                className="group relative flex min-h-[96px] min-w-[96px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-[#FDF9F2]"
               >
                 <RoyalWaxSeal
                   monogram={monogram}
@@ -1216,14 +1216,14 @@ export function EnvelopeIntro() {
 
         {/* === ZONE INFÉRIEURE : Calligraphie Haute-Couture & Écrin tactile doré === */}
         <div
-          className={`relative z-20 flex flex-1 flex-col items-center justify-center px-7 pb-12 pt-11 text-center transition-all duration-300 ${
+          className={`relative z-20 flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-[clamp(22px,3.6svh,44px)] pt-[clamp(28px,4.4svh,46px)] text-center transition-all duration-300 ${
             isTriggered ? 'translate-y-4 opacity-0' : 'translate-y-0 opacity-100'
           }`}
         >
           {/* Surtitre royal discret */}
-          <div className="mb-2.5 flex items-center gap-2.5">
+          <div className="mb-[clamp(4px,1svh,10px)] flex items-center gap-2.5">
             <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#CFA968]/80" aria-hidden="true" />
-            <span className="font-serif text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9B7538]">
+            <span className="font-serif text-[clamp(9px,1.25svh,10.5px)] font-semibold uppercase tracking-[0.26em] text-[#9B7538]">
               {wedding.texts.hero.eyebrow}
             </span>
             <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#CFA968]/80" aria-hidden="true" />
@@ -1232,7 +1232,7 @@ export function EnvelopeIntro() {
           {showInvocation && (
             <p
               dir="auto"
-              className="mb-2 font-arabic text-[17px] font-normal tracking-wide text-[#8F6930] sm:text-[19px]"
+              className="mb-[clamp(4px,0.8svh,8px)] font-arabic text-[clamp(14px,2.2svh,19px)] font-normal tracking-wide text-[#8F6930]"
             >
               {invocationText}
             </p>
@@ -1241,15 +1241,15 @@ export function EnvelopeIntro() {
           {/* Noms des mariés en calligraphie majestueuse */}
           {hasRealPartnerNames ? (
             isCompactCoupleNames ? (
-              <p className="font-script text-[48px] font-normal leading-[1.08] text-[#431221] drop-shadow-[0_2px_10px_rgba(168,128,68,0.14)] sm:text-[54px]">
+              <p className="font-script text-[clamp(36px,5.8svh,54px)] font-normal leading-[1.06] text-[#431221] drop-shadow-[0_2px_10px_rgba(168,128,68,0.14)]">
                 {scriptPartner1}{' '}
-                <span className="px-0.5 text-[38px] text-[#C49A4B] sm:text-[42px]">&amp;</span>{' '}
+                <span className="px-0.5 text-[clamp(28px,4.4svh,42px)] text-[#C49A4B]">&amp;</span>{' '}
                 {scriptPartner2}
               </p>
             ) : (
-              <p className="font-script text-[36px] font-normal leading-[1.08] text-[#431221] sm:text-[42px]">
+              <p className="font-script text-[clamp(30px,4.6svh,42px)] font-normal leading-[1.06] text-[#431221]">
                 <span className="block">{scriptPartner1}</span>
-                <span className="my-0.5 block font-serif text-lg italic text-[#B88F45]">et</span>
+                <span className="my-0.5 block font-serif text-base italic text-[#B88F45]">et</span>
                 <span className="block">{scriptPartner2}</span>
               </p>
             )
@@ -1257,8 +1257,8 @@ export function EnvelopeIntro() {
             <p
               className={`font-serif font-medium text-accent ${
                 coupleNames.length > 24
-                  ? 'text-[20px] leading-snug tracking-[0.15em] sm:text-[23px]'
-                  : 'text-[26px] tracking-[0.2em] sm:text-[28px]'
+                  ? 'text-[clamp(18px,2.6svh,23px)] leading-snug tracking-[0.15em]'
+                  : 'text-[clamp(22px,3.2svh,28px)] tracking-[0.2em]'
               }`}
             >
               {coupleNames}
@@ -1270,7 +1270,7 @@ export function EnvelopeIntro() {
             viewBox="0 0 180 12"
             fill="none"
             aria-hidden="true"
-            className="mt-2.5 h-3 w-36 text-[#CFA968]"
+            className="mt-[clamp(4px,1svh,10px)] h-2.5 w-32 text-[#CFA968] sm:h-3 sm:w-36"
           >
             <path
               d="M4 6 C32 2, 58 10, 90 6 C122 2, 148 10, 176 6"
@@ -1282,7 +1282,7 @@ export function EnvelopeIntro() {
           </svg>
 
           {showDateLine && (
-            <p className="mt-2.5 flex items-center justify-center gap-2 font-serif text-[12px] font-medium uppercase tracking-[0.22em] text-[#7A5940]">
+            <p className="mt-[clamp(4px,1svh,10px)] flex items-center justify-center gap-2 font-serif text-[clamp(10.5px,1.5svh,12px)] font-medium uppercase tracking-[0.22em] text-[#7A5940]">
               <span>{formattedDate.shortDate}</span>
               <span aria-hidden="true" className="text-[9px] text-[#C89F54]">
                 ✦
@@ -1291,11 +1291,11 @@ export function EnvelopeIntro() {
             </p>
           )}
 
-          {/* Bouton pilule luxe or-ivoire (cliquable, ≥ 46px) */}
+          {/* Bouton pilule luxe or-ivoire (cliquable, ≥ 44px, toujours 100 % visible) */}
           <button
             type="button"
             onClick={handleOpen}
-            className="group relative mt-7 inline-flex min-h-[46px] items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-[#CFA968]/80 bg-[linear-gradient(180deg,rgba(255,253,248,0.95)_0%,rgba(248,237,216,0.9)_100%)] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.19em] text-[#4A1424] shadow-[0_12px_28px_-10px_rgba(142,102,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C29547] hover:shadow-[0_16px_32px_-10px_rgba(168,120,42,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="group relative mt-[clamp(10px,2.4svh,26px)] inline-flex min-h-[44px] items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full border border-[#CFA968]/80 bg-[linear-gradient(180deg,rgba(255,253,248,0.95)_0%,rgba(248,237,216,0.9)_100%)] px-5 py-2 text-[clamp(9.5px,1.35svh,10.5px)] font-semibold uppercase tracking-[0.18em] text-[#4A1424] shadow-[0_12px_28px_-10px_rgba(142,102,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C29547] hover:shadow-[0_16px_32px_-10px_rgba(168,120,42,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
           >
             <span
               aria-hidden="true"
