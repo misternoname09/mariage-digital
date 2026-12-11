@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  formatScriptName,
   formatWeddingDate,
   getCoupleDisplayNames,
   getVenueCityCountry,
@@ -23,6 +24,14 @@ const AMBIENT_DUST = [
   { top: '76%', left: '80%', size: 4, delay: '2.6s', duration: '6.0s' },
   { top: '86%', left: '28%', size: 3, delay: '0.9s', duration: '5.4s' },
   { top: '88%', left: '70%', size: 3.5, delay: '1.5s', duration: '6.3s' },
+];
+
+/** Petites étoiles scintillantes autour du sceau au repos */
+const SEAL_IDLE_STARS = [
+  { top: '-12%', left: '12%', size: 10, delay: '0s' },
+  { top: '6%', left: '96%', size: 9, delay: '1.2s' },
+  { top: '88%', left: '8%', size: 8, delay: '2.1s' },
+  { top: '92%', left: '88%', size: 10, delay: '0.7s' },
 ];
 
 /** Éclats et étincelles d'or qui rayonnent au moment où le sceau s'illumine */
@@ -80,84 +89,190 @@ const RISING_GOLDEN_EMBERS: Array<{
 ];
 
 /**
- * Rameau botanique beige sable délicatement glissé sous le sceau de cire.
+ * Arabesque dorée raffinée pour les quatre angles du cadre de l'enveloppe.
  */
-function PressedBeigeSprig({ released }: { released: boolean }) {
+function EnvelopeCornerFiligree({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const posClass: Record<'tl' | 'tr' | 'bl' | 'br', string> = {
+    tl: 'left-[13px] top-[13px]',
+    tr: 'right-[13px] top-[13px] -scale-x-100',
+    bl: 'bottom-[13px] left-[13px] -scale-y-100',
+    br: 'bottom-[13px] right-[13px] -scale-x-100 -scale-y-100',
+  };
+
   return (
     <svg
-      viewBox="0 0 220 120"
+      viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none absolute left-1/2 top-1/2 h-[126px] w-[230px] -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${
-        released ? 'scale-110 opacity-0' : 'opacity-95'
+      className={`pointer-events-none absolute z-20 h-12 w-12 text-[#C89F57]/80 ${posClass[position]}`}
+    >
+      <path
+        d="M3 58 V18 C3 9.5 9.5 3 18 3 H58"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9 44 V19 C9 13.5 13.5 9 19 9 H44"
+        stroke="currentColor"
+        strokeWidth="0.75"
+        strokeOpacity="0.65"
+      />
+      <path
+        d="M15 15 C15 10.5 20 8.5 24 9.5 C23 14 19.5 16.5 15 15 Z"
+        fill="currentColor"
+        fillOpacity="0.34"
+      />
+      <path
+        d="M15 15 C10.5 15 8.5 20 9.5 24 C14 23 16.5 19.5 15 15 Z"
+        fill="currentColor"
+        fillOpacity="0.28"
+      />
+      <circle cx="11.5" cy="11.5" r="1.9" fill="currentColor" />
+      <circle cx="29" cy="9" r="1.1" fill="currentColor" fillOpacity="0.7" />
+      <circle cx="9" cy="29" r="1.1" fill="currentColor" fillOpacity="0.7" />
+    </svg>
+  );
+}
+
+/**
+ * Rameau d'olivier doré brossé & délicat ruban de soie champagne glissés sous le sceau de cire.
+ */
+function RoyalGoldSprigAndRibbon({ released }: { released: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 280 140"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none absolute left-1/2 top-1/2 h-[146px] w-[288px] -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ${
+        released ? 'scale-110 opacity-0' : 'opacity-100'
       }`}
     >
       <defs>
-        <linearGradient id="sprigBeige" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#DDD0BE" />
-          <stop offset="50%" stopColor="#BFA98E" />
-          <stop offset="100%" stopColor="#8E7960" />
+        <linearGradient id="royalGoldLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F8E4B2" />
+          <stop offset="42%" stopColor="#D6AE62" />
+          <stop offset="78%" stopColor="#A67E3B" />
+          <stop offset="100%" stopColor="#E6C47E" />
         </linearGradient>
+        <linearGradient id="silkCord" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stopColor="#E7D4B5" stopOpacity="0.2" />
+          <stop offset="28%" stopColor="#F4E4C4" stopOpacity="0.92" />
+          <stop offset="50%" stopColor="#D2AE6D" stopOpacity="0.96" />
+          <stop offset="72%" stopColor="#F4E4C4" stopOpacity="0.92" />
+          <stop offset="100%" stopColor="#E7D4B5" stopOpacity="0.2" />
+        </linearGradient>
+        <filter id="sprigSoftShadow" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" floodColor="#785A34" floodOpacity="0.22" />
+        </filter>
       </defs>
 
-      {/* Branche gauche délicate */}
-      <g stroke="url(#sprigBeige)" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M98 62 C76 58, 48 48, 22 28" strokeWidth="1.25" />
+      <g filter="url(#sprigSoftShadow)">
+        {/* Fins liens de soie champagne noués sous le sceau */}
         <path
-          d="M66 53 C56 42, 48 39, 41 42 C46 50, 54 55, 66 53 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.4"
-          strokeWidth="1"
+          d="M126 74 C98 86, 66 94, 24 88"
+          stroke="url(#silkCord)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
         />
         <path
-          d="M52 46 C46 33, 38 26, 30 27 C32 37, 40 44, 52 46 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.32"
-          strokeWidth="1"
+          d="M154 74 C182 86, 214 94, 256 88"
+          stroke="url(#silkCord)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
         />
         <path
-          d="M72 56 C61 63, 52 67, 44 65 C51 57, 60 54, 72 56 Z"
-          fill="#D4C2AB"
-          fillOpacity="0.32"
-          strokeWidth="1"
+          d="M128 78 C108 98, 86 112, 62 122"
+          stroke="url(#silkCord)"
+          strokeWidth="1.25"
+          strokeOpacity="0.72"
+          strokeLinecap="round"
         />
         <path
-          d="M40 39 C31 44, 24 46, 17 44 C23 37, 31 35, 40 39 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.28"
-          strokeWidth="0.95"
+          d="M152 78 C172 98, 194 112, 218 122"
+          stroke="url(#silkCord)"
+          strokeWidth="1.25"
+          strokeOpacity="0.72"
+          strokeLinecap="round"
         />
-        <circle cx="22" cy="28" r="2.2" fill="#C7B299" stroke="none" />
-      </g>
 
-      {/* Branche droite délicate */}
-      <g stroke="url(#sprigBeige)" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M122 60 C145 64, 174 74, 198 93" strokeWidth="1.25" />
-        <path
-          d="M154 68 C164 59, 174 56, 182 58 C176 66, 166 70, 154 68 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.38"
-          strokeWidth="1"
-        />
-        <path
-          d="M168 75 C177 69, 186 67, 194 70 C188 77, 178 79, 168 75 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.32"
-          strokeWidth="0.95"
-        />
-        <path
-          d="M150 67 C157 79, 165 86, 173 87 C171 77, 162 70, 150 67 Z"
-          fill="#D4C2AB"
-          fillOpacity="0.34"
-          strokeWidth="1"
-        />
-        <path
-          d="M178 81 C182 91, 188 97, 195 98 C194 89, 187 83, 178 81 Z"
-          fill="#E5D9C8"
-          fillOpacity="0.28"
-          strokeWidth="0.95"
-        />
-        <circle cx="198" cy="93" r="2.2" fill="#C7B299" stroke="none" />
+        {/* Rameau gauche doré brossé */}
+        <g stroke="url(#royalGoldLeaf)" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M122 68 C94 64, 58 50, 24 24" strokeWidth="1.4" />
+          <path
+            d="M84 57 C72 44, 62 40, 53 43 C60 53, 70 59, 84 57 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.42"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M66 49 C58 34, 48 26, 38 27 C41 39, 51 47, 66 49 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.34"
+            strokeWidth="1"
+          />
+          <path
+            d="M90 61 C77 70, 66 74, 56 72 C65 62, 76 58, 90 61 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.36"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M50 40 C39 46, 30 48, 22 46 C29 38, 39 36, 50 40 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.32"
+            strokeWidth="0.95"
+          />
+          <path
+            d="M72 55 C60 66, 50 71, 40 70 C47 60, 58 55, 72 55 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.28"
+            strokeWidth="0.95"
+          />
+          {/* Petites perles dorées */}
+          <circle cx="24" cy="24" r="2.6" fill="#E6C37A" stroke="none" />
+          <circle cx="46" cy="22" r="1.9" fill="#F4DC9E" stroke="none" />
+          <circle cx="78" cy="44" r="1.8" fill="#E6C37A" stroke="none" />
+        </g>
+
+        {/* Rameau droit doré brossé */}
+        <g stroke="url(#royalGoldLeaf)" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M158 68 C186 64, 222 50, 256 24" strokeWidth="1.4" />
+          <path
+            d="M196 57 C208 44, 218 40, 227 43 C220 53, 210 59, 196 57 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.42"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M214 49 C222 34, 232 26, 242 27 C239 39, 229 47, 214 49 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.34"
+            strokeWidth="1"
+          />
+          <path
+            d="M190 61 C203 70, 214 74, 224 72 C215 62, 204 58, 190 61 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.36"
+            strokeWidth="1.05"
+          />
+          <path
+            d="M230 40 C241 46, 250 48, 258 46 C251 38, 241 36, 230 40 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.32"
+            strokeWidth="0.95"
+          />
+          <path
+            d="M208 55 C220 66, 230 71, 240 70 C233 60, 222 55, 208 55 Z"
+            fill="url(#royalGoldLeaf)"
+            fillOpacity="0.28"
+            strokeWidth="0.95"
+          />
+          {/* Petites perles dorées */}
+          <circle cx="256" cy="24" r="2.6" fill="#E6C37A" stroke="none" />
+          <circle cx="234" cy="22" r="1.9" fill="#F4DC9E" stroke="none" />
+          <circle cx="202" cy="44" r="1.8" fill="#E6C37A" stroke="none" />
+        </g>
       </g>
     </svg>
   );
@@ -263,7 +378,7 @@ function GoldenVSeamLight({
       {/* Éclat solaire à la pointe du V + rayons descendants sur le papier crème */}
       {!isClosed && (
         <g>
-          {/* Faisceaux lumineux qui glissent sous la pointe en V (effet rayonnement photo) */}
+          {/* Faisceaux lumineux qui glissent sous la pointe en V */}
           <polygon
             points="40,81 60,81 69,117 50,127 31,117"
             fill="url(#vApexDownRay)"
@@ -299,10 +414,10 @@ function GoldenVSeamLight({
 }
 
 /**
- * Sceau de cire satinée sculpté en relief 3D,
- * avec monogramme centré, ondes de choc dorées et étincelles à l'ouverture.
+ * Sceau de cire royal sculpté en relief 3D (bordeaux grenat & dorure 24 carats, ou beige cachemire),
+ * avec éclats de feuilles d'or, couronne de lauriers gravée, monogramme centré et ondes de choc.
  */
-function BeigeWaxSeal({
+function RoyalWaxSeal({
   monogram,
   stage,
   variant = 'beige',
@@ -317,13 +432,31 @@ function BeigeWaxSeal({
   const isDissolving = stage === 'dissolving';
 
   return (
-    <span className="relative flex h-[112px] w-[112px] items-center justify-center sm:h-[124px] sm:w-[124px]">
+    <span className="relative flex h-[120px] w-[120px] items-center justify-center sm:h-[132px] sm:w-[132px]">
+      {/* Petites étoiles d'or scintillantes autour du sceau au repos */}
+      {isClosed &&
+        SEAL_IDLE_STARS.map((star, idx) => (
+          <span
+            key={idx}
+            aria-hidden="true"
+            className="animate-star-twinkle pointer-events-none absolute leading-none text-[#D6AE62] drop-shadow-[0_0_6px_rgba(214,174,98,0.65)]"
+            style={{
+              top: star.top,
+              left: star.left,
+              fontSize: `${star.size}px`,
+              animationDelay: star.delay,
+            }}
+          >
+            ✦
+          </span>
+        ))}
+
       {/* Anneau d'invitation doré subtil au repos */}
       {isClosed && (
         <span
           aria-hidden="true"
-          className={`animate-seal-ring-pulse pointer-events-none absolute -inset-2 rounded-full border ${
-            isBurgundy ? 'border-[#E8C57B]/70' : 'border-[#D4B88B]/70'
+          className={`animate-seal-ring-pulse pointer-events-none absolute -inset-2.5 rounded-full border ${
+            isBurgundy ? 'border-[#E6C275]/75' : 'border-[#D4B88B]/75'
           }`}
         />
       )}
@@ -331,13 +464,13 @@ function BeigeWaxSeal({
       {/* Aura lumineuse derrière le sceau (explose en or pur lors de l'ignition) */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute -inset-7 rounded-full transition-all duration-500 ${
+        className={`pointer-events-none absolute -inset-8 rounded-full transition-all duration-500 ${
           isIgniting
             ? 'scale-[1.65] bg-[radial-gradient(circle,rgba(255,250,224,0.96)_0%,rgba(255,204,76,0.82)_42%,rgba(242,150,24,0.34)_70%,transparent_100%)] opacity-100 blur-xl'
             : isDissolving
               ? 'scale-[1.9] bg-[radial-gradient(circle,rgba(255,244,200,0.6)_0%,rgba(245,176,56,0.22)_55%,transparent_80%)] opacity-0 blur-2xl'
               : isBurgundy
-                ? 'animate-envelope-aura bg-[radial-gradient(circle,rgba(164,66,86,0.38)_0%,rgba(214,179,112,0.24)_48%,transparent_74%)] blur-xl'
+                ? 'animate-envelope-aura bg-[radial-gradient(circle,rgba(229,190,112,0.44)_0%,rgba(148,42,64,0.28)_44%,transparent_74%)] blur-xl'
                 : 'animate-envelope-aura bg-[radial-gradient(circle,rgba(214,185,134,0.52)_0%,rgba(205,186,162,0.18)_48%,transparent_74%)] blur-xl'
         }`}
       />
@@ -347,11 +480,11 @@ function BeigeWaxSeal({
         <>
           <span
             aria-hidden="true"
-            className="animate-seal-shockwave pointer-events-none absolute left-1/2 top-1/2 h-[116px] w-[116px] rounded-full border-[2px] border-[#FFE49A] shadow-[0_0_20px_rgba(255,205,82,0.9)]"
+            className="animate-seal-shockwave pointer-events-none absolute left-1/2 top-1/2 h-[122px] w-[122px] rounded-full border-[2px] border-[#FFE49A] shadow-[0_0_20px_rgba(255,205,82,0.9)]"
           />
           <span
             aria-hidden="true"
-            className="animate-seal-shockwave-delayed pointer-events-none absolute left-1/2 top-1/2 h-[116px] w-[116px] rounded-full border border-[#FFF8DF]/90 shadow-[0_0_16px_rgba(246,174,48,0.75)]"
+            className="animate-seal-shockwave-delayed pointer-events-none absolute left-1/2 top-1/2 h-[122px] w-[122px] rounded-full border border-[#FFF8DF]/90 shadow-[0_0_16px_rgba(246,174,48,0.75)]"
           />
         </>
       )}
@@ -401,44 +534,44 @@ function BeigeWaxSeal({
             : isIgniting
               ? '-translate-y-1.5 scale-[1.09] opacity-100 drop-shadow-[0_0_24px_rgba(255,212,92,0.95)] duration-300 ease-out'
               : isBurgundy
-                ? 'duration-500 drop-shadow-[0_14px_22px_rgba(68,14,26,0.42)] group-hover:scale-[1.05] group-active:scale-95'
-                : 'duration-500 drop-shadow-[0_14px_20px_rgba(92,76,58,0.34)] group-hover:scale-[1.05] group-active:scale-95'
+                ? 'duration-500 drop-shadow-[0_16px_26px_rgba(62,10,22,0.46)] group-hover:scale-[1.055] group-active:scale-95'
+                : 'duration-500 drop-shadow-[0_14px_22px_rgba(92,76,58,0.36)] group-hover:scale-[1.055] group-active:scale-95'
         }`}
         aria-hidden="true"
       >
         <defs>
-          {/* Cire satinée : bordeaux velours (Aube & Velours) ou beige cachemire */}
-          <radialGradient id="beigeWaxBody" cx="35%" cy="28%" r="72%">
-            <stop offset="0%" stopColor={isBurgundy ? '#B33F58' : '#DFD2C0'} />
-            <stop offset="30%" stopColor={isBurgundy ? '#8A253C' : '#C1AC93'} />
-            <stop offset="70%" stopColor={isBurgundy ? '#611628' : '#9C866C'} />
-            <stop offset="93%" stopColor={isBurgundy ? '#440D1B' : '#7B6750'} />
-            <stop offset="100%" stopColor={isBurgundy ? '#2F0812' : '#63523E'} />
+          {/* Cire satinée grenat-bordeaux royal ou beige cachemire */}
+          <radialGradient id="beigeWaxBody" cx="34%" cy="26%" r="74%">
+            <stop offset="0%" stopColor={isBurgundy ? '#C63D5B' : '#E2D4C0'} />
+            <stop offset="28%" stopColor={isBurgundy ? '#92213B' : '#C3AD92'} />
+            <stop offset="68%" stopColor={isBurgundy ? '#621023' : '#9C866C'} />
+            <stop offset="92%" stopColor={isBurgundy ? '#410816' : '#7B6750'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#28040D' : '#63523E'} />
           </radialGradient>
 
           {/* Cuve centrale pressée par le tampon */}
-          <radialGradient id="beigeWaxRecess" cx="62%" cy="66%" r="70%">
-            <stop offset="0%" stopColor={isBurgundy ? '#7B1F34' : '#B8A287'} />
-            <stop offset="58%" stopColor={isBurgundy ? '#591324' : '#957F66'} />
-            <stop offset="100%" stopColor={isBurgundy ? '#390A15' : '#725F4A'} />
+          <radialGradient id="beigeWaxRecess" cx="62%" cy="66%" r="72%">
+            <stop offset="0%" stopColor={isBurgundy ? '#821D34' : '#B8A287'} />
+            <stop offset="56%" stopColor={isBurgundy ? '#5B0F21' : '#957F66'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#360712' : '#725F4A'} />
           </radialGradient>
 
-          {/* Dorure champagne ou blanc nacré embossé */}
-          <linearGradient id="pearlWhiteFoil" x1="15%" y1="10%" x2="85%" y2="90%">
-            <stop offset="0%" stopColor={isBurgundy ? '#FFF7DC' : '#FFFFFF'} />
-            <stop offset="35%" stopColor={isBurgundy ? '#F6DA9C' : '#FBF7F1'} />
-            <stop offset="68%" stopColor={isBurgundy ? '#D8B36A' : '#EDE2D3'} />
-            <stop offset="100%" stopColor={isBurgundy ? '#FFF7DC' : '#FFFFFF'} />
+          {/* Dorure 24 carats champagne ou blanc nacré embossé */}
+          <linearGradient id="pearlWhiteFoil" x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stopColor={isBurgundy ? '#FFF9E2' : '#FFFFFF'} />
+            <stop offset="34%" stopColor={isBurgundy ? '#F7DA96' : '#FBF7F1'} />
+            <stop offset="68%" stopColor={isBurgundy ? '#D4AA56' : '#EDE2D3'} />
+            <stop offset="100%" stopColor={isBurgundy ? '#FFF6D6' : '#FFFFFF'} />
           </linearGradient>
 
           {/* Filtre de relief fin sur le monogramme */}
           <filter id="pearlEmbossShadow" x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow
               dx="0"
-              dy="1.3"
-              stdDeviation="1.2"
-              floodColor={isBurgundy ? '#26050D' : '#4E3F2E'}
-              floodOpacity="0.68"
+              dy="1.5"
+              stdDeviation="1.3"
+              floodColor={isBurgundy ? '#22030A' : '#4E3F2E'}
+              floodOpacity="0.72"
             />
           </filter>
 
@@ -448,92 +581,97 @@ function BeigeWaxSeal({
           </clipPath>
         </defs>
 
-        {/* Silhouette de cire organique moulée (rebord épais irrégulier) */}
+        {/* Silhouette de cire organique moulée (rebord épais irrégulier artisanal) */}
         <path
-          d="M92 12 C110 10, 124 19, 139 26 C153 33, 164 46, 166 64 C168 81, 174 96, 165 113 C156 130, 151 146, 134 156 C117 166, 102 171, 83 168 C65 165, 49 167, 35 155 C21 143, 15 127, 13 108 C11 89, 8 73, 17 56 C26 39, 32 25, 50 18 C67 11, 75 14, 92 12 Z"
+          d="M92 10 C111 8, 126 17, 141 24 C156 32, 166 46, 168 64 C170 82, 176 97, 166 115 C157 132, 152 148, 134 158 C117 168, 102 173, 83 170 C64 167, 48 168, 33 156 C19 144, 13 127, 11 108 C9 89, 6 72, 16 54 C25 37, 32 23, 50 16 C67 9, 75 12, 92 10 Z"
           fill="url(#beigeWaxBody)"
         />
 
         {/* Rebord épais de cire en relief autour du tampon */}
         <path
-          d="M91 20 C107 19, 120 27, 132 33 C144 39, 154 50, 156 66 C158 80, 162 94, 154 109 C146 123, 141 138, 126 146 C112 154, 99 158, 84 156 C69 154, 55 155, 43 145 C31 135, 25 121, 23 105 C21 89, 20 75, 27 60 C34 45, 41 34, 56 28 C71 22, 77 22, 91 20 Z"
+          d="M91 19 C108 18, 121 26, 134 32 C146 39, 156 50, 158 66 C160 80, 164 94, 156 110 C148 124, 142 139, 127 148 C112 156, 99 160, 84 158 C69 156, 54 157, 42 146 C30 136, 23 122, 21 105 C19 89, 18 75, 25 60 C33 44, 40 33, 55 27 C70 21, 77 21, 91 19 Z"
           fill="none"
-          stroke={isIgniting ? '#FFE9A8' : '#FFFFFF'}
-          strokeWidth={isIgniting ? '2.2' : '1.6'}
-          strokeOpacity={isIgniting ? '0.75' : '0.34'}
+          stroke={isIgniting ? '#FFE9A8' : isBurgundy ? '#F3D28B' : '#FFFFFF'}
+          strokeWidth={isIgniting ? '2.2' : '1.4'}
+          strokeOpacity={isIgniting ? '0.82' : isBurgundy ? '0.42' : '0.34'}
         />
 
         {/* Reflet brillant de cire satinée (haut gauche) */}
         <path
-          d="M34 59 C43 35, 67 21, 95 22 C73 28, 52 43, 41 66 Z"
+          d="M32 58 C42 33, 67 19, 96 20 C73 26, 51 42, 40 65 Z"
           fill="#FFFFFF"
-          fillOpacity="0.36"
+          fillOpacity="0.34"
         />
         <ellipse
-          cx="52"
-          cy="38"
-          rx="10"
-          ry="4.5"
-          transform="rotate(-34 52 38)"
+          cx="51"
+          cy="36"
+          rx="11"
+          ry="4.8"
+          transform="rotate(-34 51 36)"
           fill="#FFFFFF"
           fillOpacity="0.34"
         />
 
-        {/* Éclats subtils nacrés dans la cire extérieure */}
-        <circle cx="38" cy="116" r="1.8" fill="#FFFDF9" fillOpacity="0.7" />
-        <circle cx="144" cy="54" r="1.6" fill="#FFFDF9" fillOpacity="0.65" />
-        <circle cx="136" cy="134" r="2" fill="#F2E8DA" fillOpacity="0.55" />
-        <circle cx="52" cy="144" r="1.4" fill="#FFFDF9" fillOpacity="0.6" />
+        {/* Éclats de feuilles d'or 24 carats incrustés dans la cire extérieure */}
+        <polygon points="34,114 39,111 41,117 36,119" fill="#F9DF9B" fillOpacity="0.82" />
+        <polygon points="142,48 148,46 146,52 141,53" fill="#F6D587" fillOpacity="0.8" />
+        <polygon points="138,132 144,130 142,137 136,136" fill="#F9DF9B" fillOpacity="0.72" />
+        <polygon points="48,144 53,142 54,147 49,148" fill="#FFEAB0" fillOpacity="0.76" />
+        <circle cx="151" cy="96" r="1.8" fill="#F7DC9A" fillOpacity="0.75" />
+        <circle cx="29" cy="84" r="1.6" fill="#FFEAB0" fillOpacity="0.72" />
 
         {/* Cuve circulaire centrale pressée */}
-        <circle cx="90" cy="90" r="57" fill="url(#beigeWaxRecess)" />
+        <circle cx="90" cy="90" r="57.5" fill="url(#beigeWaxRecess)" />
 
         {/* Ombre interne d'enfoncement du tampon */}
         <circle
           cx="90"
           cy="90"
-          r="56.5"
+          r="57"
           fill="none"
-          stroke="#544433"
-          strokeWidth="2.6"
-          strokeOpacity="0.58"
+          stroke={isBurgundy ? '#26030C' : '#544433'}
+          strokeWidth="2.8"
+          strokeOpacity="0.62"
         />
 
-        {/* Anneau doré/nacré extérieur gravé */}
+        {/* Double anneau doré extérieur gravé */}
         <circle
           cx="90"
           cy="90"
-          r="52"
+          r="52.5"
           fill="none"
           stroke="url(#pearlWhiteFoil)"
-          strokeWidth="2.1"
-          strokeOpacity="0.95"
+          strokeWidth="2.2"
+          strokeOpacity="0.96"
+        />
+        <circle
+          cx="90"
+          cy="90"
+          r="48.5"
+          fill="none"
+          stroke="url(#pearlWhiteFoil)"
+          strokeWidth="0.85"
+          strokeOpacity="0.58"
         />
 
         {/* Couronne perlée intérieure fine */}
         <circle
           cx="90"
           cy="90"
-          r="46.5"
+          r="44.5"
           fill="none"
           stroke="url(#pearlWhiteFoil)"
-          strokeWidth="1.15"
-          strokeDasharray="1.8 4.4"
+          strokeWidth="1.25"
+          strokeDasharray="1.5 4.3"
           strokeLinecap="round"
-          strokeOpacity="0.82"
+          strokeOpacity="0.86"
         />
 
-        {/* Petits ornements étoilés à midi et 6h */}
-        <path
-          d="M90 36 L91.8 40 L90 44 L88.2 40 Z"
-          fill="url(#pearlWhiteFoil)"
-          fillOpacity="0.92"
-        />
-        <path
-          d="M90 136 L91.8 140 L90 144 L88.2 140 Z"
-          fill="url(#pearlWhiteFoil)"
-          fillOpacity="0.92"
-        />
+        {/* Petits ornements losanges à 12h, 6h, 3h et 9h */}
+        <path d="M90 35 L92 39.2 L90 43.4 L88 39.2 Z" fill="url(#pearlWhiteFoil)" fillOpacity="0.96" />
+        <path d="M90 136.6 L92 140.8 L90 145 L88 140.8 Z" fill="url(#pearlWhiteFoil)" fillOpacity="0.96" />
+        <circle cx="40.5" cy="90" r="1.7" fill="url(#pearlWhiteFoil)" fillOpacity="0.88" />
+        <circle cx="139.5" cy="90" r="1.7" fill="url(#pearlWhiteFoil)" fillOpacity="0.88" />
 
         {/* Monogramme doré/nacré calligraphié, centré avec marge de sécurité */}
         <g filter="url(#pearlEmbossShadow)">
@@ -545,7 +683,7 @@ function BeigeWaxSeal({
             fill="url(#pearlWhiteFoil)"
             style={{
               fontFamily: 'var(--font-script), "Great Vibes", Georgia, serif',
-              fontSize: monogram.length > 3 ? '26px' : '31px',
+              fontSize: monogram.length > 3 ? '26px' : '32px',
               letterSpacing: '0.5px',
             }}
           >
@@ -561,7 +699,7 @@ function BeigeWaxSeal({
             width="42"
             height="140"
             fill="#FFFFFF"
-            fillOpacity={isIgniting ? '0.45' : '0.24'}
+            fillOpacity={isIgniting ? '0.48' : '0.26'}
             className="animate-gold-sheen"
           />
         </g>
@@ -589,6 +727,13 @@ export function EnvelopeIntro() {
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const monogram = getWaxSealMonogram(wedding);
   const coupleNames = getCoupleDisplayNames(wedding);
+  const scriptPartner1 = formatScriptName(wedding.couple.partner1);
+  const scriptPartner2 = formatScriptName(wedding.couple.partner2);
+  const hasRealPartnerNames =
+    !isTodoValue(wedding.couple.partner1) && !isTodoValue(wedding.couple.partner2);
+  const isCompactCoupleNames =
+    hasRealPartnerNames && scriptPartner1.length + scriptPartner2.length <= 20;
+
   const formattedDate = formatWeddingDate(wedding);
   const cityLabel = getVenueCityCountry(wedding);
   const invocationText = wedding.couple.invocation?.trim() ?? '';
@@ -677,23 +822,23 @@ export function EnvelopeIntro() {
       aria-label={wedding.texts.envelope.sealAriaLabel}
       data-testid="envelope-overlay"
       data-hydrated={hydrated ? 'true' : 'false'}
-      className={`fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-[#F2ECE3] transition-opacity duration-[560ms] ease-out ${
+      className={`fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-[#EFE6D8] transition-opacity duration-[560ms] ease-out ${
         isRevealing ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Éclairage studio blanc-beige doux + éclat doré ambiant à l'ouverture */}
+      {/* Éclairage studio champagne chaud + éclat doré ambiant à l'ouverture */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
           isTriggered
-            ? 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(255,244,210,0.98)_0%,rgba(248,236,216,0.96)_58%,rgba(233,221,203,1)_100%)]'
-            : 'bg-[radial-gradient(ellipse_at_50%_28%,rgba(255,255,255,0.96)_0%,rgba(244,238,229,0.96)_62%,rgba(233,223,209,1)_100%)]'
+            ? 'bg-[radial-gradient(ellipse_at_50%_30%,rgba(255,244,208,0.98)_0%,rgba(246,232,210,0.96)_58%,rgba(227,211,188,1)_100%)]'
+            : 'bg-[radial-gradient(ellipse_at_50%_28%,rgba(255,252,246,0.98)_0%,rgba(243,234,221,0.96)_60%,rgba(226,212,193,1)_100%)]'
         }`}
       />
 
-      {/* Écrin Enveloppe 3D Blanc & Beige plein écran sur mobile, centré sur desktop */}
+      {/* Écrin Enveloppe 3D Haute-Couture plein écran sur mobile, centré sur desktop */}
       <div
-        className={`relative flex h-full w-full max-w-[460px] flex-col justify-between overflow-hidden bg-[#FDFBF8] shadow-[0_30px_90px_-20px_rgba(110,94,74,0.24)] transition-transform duration-700 ease-out sm:h-[94svh] sm:max-h-[860px] sm:rounded-[28px] sm:border sm:border-gold/40 ${
+        className={`relative flex h-full w-full max-w-[460px] flex-col justify-between overflow-hidden bg-[#FDF9F2] shadow-[0_38px_100px_-24px_rgba(68,18,30,0.28),0_12px_34px_-12px_rgba(168,132,74,0.22)] transition-transform duration-700 ease-out sm:h-[94svh] sm:max-h-[860px] sm:rounded-[30px] sm:border sm:border-[#D4AF6A]/55 ${
           isRevealing
             ? 'translate-y-7 scale-[1.04]'
             : isOpening
@@ -701,13 +846,19 @@ export function EnvelopeIntro() {
               : 'translate-y-0 scale-100'
         }`}
       >
-        {/* Texture papier coton légère en CSS pur (60 FPS fluides sur mobile) */}
+        {/* Halo solaire champagne très doux sur le papier coton + vignettage noble */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(rgba(155,137,114,0.045)_1px,transparent_0)] [background-size:16px_16px]"
+          className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_85%_60%_at_50%_42%,rgba(255,253,248,0.95)_0%,rgba(251,244,232,0.72)_54%,rgba(238,225,206,0.52)_100%)]"
         />
 
-        {/* Plis latéraux et pli inférieur beige sable de la pochette papier */}
+        {/* Texture papier coton fine en CSS pur (60 FPS fluides sur mobile) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(rgba(155,130,96,0.05)_1px,transparent_0)] [background-size:14px_14px]"
+        />
+
+        {/* Plis latéraux doux de la pochette papier (sans trapèze bas artificiel) */}
         <svg
           aria-hidden="true"
           viewBox="0 0 100 180"
@@ -716,45 +867,64 @@ export function EnvelopeIntro() {
         >
           <defs>
             <linearGradient id="sideFoldL" x1="0%" y1="50%" x2="100%" y2="50%">
-              <stop offset="0%" stopColor="#E6DDD0" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#FDFBF8" stopOpacity="0" />
+              <stop offset="0%" stopColor="#DFD0BA" stopOpacity="0.6" />
+              <stop offset="55%" stopColor="#EFE5D6" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#FDF9F2" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="sideFoldR" x1="100%" y1="50%" x2="0%" y2="50%">
-              <stop offset="0%" stopColor="#E6DDD0" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#FDFBF8" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="bottomPocketGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="#F3ECE1" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#FDFBF8" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="#DFD0BA" stopOpacity="0.6" />
+              <stop offset="55%" stopColor="#EFE5D6" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#FDF9F2" stopOpacity="0" />
             </linearGradient>
           </defs>
-          {/* Pli latéral gauche */}
-          <polygon points="0,30 34,96 0,166" fill="url(#sideFoldL)" />
-          {/* Pli latéral droit */}
-          <polygon points="100,30 66,96 100,166" fill="url(#sideFoldR)" />
-          {/* Pochette basse discrète bien en dessous de la calligraphie */}
-          <polygon points="0,180 38,154 62,154 100,180" fill="url(#bottomPocketGrad)" />
-          <path
-            d="M0 179 L38 154 L62 154 L100 179"
-            fill="none"
-            stroke="#C7B299"
-            strokeOpacity="0.28"
-            strokeWidth="0.35"
-          />
+          <polygon points="0,24 38,94 0,174" fill="url(#sideFoldL)" />
+          <polygon points="100,24 62,94 100,174" fill="url(#sideFoldR)" />
         </svg>
 
-        {/* Fine bordure beige sable périmétrique */}
-        <div
+        {/* Délicats bouquets floraux aquarelle dans les coins bas (fondu transparent multiply sur le papier crème) */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/decor/hero-floral-corner.jpg"
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-3 z-20 rounded-[18px] border border-gold/35"
+          loading="eager"
+          decoding="async"
+          className={`watercolor-blend pointer-events-none absolute -bottom-4 -left-4 z-[6] w-[158px] rotate-180 select-none transition-opacity duration-500 sm:w-[178px] ${
+            isTriggered ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/decor/hero-floral-corner.jpg"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          className={`watercolor-blend pointer-events-none absolute -bottom-4 -right-4 z-[6] w-[158px] -scale-x-100 rotate-180 select-none transition-opacity duration-500 sm:w-[178px] ${
+            isTriggered ? 'opacity-0' : 'opacity-100'
+          }`}
         />
 
-        {/* Particules nacrées/dorées flottantes en arrière-plan */}
+        {/* Double cadre architectural doré + 4 arabesques d'angles royales */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 z-20 rounded-[20px] border border-[#CFA968]/55"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[18px] z-20 rounded-[15px] border border-[#CFA968]/25"
+        />
+        <EnvelopeCornerFiligree position="tl" />
+        <EnvelopeCornerFiligree position="tr" />
+        <EnvelopeCornerFiligree position="bl" />
+        <EnvelopeCornerFiligree position="br" />
+
+        {/* Particules dorées flottantes en arrière-plan */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
           {AMBIENT_DUST.map((dot, idx) => (
             <span
               key={idx}
-              className="animate-gold-dust absolute rounded-full bg-[radial-gradient(circle,#F2DCAC_0%,rgba(212,175,106,0.45)_55%,transparent_100%)]"
+              className="animate-gold-dust absolute rounded-full bg-[radial-gradient(circle,#F5DC9E_0%,rgba(212,175,106,0.48)_55%,transparent_100%)]"
               style={{
                 top: dot.top,
                 left: dot.left,
@@ -769,7 +939,7 @@ export function EnvelopeIntro() {
 
         {/* === ZONE SUPÉRIEURE : Doublure velours/or + Lumière en fusion + Carte glissante + Rabat 3D === */}
         <div className="relative z-20 w-full">
-          <div className="relative aspect-[1/0.86] w-full">
+          <div className="relative aspect-[1/0.84] w-full">
             {/* 1. INTÉRIEUR DE LA POCHETTE EN V (découpé exactement sur la gueule de l'enveloppe) */}
             <div
               aria-hidden="true"
@@ -840,7 +1010,7 @@ export function EnvelopeIntro() {
 
               {/* 1d. Miniature lumineuse du faire-part qui glisse hors de la pochette en V */}
               <div
-                className={`absolute inset-x-[11%] top-[6%] z-10 flex h-[76%] flex-col items-center justify-start rounded-t-[135px] border border-[#DFBE7B]/85 bg-[linear-gradient(180deg,#FFFDF9_0%,#FDF5E6_100%)] px-8 pt-8 text-center shadow-[0_-10px_38px_rgba(255,212,102,0.55),0_12px_30px_rgba(68,14,26,0.28)] transition-all duration-[780ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                className={`absolute inset-x-[11%] top-[6%] z-10 flex h-[76%] flex-col items-center justify-start rounded-t-[135px] border border-[#DFBE7B]/85 bg-[linear-gradient(180deg,#FFFDF9_0%,#FDF5E6_100%)] px-8 pt-7 text-center shadow-[0_-10px_38px_rgba(255,212,102,0.55),0_12px_30px_rgba(68,14,26,0.28)] transition-all duration-[780ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   isFlapWideOpen
                     ? 'translate-y-0 scale-100 opacity-100'
                     : 'translate-y-[62%] scale-[0.9] opacity-0'
@@ -860,9 +1030,17 @@ export function EnvelopeIntro() {
                     {invocationText}
                   </p>
                 )}
-                <p className="mt-2 max-w-[88%] font-serif text-[11px] font-medium uppercase leading-snug tracking-[0.12em] text-[#5B1829] sm:text-[12px]">
-                  {coupleNames}
-                </p>
+                {hasRealPartnerNames ? (
+                  <p className="mt-1.5 max-w-[90%] font-script text-[24px] font-normal leading-tight text-[#4E1424] sm:text-[26px]">
+                    {scriptPartner1}{' '}
+                    <span className="text-[#C59B4B]">&amp;</span>{' '}
+                    {scriptPartner2}
+                  </p>
+                ) : (
+                  <p className="mt-2 max-w-[88%] font-serif text-[11px] font-medium uppercase leading-snug tracking-[0.12em] text-[#5B1829] sm:text-[12px]">
+                    {coupleNames}
+                  </p>
+                )}
                 <div className="mt-2 flex items-center gap-2" aria-hidden="true">
                   <span className="h-px w-7 bg-gradient-to-r from-transparent to-[#C89A46]/70" />
                   <span className="h-1 w-1 rotate-45 bg-[#C89A46]" />
@@ -879,7 +1057,7 @@ export function EnvelopeIntro() {
             {/* 2. RAYONNEMENT DORÉ DU PLI EN V (éclate sous le rabat + glisse sur le papier crème) */}
             <GoldenVSeamLight phase={phase} warmAmber={isEditorialDusk} />
 
-            {/* 3. RABAT GAUFRÉ 3D BLANC COTON (isolé dans sa propre scène 3D z-20 pour ne jamais couper le sceau z-30) */}
+            {/* 3. RABAT GAUFRÉ 3D IVOIRE & FILIGRANE OR 24K (isolé dans sa scène 3D z-20) */}
             <div
               className={`envelope-3d-stage absolute inset-0 z-20 ${
                 isClosed ? 'pointer-events-auto' : 'pointer-events-none'
@@ -896,7 +1074,7 @@ export function EnvelopeIntro() {
                 style={{
                   filter: isIgniting
                     ? 'drop-shadow(0 6px 18px rgba(255, 198, 66, 0.72)) drop-shadow(0 2px 8px rgba(255, 240, 180, 0.65))'
-                    : 'drop-shadow(0 16px 22px rgba(114, 96, 74, 0.2)) drop-shadow(0 4px 8px rgba(114, 96, 74, 0.11))',
+                    : 'drop-shadow(0 18px 26px rgba(108, 84, 54, 0.22)) drop-shadow(0 4px 10px rgba(154, 120, 64, 0.14))',
                 }}
               >
                 <button
@@ -916,54 +1094,72 @@ export function EnvelopeIntro() {
                     alt=""
                     fetchPriority="high"
                     decoding="sync"
-                    className="h-[116.3%] w-full select-none object-cover object-top brightness-[1.03] contrast-[1.02] saturate-[0.6]"
+                    className="h-[116.3%] w-full select-none object-cover object-top brightness-[1.01] contrast-[1.04] saturate-[0.75] sepia-[0.07]"
                   />
 
-                  {/* Fin liseré doré/beige satiné le long du bord du rabat en V */}
+                  {/* Voile satiné champagne très doux + reflet nacré glissant sur le rabat gaufré */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,250,240,0.22)_0%,rgba(244,225,188,0.1)_65%,rgba(218,182,118,0.22)_100%)]"
+                  />
+
+                  {/* Double liseré royal en or brossé + perles dorées le long du rabat en V */}
                   <svg
                     viewBox="0 0 100 100"
                     preserveAspectRatio="none"
                     className="pointer-events-none absolute inset-0 h-full w-full"
                   >
                     <defs>
-                      <linearGradient id="flapBeigeTrim" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#D8C8B4" stopOpacity="0.45" />
-                        <stop offset="35%" stopColor="#F2DFBA" stopOpacity="0.95" />
-                        <stop offset="50%" stopColor="#D4AF6A" stopOpacity="1" />
-                        <stop offset="65%" stopColor="#F2DFBA" stopOpacity="0.95" />
-                        <stop offset="100%" stopColor="#D8C8B4" stopOpacity="0.45" />
+                      <linearGradient id="flapRoyalGoldTrim" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#D8BC86" stopOpacity="0.65" />
+                        <stop offset="28%" stopColor="#F5DC9F" stopOpacity="0.98" />
+                        <stop offset="50%" stopColor="#C89B48" stopOpacity="1" />
+                        <stop offset="72%" stopColor="#F5DC9F" stopOpacity="0.98" />
+                        <stop offset="100%" stopColor="#D8BC86" stopOpacity="0.65" />
                       </linearGradient>
                     </defs>
+                    {/* Bordure principale en or brossé */}
                     <polyline
-                      points="0,19.4 50,84.6 100,19.4"
+                      points="0,19.3 50,84.5 100,19.3"
                       fill="none"
-                      stroke="url(#flapBeigeTrim)"
-                      strokeWidth="0.7"
+                      stroke="url(#flapRoyalGoldTrim)"
+                      strokeWidth="0.95"
                     />
+                    {/* Fine ligne intérieure */}
                     <polyline
-                      points="2.8,19.4 50,80.6 97.2,19.4"
+                      points="2.8,19.4 50,80.4 97.2,19.4"
                       fill="none"
-                      stroke="#C9AD7E"
-                      strokeOpacity="0.4"
-                      strokeWidth="0.3"
+                      stroke="#C99E4E"
+                      strokeOpacity="0.52"
+                      strokeWidth="0.35"
+                    />
+                    {/* Rangée perlée dorée délicate */}
+                    <polyline
+                      points="4.8,19.4 50,77.6 95.2,19.4"
+                      fill="none"
+                      stroke="#D8B064"
+                      strokeOpacity="0.65"
+                      strokeWidth="0.45"
+                      strokeDasharray="0.7 2.4"
+                      strokeLinecap="round"
                     />
                   </svg>
                 </button>
               </div>
             </div>
 
-            {/* 4. RAMEAU BOTANIQUE + SCEAU DE CIRE A&B POSÉ SUR LA POINTE EN V */}
+            {/* 4. RAMEAU D'OLIVIER DORÉ + RUBAN DE SOIE + SCEAU ROYAL A&B POSÉ SUR LA POINTE EN V */}
             <div className="absolute left-1/2 top-[84.2%] z-30 -translate-x-1/2 -translate-y-1/2">
-              <PressedBeigeSprig released={isTriggered} />
+              <RoyalGoldSprigAndRibbon released={isTriggered} />
 
               <button
                 type="button"
                 onClick={handleOpen}
                 data-testid="envelope-seal"
                 aria-label={wedding.texts.envelope.sealAriaLabel}
-                className="group relative flex min-h-[112px] min-w-[112px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-[#FDFBF8]"
+                className="group relative flex min-h-[120px] min-w-[120px] items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-[#FDF9F2]"
               >
-                <BeigeWaxSeal
+                <RoyalWaxSeal
                   monogram={monogram}
                   stage={sealStage}
                   variant={isEditorialDusk ? 'burgundy' : 'beige'}
@@ -1018,62 +1214,103 @@ export function EnvelopeIntro() {
           </div>
         </div>
 
-        {/* === ZONE INFÉRIEURE : Calligraphie Blanc & Beige épurée === */}
+        {/* === ZONE INFÉRIEURE : Calligraphie Haute-Couture & Écrin tactile doré === */}
         <div
-          className={`relative z-20 flex flex-1 flex-col items-center justify-center px-7 pb-10 pt-10 text-center transition-all duration-300 ${
+          className={`relative z-20 flex flex-1 flex-col items-center justify-center px-7 pb-12 pt-11 text-center transition-all duration-300 ${
             isTriggered ? 'translate-y-4 opacity-0' : 'translate-y-0 opacity-100'
           }`}
         >
+          {/* Surtitre royal discret */}
+          <div className="mb-2.5 flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#CFA968]/80" aria-hidden="true" />
+            <span className="font-serif text-[10px] font-semibold uppercase tracking-[0.28em] text-[#9B7538]">
+              {wedding.texts.hero.eyebrow}
+            </span>
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#CFA968]/80" aria-hidden="true" />
+          </div>
+
           {showInvocation && (
             <p
               dir="auto"
-              className="mb-2 font-arabic text-base font-normal tracking-wide text-gold-dark/85 sm:text-lg"
+              className="mb-2 font-arabic text-[17px] font-normal tracking-wide text-[#8F6930] sm:text-[19px]"
             >
               {invocationText}
             </p>
           )}
 
-          {/* Filet beige minimaliste */}
-          <div className="mb-3 flex items-center gap-3" aria-hidden="true">
-            <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
-            <span className="h-1.5 w-1.5 rotate-45 bg-gold/90" />
-            <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/70" />
-          </div>
-
-          <p
-            className={`font-serif font-medium text-accent ${
-              coupleNames.length > 24
-                ? 'text-[20px] leading-snug tracking-[0.15em] sm:text-[23px]'
-                : 'text-[26px] tracking-[0.2em] sm:text-[28px]'
-            }`}
-          >
-            {coupleNames}
-          </p>
-
-          {showDateLine && (
-            <p className="mt-1.5 text-xs font-normal tracking-[0.18em] text-ink-muted/90">
-              {formattedDate.shortDate} · {cityLabel.split(',')[0]}
+          {/* Noms des mariés en calligraphie majestueuse */}
+          {hasRealPartnerNames ? (
+            isCompactCoupleNames ? (
+              <p className="font-script text-[48px] font-normal leading-[1.08] text-[#431221] drop-shadow-[0_2px_10px_rgba(168,128,68,0.14)] sm:text-[54px]">
+                {scriptPartner1}{' '}
+                <span className="px-0.5 text-[38px] text-[#C49A4B] sm:text-[42px]">&amp;</span>{' '}
+                {scriptPartner2}
+              </p>
+            ) : (
+              <p className="font-script text-[36px] font-normal leading-[1.08] text-[#431221] sm:text-[42px]">
+                <span className="block">{scriptPartner1}</span>
+                <span className="my-0.5 block font-serif text-lg italic text-[#B88F45]">et</span>
+                <span className="block">{scriptPartner2}</span>
+              </p>
+            )
+          ) : (
+            <p
+              className={`font-serif font-medium text-accent ${
+                coupleNames.length > 24
+                  ? 'text-[20px] leading-snug tracking-[0.15em] sm:text-[23px]'
+                  : 'text-[26px] tracking-[0.2em] sm:text-[28px]'
+              }`}
+            >
+              {coupleNames}
             </p>
           )}
 
-          {/* Invitation tactile raffinée sur une seule ligne (cliquable, ≥ 44px) */}
+          {/* Fine vague dorée calligraphique */}
+          <svg
+            viewBox="0 0 180 12"
+            fill="none"
+            aria-hidden="true"
+            className="mt-2.5 h-3 w-36 text-[#CFA968]"
+          >
+            <path
+              d="M4 6 C32 2, 58 10, 90 6 C122 2, 148 10, 176 6"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+            />
+            <circle cx="90" cy="6" r="2" fill="currentColor" />
+          </svg>
+
+          {showDateLine && (
+            <p className="mt-2.5 flex items-center justify-center gap-2 font-serif text-[12px] font-medium uppercase tracking-[0.22em] text-[#7A5940]">
+              <span>{formattedDate.shortDate}</span>
+              <span aria-hidden="true" className="text-[9px] text-[#C89F54]">
+                ✦
+              </span>
+              <span>{cityLabel.split(',')[0]}</span>
+            </p>
+          )}
+
+          {/* Bouton pilule luxe or-ivoire (cliquable, ≥ 46px) */}
           <button
             type="button"
             onClick={handleOpen}
-            className="group relative mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-[10.5px] font-medium uppercase tracking-[0.18em] text-accent/90 transition hover:text-accent-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="group relative mt-7 inline-flex min-h-[46px] items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-[#CFA968]/80 bg-[linear-gradient(180deg,rgba(255,253,248,0.95)_0%,rgba(248,237,216,0.9)_100%)] px-6 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.19em] text-[#4A1424] shadow-[0_12px_28px_-10px_rgba(142,102,42,0.34),inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C29547] hover:shadow-[0_16px_32px_-10px_rgba(168,120,42,0.45)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
           >
             <span
               aria-hidden="true"
-              className="text-[9px] text-gold-dark transition-transform duration-300 group-hover:scale-125"
+              className="animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.72),transparent)]"
+            />
+            <span
+              aria-hidden="true"
+              className="relative z-10 text-[9px] text-[#C29648] transition-transform duration-300 group-hover:scale-125"
             >
               ✦
             </span>
-            <span className="border-b border-gold/60 pb-0.5 transition-colors group-hover:border-accent">
-              {wedding.texts.envelope.openHint}
-            </span>
+            <span className="relative z-10">{wedding.texts.envelope.openHint}</span>
             <span
               aria-hidden="true"
-              className="text-[9px] text-gold-dark transition-transform duration-300 group-hover:scale-125"
+              className="relative z-10 text-[9px] text-[#C29648] transition-transform duration-300 group-hover:scale-125"
             >
               ✦
             </span>
