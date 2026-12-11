@@ -1168,8 +1168,8 @@ export function WeddingSettingsTab({
                   </label>
                   <input
                     id="cfg-music-url"
-                    type="url"
-                    placeholder="Laisser vide pour la mélodie harpe intégrée, ou coller un lien https://…/musique.mp3"
+                    type="text"
+                    placeholder="Ex. /audio/musique.mp3 ou https://…/musique.mp3 (vide = harpe intégrée)"
                     value={musicUrl}
                     onChange={(e) => setMusicUrl(e.target.value)}
                     className="min-h-[42px] w-full rounded-lg border border-gold/45 bg-ivory px-3 text-sm"

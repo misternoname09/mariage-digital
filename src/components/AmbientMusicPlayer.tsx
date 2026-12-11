@@ -101,18 +101,23 @@ export function AmbientMusicPlayer() {
 
     if (hasCustomUrl) {
       try {
-        if (!audioElRef.current || audioElRef.current.src !== new URL(customUrl, window.location.origin).href) {
-          audioElRef.current?.pause();
-          const audio = new Audio(customUrl);
+        const audio = audioElRef.current;
+        if (audio) {
           audio.loop = true;
-          audio.volume = 0.35;
-          audioElRef.current = audio;
+          try {
+            audio.volume = 0.55;
+          } catch {
+            // Sur iOS Safari, le volume est piloté matériellement par les boutons du téléphone
+          }
+          const playPromise = audio.play();
+          setIsPlaying(true);
+          if (playPromise !== undefined) {
+            await playPromise;
+          }
+          return;
         }
-        await audioElRef.current.play();
-        setIsPlaying(true);
-        return;
       } catch {
-        // Repli sur la mélodie harpe intégrée si l'URL externe bloque
+        // Repli sur la mélodie harpe intégrée si la lecture MP3 est bloquée
       }
     }
 
@@ -152,7 +157,7 @@ export function AmbientMusicPlayer() {
     } catch {
       setIsPlaying(false);
     }
-  }, [customUrl, enabled, hasCustomUrl, playPluck]);
+  }, [enabled, hasCustomUrl, playPluck]);
 
   const pausePlayback = useCallback(() => {
     if (audioElRef.current) {
@@ -188,10 +193,10 @@ export function AmbientMusicPlayer() {
 
   // Nettoyage propre au démontage
   useEffect(() => {
+    const audioEl = audioElRef.current;
     return () => {
-      if (audioElRef.current) {
-        audioElRef.current.pause();
-        audioElRef.current = null;
+      if (audioEl) {
+        audioEl.pause();
       }
       if (timerRef.current !== null) {
         window.clearInterval(timerRef.current);
@@ -206,31 +211,44 @@ export function AmbientMusicPlayer() {
   if (!enabled) return null;
 
   return (
-    <button
-      type="button"
-      onClick={togglePlayback}
-      aria-pressed={isPlaying}
-      aria-label={
-        isPlaying ? wedding.texts.music.pauseLabel : wedding.texts.music.playLabel
-      }
-      data-testid="music-toggle"
-      className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(24,8,12,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
-        isEditorialDusk
-          ? 'bg-[#2E1E16] text-[#FBF4E6] ring-1 ring-[#E5CB90]/45 hover:bg-[#3F2A1F]'
-          : isIvory
-            ? 'bg-accent text-white ring-2 ring-white/90 hover:bg-accent-dark'
-            : 'bg-accent text-gold-light ring-2 ring-gold/60 hover:bg-accent-dark'
-      }`}
-    >
-      {isPlaying ? (
-        <span className="flex h-4 items-end gap-[3px]" aria-hidden="true">
-          <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-1" />
-          <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-2" />
-          <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-3" />
-        </span>
-      ) : (
-        <Music className="h-5 w-5" aria-hidden="true" />
+    <>
+      {hasCustomUrl && (
+        <audio
+          ref={audioElRef}
+          src={customUrl}
+          preload="metadata"
+          loop
+          playsInline
+          aria-hidden="true"
+          className="hidden"
+        />
       )}
-    </button>
+      <button
+        type="button"
+        onClick={togglePlayback}
+        aria-pressed={isPlaying}
+        aria-label={
+          isPlaying ? wedding.texts.music.pauseLabel : wedding.texts.music.playLabel
+        }
+        data-testid="music-toggle"
+        className={`fixed bottom-5 right-5 z-50 flex h-12 w-12 min-h-[48px] min-w-[48px] items-center justify-center rounded-full shadow-[0_8px_24px_rgba(24,8,12,0.38)] transition-transform duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 active:scale-95 ${
+          isEditorialDusk
+            ? 'bg-[#2E1E16] text-[#FBF4E6] ring-1 ring-[#E5CB90]/45 hover:bg-[#3F2A1F]'
+            : isIvory
+              ? 'bg-accent text-white ring-2 ring-white/90 hover:bg-accent-dark'
+              : 'bg-accent text-gold-light ring-2 ring-gold/60 hover:bg-accent-dark'
+        }`}
+      >
+        {isPlaying ? (
+          <span className="flex h-4 items-end gap-[3px]" aria-hidden="true">
+            <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-1" />
+            <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-2" />
+            <span className="w-[3px] h-full origin-bottom rounded-full bg-current animate-eq-3" />
+          </span>
+        ) : (
+          <Music className="h-5 w-5" aria-hidden="true" />
+        )}
+      </button>
+    </>
   );
 }
