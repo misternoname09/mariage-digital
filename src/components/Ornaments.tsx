@@ -239,36 +239,45 @@ export function EditorialGoldWave({ className = '' }: { className?: string }) {
   );
 }
 
-/** Enveloppe ouverte décorative crème & doublure bordeaux étoilée (section RSVP / Messages) */
+/** Enveloppe ouverte décorative crème, lettre dorée & sceau bordeaux étoilé (section RSVP / Messages) */
 export function EditorialOpenEnvelopeIcon({ className = '' }: { className?: string }) {
   return (
     <div aria-hidden="true" className={`relative inline-flex items-center justify-center ${className}`}>
-      {/* Doux halo bordeaux-doré derrière l'enveloppe */}
-      <div className="pointer-events-none absolute -inset-6 rounded-full bg-[radial-gradient(circle,rgba(166,76,94,0.34)_0%,rgba(90,20,36,0.12)_52%,transparent_75%)] blur-xl" />
+      {/* Halo doré et bordeaux velours rayonnant derrière l'enveloppe ouverte */}
+      <div className="pointer-events-none absolute -inset-8 rounded-full bg-[radial-gradient(circle,rgba(246,204,120,0.38)_0%,rgba(166,64,86,0.28)_45%,transparent_74%)] blur-xl" />
       <svg
-        viewBox="0 0 160 132"
+        viewBox="0 0 180 148"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative h-28 w-36 drop-shadow-[0_14px_24px_rgba(8,1,4,0.65)] sm:h-32 sm:w-40"
+        className="relative h-32 w-40 drop-shadow-[0_18px_28px_rgba(8,1,4,0.72)] sm:h-36 sm:w-44"
       >
         <defs>
           <linearGradient id="envCreamL" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FAF1DF" />
-            <stop offset="100%" stopColor="#E6D2B2" />
+            <stop offset="0%" stopColor="#FDF6E8" />
+            <stop offset="100%" stopColor="#E6CFA9" />
           </linearGradient>
           <linearGradient id="envCreamR" x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#F5E8CE" />
-            <stop offset="100%" stopColor="#DEC6A0" />
+            <stop offset="0%" stopColor="#F8EBD2" />
+            <stop offset="100%" stopColor="#DDC299" />
           </linearGradient>
           <linearGradient id="envCreamB" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="#F7ECD8" />
-            <stop offset="100%" stopColor="#E8D4B4" />
+            <stop offset="0%" stopColor="#FAF0DC" />
+            <stop offset="100%" stopColor="#E7D0AA" />
           </linearGradient>
           <linearGradient id="envBurgundyLiner" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stopColor="#722334" />
-            <stop offset="55%" stopColor="#581625" />
-            <stop offset="100%" stopColor="#3B0C17" />
+            <stop offset="0%" stopColor="#86283E" />
+            <stop offset="55%" stopColor="#5D1627" />
+            <stop offset="100%" stopColor="#3B0B17" />
           </linearGradient>
+          <linearGradient id="envLetterPaper" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stopColor="#FFFDF9" />
+            <stop offset="100%" stopColor="#F7ECD6" />
+          </linearGradient>
+          <radialGradient id="envMiniSeal" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#B83B56" />
+            <stop offset="65%" stopColor="#7A1A30" />
+            <stop offset="100%" stopColor="#460B19" />
+          </radialGradient>
           <pattern
             id="envGoldDots"
             x="0"
@@ -277,40 +286,92 @@ export function EditorialOpenEnvelopeIcon({ className = '' }: { className?: stri
             height="9"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="4.5" cy="4.5" r="0.85" fill="#EAD09B" fillOpacity="0.48" />
+            <circle cx="4.5" cy="4.5" r="0.85" fill="#F2D79A" fillOpacity="0.54" />
           </pattern>
         </defs>
 
-        {/* Rabat supérieur ouvert avec doublure bordeaux à pois dorés */}
-        <path d="M12 52 L80 6 L148 52 L80 96 Z" fill="url(#envBurgundyLiner)" />
-        <path d="M12 52 L80 6 L148 52 L80 96 Z" fill="url(#envGoldDots)" />
+        {/* Petites étoiles dorées de part et d'autre de l'enveloppe */}
         <path
-          d="M14 52 L80 8 L146 52"
-          stroke="#EAD09B"
-          strokeOpacity="0.28"
-          strokeWidth="1"
+          d="M16 44 L17.6 48 L21.6 49.6 L17.6 51.2 L16 55.2 L14.4 51.2 L10.4 49.6 L14.4 48 Z"
+          fill="#F5DA9A"
+          fillOpacity="0.85"
+        />
+        <path
+          d="M164 38 L165.4 41.4 L168.8 42.8 L165.4 44.2 L164 47.6 L162.6 44.2 L159.2 42.8 L162.6 41.4 Z"
+          fill="#F5DA9A"
+          fillOpacity="0.8"
         />
 
-        {/* Corps crème de la pochette */}
-        <rect x="12" y="52" width="136" height="72" rx="3" fill="#EFE0C4" />
-        {/* Pli latéral gauche */}
-        <polygon points="12,52 80,92 12,124" fill="url(#envCreamL)" />
-        {/* Pli latéral droit */}
-        <polygon points="148,52 80,92 148,124" fill="url(#envCreamR)" />
-        {/* Pli inférieur */}
-        <polygon points="12,124 80,82 148,124" fill="url(#envCreamB)" />
-        {/* Fines lignes de pliure */}
+        {/* Rabat supérieur ouvert avec doublure bordeaux velours à pois dorés */}
+        <path d="M18 62 L90 12 L162 62 L90 108 Z" fill="url(#envBurgundyLiner)" />
+        <path d="M18 62 L90 12 L162 62 L90 108 Z" fill="url(#envGoldDots)" />
         <path
-          d="M12 52 L80 92 L148 52"
-          stroke="#C7AD85"
-          strokeOpacity="0.45"
-          strokeWidth="0.9"
+          d="M20 62 L90 14 L160 62"
+          stroke="#F0D397"
+          strokeOpacity="0.52"
+          strokeWidth="1.15"
+        />
+
+        {/* Carte de vœux ivoire bordée d'or qui sort gracieusement de l'enveloppe */}
+        <g>
+          <rect
+            x="38"
+            y="24"
+            width="104"
+            height="72"
+            rx="6"
+            fill="url(#envLetterPaper)"
+            stroke="#DFBE7B"
+            strokeWidth="1"
+          />
+          <rect
+            x="42"
+            y="28"
+            width="96"
+            height="64"
+            rx="4"
+            fill="none"
+            stroke="#D6B16A"
+            strokeOpacity="0.4"
+            strokeWidth="0.7"
+          />
+          {/* Petit losange doré en tête de lettre */}
+          <path d="M90 34 L92.6 38 L90 42 L87.4 38 Z" fill="#C99D4E" />
+          {/* Lignes calligraphiques suggérant le mot des invités */}
+          <line x1="60" y1="49" x2="120" y2="49" stroke="#C59D56" strokeOpacity="0.45" strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="54" y1="57" x2="126" y2="57" stroke="#A68250" strokeOpacity="0.32" strokeWidth="1.1" strokeLinecap="round" />
+          <line x1="64" y1="65" x2="116" y2="65" stroke="#A68250" strokeOpacity="0.28" strokeWidth="1.1" strokeLinecap="round" />
+        </g>
+
+        {/* Corps crème de la pochette par-dessus le bas de la carte */}
+        <path d="M18 62 L90 102 L162 62 L162 134 C162 136.2 160.2 138 158 138 L22 138 C19.8 138 18 136.2 18 134 Z" fill="#EFE0C4" />
+        {/* Pli latéral gauche */}
+        <polygon points="18,62 90,103 18,136" fill="url(#envCreamL)" />
+        {/* Pli latéral droit */}
+        <polygon points="162,62 90,103 162,136" fill="url(#envCreamR)" />
+        {/* Pli inférieur */}
+        <polygon points="18,137 90,92 162,137" fill="url(#envCreamB)" />
+
+        {/* Liserés dorés fins des plis */}
+        <path
+          d="M18 62 L90 103 L162 62"
+          stroke="#CFA968"
+          strokeOpacity="0.6"
+          strokeWidth="1"
         />
         <path
-          d="M12 124 L80 82 L148 124"
-          stroke="#C7AD85"
-          strokeOpacity="0.42"
-          strokeWidth="0.9"
+          d="M19 136 L90 92 L161 136"
+          stroke="#CFA968"
+          strokeOpacity="0.52"
+          strokeWidth="0.95"
+        />
+
+        {/* Miniature sceau de cire bordeaux & or au point central */}
+        <circle cx="90" cy="98" r="10.5" fill="url(#envMiniSeal)" stroke="#EED091" strokeWidth="1.1" />
+        <circle cx="90" cy="98" r="7.2" fill="none" stroke="#F4DA9D" strokeOpacity="0.7" strokeWidth="0.65" />
+        <path
+          d="M90 94.8 C89 93.6 86.8 93.8 86.8 95.8 C86.8 97.6 90 100.2 90 100.2 C90 100.2 93.2 97.6 93.2 95.8 C93.2 93.8 91 93.6 90 94.8 Z"
+          fill="#F9E5B2"
         />
       </svg>
     </div>

@@ -121,160 +121,246 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
 
   if (isEditorialDusk) {
     return (
-      <section id="rsvp" className="scroll-mt-6 px-5 py-16 text-[#FAF0DF] sm:px-6 sm:py-24">
-        <Reveal className="mx-auto max-w-[460px]">
-          <div className="text-center">
-            <h2 className="font-script text-[52px] font-normal leading-tight text-white drop-shadow-[0_4px_20px_rgba(12,2,6,0.45)] sm:text-[62px]">
-              Un mot pour les mariés
-            </h2>
+      <section
+        id="rsvp"
+        className="relative scroll-mt-6 overflow-hidden px-4 py-16 text-[#FAF0DF] sm:px-6 sm:py-24"
+      >
+        {/* Doux halo stellaire en arrière-plan de la section */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(148,44,72,0.34)_0%,rgba(214,175,102,0.08)_44%,transparent_72%)] blur-2xl"
+        />
 
-            {/* Enveloppe ouverte bordeaux & crème à pois dorés (Modèle Pages 21–22) */}
-            <EditorialOpenEnvelopeIcon className="my-7" />
+        <Reveal className="relative z-10 mx-auto max-w-[560px]">
+          {/* Écrin velours nuit & or 24 carats encadrant toute la section */}
+          <div className="relative overflow-hidden rounded-[32px] border border-[#DFBE7B]/45 bg-[linear-gradient(180deg,rgba(60,13,27,0.88)_0%,rgba(36,7,16,0.94)_58%,rgba(26,4,11,0.96)_100%)] px-5 pb-9 pt-10 shadow-[0_34px_90px_-24px_rgba(6,1,3,0.85),inset_0_1px_0_rgba(255,236,192,0.22)] backdrop-blur-md sm:px-10 sm:pb-11 sm:pt-12">
+            {/* Double filet doré intérieur */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-[24px] border border-[#DFBE7B]/22"
+            />
 
-            <p className="mx-auto max-w-sm font-serif text-[17.5px] italic leading-relaxed text-[#EEDEC8]/88">
-              Glissez vos prières, vos bénédictions et un doux message dans l’enveloppe pour
-              les mariés.
-            </p>
-          </div>
+            {/* 4 arabesques dorées dans les angles */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              fill="none"
+              className="pointer-events-none absolute left-4 top-4 h-9 w-9 text-[#DFBE7B]/65"
+            >
+              <path d="M4 42V15C4 8.9 8.9 4 15 4H42" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              fill="none"
+              className="pointer-events-none absolute right-4 top-4 h-9 w-9 -scale-x-100 text-[#DFBE7B]/65"
+            >
+              <path d="M4 42V15C4 8.9 8.9 4 15 4H42" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              fill="none"
+              className="pointer-events-none absolute bottom-4 left-4 h-9 w-9 -scale-y-100 text-[#DFBE7B]/65"
+            >
+              <path d="M4 42V15C4 8.9 8.9 4 15 4H42" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 48 48"
+              fill="none"
+              className="pointer-events-none absolute bottom-4 right-4 h-9 w-9 -scale-x-100 -scale-y-100 text-[#DFBE7B]/65"
+            >
+              <path d="M4 42V15C4 8.9 8.9 4 15 4H42" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+              <circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" />
+            </svg>
 
-          <div className="mt-9">
-            {submitted ? (
-              <div
-                role="status"
-                aria-live="polite"
-                data-testid="rsvp-thank-you"
-                className="rounded-3xl border border-[#E5CB90]/45 bg-[#250810]/85 px-6 py-9 text-center shadow-[0_24px_60px_-20px_rgba(8,1,4,0.75)] backdrop-blur-sm"
-              >
-                <CheckCircle2
-                  className="mx-auto h-12 w-12 text-[#E5CB90]"
+            <div className="relative z-10 text-center">
+              {/* Surtitre noble */}
+              <div className="mb-2.5 flex items-center justify-center gap-2.5">
+                <span
                   aria-hidden="true"
+                  className="h-px w-8 bg-gradient-to-r from-transparent to-[#DFBE7B]/75"
                 />
-                <h3 className="mt-3 font-script text-[40px] font-normal leading-tight text-white">
-                  Merci pour votre doux message
-                </h3>
-                <p className="mt-2 font-serif text-[17px] italic leading-relaxed text-[#EEDEC8]/88">
-                  Votre mot a bien été scellé dans l’enveloppe pour les mariés.
-                </p>
-
-                <p className="mt-4 inline-block rounded-full border border-[#D8B982]/35 bg-white/[0.05] px-5 py-1.5 font-serif text-sm text-[#EAD098]">
-                  {submitted.fullName}
-                </p>
-
-                {submitted.mode === 'demo' && (
-                  <p className="mt-3 text-xs text-[#D7BEA8]">
-                    {wedding.texts.rsvp.demoModeNotice}
-                  </p>
-                )}
-
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex min-h-[44px] items-center justify-center px-4 text-xs font-medium text-[#E5CB90]/85 underline underline-offset-4 hover:text-[#FAF0DF]"
-                  >
-                    Écrire un autre mot
-                  </button>
-                </div>
+                <span className="font-serif text-[10px] font-semibold uppercase tracking-[0.28em] text-[#E5CB90]">
+                  Livre d’or &amp; Bénédictions
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="h-px w-8 bg-gradient-to-l from-transparent to-[#DFBE7B]/75"
+                />
               </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                data-hydrated={hydrated ? 'true' : 'false'}
-                className="space-y-6"
-              >
-                {/* Honeypot anti-spam */}
-                <div aria-hidden="true" className="sr-only">
-                  <label htmlFor="rsvp-website">Ne pas remplir ce champ</label>
-                  <input
-                    id="rsvp-website"
-                    name="website"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                  />
-                </div>
 
-                {/* Votre prénom & nom */}
-                <div>
-                  <label
-                    htmlFor="rsvp-full-name"
-                    className="mb-2.5 block text-center font-serif text-[16.5px] text-[#F2E2CC]"
-                  >
-                    Votre prénom &amp; nom <span className="text-[#E5CB90]">*</span>
-                  </label>
-                  <input
-                    ref={nameRef}
-                    id="rsvp-full-name"
-                    name="fullName"
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    autoComplete="name"
-                    placeholder={wedding.texts.rsvp.fullNamePlaceholder}
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="min-h-[50px] w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/65 px-5 py-3 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 transition focus:border-[#E5CB90] focus:bg-[#22070F]/80 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
-                  />
-                </div>
+              <h2 className="font-script text-[48px] font-normal leading-tight text-white drop-shadow-[0_4px_20px_rgba(12,2,6,0.45)] sm:text-[60px]">
+                Un mot pour les mariés
+              </h2>
 
-                {/* Votre message pour les mariés avec compteur 0 / 500 */}
-                <div>
-                  <label
-                    htmlFor="rsvp-message"
-                    className="mb-2.5 block text-center font-serif text-[16.5px] text-[#F2E2CC]"
-                  >
-                    Votre message
-                  </label>
-                  <textarea
-                    ref={messageRef}
-                    id="rsvp-message"
-                    name="message"
-                    rows={4}
-                    maxLength={500}
-                    placeholder="Vos prières, bénédictions et vœux de bonheur pour les mariés…"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full rounded-2xl border border-[#C9A678]/45 bg-[#1B050B]/65 px-5 py-3.5 text-base text-[#FAF0DF] placeholder:text-[#C5AE9D]/45 transition focus:border-[#E5CB90] focus:bg-[#22070F]/80 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
-                  />
-                  <p className="mt-1.5 text-right font-serif text-xs text-[#C5AE9D]/70">
-                    {message.length} / 500
-                  </p>
-                </div>
+              {/* Enveloppe ouverte ivoire, lettre dorée & sceau bordeaux */}
+              <EditorialOpenEnvelopeIcon className="my-5" />
 
-                {errorMessage && (
-                  <div
-                    role="alert"
-                    className="rounded-2xl border border-rose-400/50 bg-rose-950/70 px-4 py-3 text-sm text-rose-100"
-                  >
-                    {errorMessage}
+              <p className="mx-auto max-w-md font-serif text-[17px] italic leading-relaxed text-[#F2E2CC]/90">
+                Glissez vos prières, vos bénédictions et un doux message dans l’enveloppe pour
+                les mariés.
+              </p>
+
+              {/* Séparateur joaillerie */}
+              <div className="mt-6 flex items-center justify-center gap-3" aria-hidden="true">
+                <span className="h-px w-16 bg-gradient-to-r from-transparent to-[#DFBE7B]/55" />
+                <span className="text-[10px] text-[#E5CB90]">✦</span>
+                <span className="h-px w-16 bg-gradient-to-l from-transparent to-[#DFBE7B]/55" />
+              </div>
+            </div>
+
+            <div className="relative z-10 mt-7">
+              {submitted ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  data-testid="rsvp-thank-you"
+                  className="rounded-2xl border border-[#E5CB90]/45 bg-[#1B040B]/70 px-6 py-9 text-center shadow-[0_20px_50px_-18px_rgba(8,1,4,0.8)] backdrop-blur-sm"
+                >
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#E5CB90]/60 bg-[radial-gradient(circle,rgba(229,203,144,0.22)_0%,transparent_75%)]">
+                    <CheckCircle2
+                      className="h-8 w-8 text-[#F2D99A]"
+                      aria-hidden="true"
+                    />
                   </div>
-                )}
+                  <h3 className="mt-4 font-script text-[40px] font-normal leading-tight text-white">
+                    Merci pour votre doux message
+                  </h3>
+                  <p className="mt-2 font-serif text-[16.5px] italic leading-relaxed text-[#EEDEC8]/88">
+                    Votre mot a bien été scellé dans l’enveloppe pour les mariés.
+                  </p>
 
-                <div className="flex justify-center pt-1">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex min-h-[50px] w-full max-w-[260px] items-center justify-center gap-2 rounded-full border border-[#E5CB90]/65 bg-white/[0.06] px-8 py-3 font-serif text-[16px] tracking-wide text-[#FAF0DF] shadow-[0_12px_30px_-12px_rgba(229,203,144,0.35)] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-[#E5CB90] hover:text-[#280B12] focus:outline-none focus:ring-2 focus:ring-[#E5CB90] disabled:opacity-60"
-                  >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                        <span>Envoi en cours…</span>
-                      </>
-                    ) : (
-                      <>
-                        <Heart className="h-4 w-4 text-[#E5CB90]" aria-hidden="true" />
-                        <span>Sceller mon message</span>
-                      </>
-                    )}
-                  </button>
+                  <p className="mt-4 inline-block rounded-full border border-[#D8B982]/45 bg-white/[0.06] px-5 py-1.5 font-serif text-sm text-[#F2D99A]">
+                    {submitted.fullName}
+                  </p>
+
+                  {submitted.mode === 'demo' && (
+                    <p className="mt-3 text-xs text-[#D7BEA8]">
+                      {wedding.texts.rsvp.demoModeNotice}
+                    </p>
+                  )}
+
+                  <div className="mt-5">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#E5CB90]/35 px-5 text-xs font-medium text-[#E5CB90]/90 transition hover:border-[#E5CB90] hover:text-white"
+                    >
+                      Écrire un autre mot
+                    </button>
+                  </div>
                 </div>
-              </form>
-            )}
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  data-hydrated={hydrated ? 'true' : 'false'}
+                  className="space-y-5"
+                >
+                  {/* Honeypot anti-spam */}
+                  <div aria-hidden="true" className="sr-only">
+                    <label htmlFor="rsvp-website">Ne pas remplir ce champ</label>
+                    <input
+                      id="rsvp-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
+                  {/* Votre prénom & nom */}
+                  <div>
+                    <label
+                      htmlFor="rsvp-full-name"
+                      className="mb-2 block text-center font-serif text-[13px] font-semibold uppercase tracking-[0.2em] text-[#EAD5B3]"
+                    >
+                      Votre prénom &amp; nom <span className="text-[#F0CF86]">*</span>
+                    </label>
+                    <input
+                      ref={nameRef}
+                      id="rsvp-full-name"
+                      name="fullName"
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      autoComplete="name"
+                      placeholder={wedding.texts.rsvp.fullNamePlaceholder}
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="min-h-[52px] w-full rounded-2xl border border-[#DFBE7B]/45 bg-[#160309]/75 px-5 py-3 text-center font-serif text-[16.5px] text-[#FAF0DF] shadow-[inset_0_2px_10px_rgba(8,1,4,0.45)] placeholder:text-[#D5BC9F]/45 transition focus:border-[#F2D593] focus:bg-[#1E050D]/90 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
+                    />
+                  </div>
+
+                  {/* Votre message pour les mariés avec compteur 0 / 500 */}
+                  <div>
+                    <label
+                      htmlFor="rsvp-message"
+                      className="mb-2 block text-center font-serif text-[13px] font-semibold uppercase tracking-[0.2em] text-[#EAD5B3]"
+                    >
+                      Votre message
+                    </label>
+                    <div className="relative">
+                      <textarea
+                        ref={messageRef}
+                        id="rsvp-message"
+                        name="message"
+                        rows={4}
+                        maxLength={500}
+                        placeholder="Vos prières, bénédictions et vœux de bonheur pour les mariés…"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        className="w-full resize-none rounded-2xl border border-[#DFBE7B]/45 bg-[#160309]/75 px-5 pb-8 pt-4 font-serif text-[16px] leading-relaxed text-[#FAF0DF] shadow-[inset_0_2px_10px_rgba(8,1,4,0.45)] placeholder:text-[#D5BC9F]/45 transition focus:border-[#F2D593] focus:bg-[#1E050D]/90 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]/30"
+                      />
+                      <span className="pointer-events-none absolute bottom-3 right-4 font-serif text-[11px] tracking-wider text-[#D8BE9B]/65">
+                        {message.length} / 500
+                      </span>
+                    </div>
+                  </div>
+
+                  {errorMessage && (
+                    <div
+                      role="alert"
+                      className="rounded-2xl border border-rose-400/50 bg-rose-950/70 px-4 py-3 text-sm text-rose-100"
+                    >
+                      {errorMessage}
+                    </div>
+                  )}
+
+                  <div className="flex justify-center pt-2">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="group relative inline-flex min-h-[52px] w-full max-w-[305px] items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full border border-[#F6DFAA]/85 bg-[linear-gradient(135deg,#F5DDA4_0%,#DEC074_48%,#C69C48_100%)] px-6 py-3 font-serif text-[13.5px] font-semibold uppercase tracking-[0.15em] text-[#280710] shadow-[0_14px_34px_-10px_rgba(229,192,115,0.55),inset_0_1px_0_rgba(255,255,255,0.65)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_-10px_rgba(245,216,144,0.65)] focus:outline-none focus:ring-2 focus:ring-[#F5DDA4] disabled:opacity-60 sm:text-[14px]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="animate-gold-sheen pointer-events-none absolute inset-y-0 left-0 w-16 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent)]"
+                      />
+                      {submitting ? (
+                        <>
+                          <Loader2 className="relative z-10 h-4 w-4 animate-spin" aria-hidden="true" />
+                          <span className="relative z-10">Envoi en cours…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Heart className="relative z-10 h-4 w-4 fill-[#5A1224]/20 text-[#460B19]" aria-hidden="true" />
+                          <span className="relative z-10">Sceller mon message</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
           </div>
         </Reveal>
       </section>
