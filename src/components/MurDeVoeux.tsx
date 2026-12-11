@@ -33,26 +33,30 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
 
+  const editorialGridClass =
+    wishes.length === 1
+      ? 'mx-auto mt-10 grid max-w-[360px] grid-cols-1 gap-6'
+      : wishes.length === 2
+        ? 'mx-auto mt-10 grid max-w-[720px] grid-cols-1 gap-6 sm:grid-cols-2 md:gap-7'
+        : 'mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-7';
+
   if (isEditorialDusk) {
     return (
       <section id="voeux" className="px-5 py-16 text-white sm:px-6 sm:py-20">
-        <Reveal className="mx-auto max-w-[420px]">
-          <h2 className="font-script text-[50px] font-normal leading-none text-white drop-shadow-[0_2px_14px_rgba(24,4,10,0.3)] sm:text-[58px]">
+        <Reveal className="mx-auto max-w-[1060px]">
+          <h2 className="text-center font-script text-[50px] font-normal leading-none text-white drop-shadow-[0_2px_14px_rgba(24,4,10,0.3)] sm:text-[58px]">
             Vos mots pour nous
           </h2>
 
           {wishes.length > 0 ? (
-            <div
-              className="mt-10 flex flex-col items-center space-y-6"
-              data-testid="published-wishes-wall"
-            >
+            <div className={editorialGridClass} data-testid="published-wishes-wall">
               {wishes.map((wish, idx) => {
                 const { first, rest } = splitDropCap(wish.message);
                 const tiltClass = CARD_TILTS[idx % CARD_TILTS.length];
                 return (
                   <article
                     key={wish.id}
-                    className={`wish-ruled-paper relative w-full max-w-[330px] rounded-[5px] px-6 pb-5 pt-7 text-[#381C1A] transition-all duration-300 hover:-translate-y-1 hover:rotate-0 sm:max-w-[360px] sm:px-7 ${tiltClass}`}
+                    className={`wish-ruled-paper relative flex h-full w-full flex-col justify-between rounded-[6px] px-6 pb-5 pt-7 text-[#381C1A] transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 sm:px-7 ${tiltClass}`}
                   >
                     {/* Discret petit cachet doré en haut à droite de la carte manuscrite */}
                     <span
@@ -61,15 +65,15 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
                     >
                       ✦
                     </span>
-                    <p className="whitespace-pre-line font-serif text-[17.5px] italic leading-[28px] text-[#3B1E1B]">
+                    <p className="whitespace-pre-line font-serif text-[17px] italic leading-[28px] text-[#3B1E1B]">
                       {first && (
-                        <span className="mr-0.5 font-script text-[40px] not-italic leading-[0.8] text-[#4E1A24]">
+                        <span className="mr-0.5 font-script text-[38px] not-italic leading-[0.8] text-[#4E1A24]">
                           {first}
                         </span>
                       )}
                       {rest}
                     </p>
-                    <p className="mt-4 text-right font-script text-[30px] leading-tight text-[#521C26]">
+                    <p className="mt-5 text-right font-script text-[28px] leading-tight text-[#521C26]">
                       {formatScriptName(wish.full_name)}
                     </p>
                   </article>
@@ -77,7 +81,7 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
               })}
             </div>
           ) : (
-            <div className="mt-8 rounded-2xl border border-[#F5E0C2]/22 bg-white/[0.04] px-6 py-7 text-center backdrop-blur-sm">
+            <div className="mx-auto mt-8 max-w-[540px] rounded-2xl border border-[#F5E0C2]/22 bg-white/[0.04] px-6 py-7 text-center backdrop-blur-sm">
               <p className="font-serif text-lg italic leading-relaxed text-[#FAF0DF]/85">
                 Laissez vos prières, bénédictions et mots d’affection aux mariés — les plus beaux messages apparaîtront ici sur des cartes manuscrites.
               </p>
@@ -104,7 +108,7 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
 
   return (
     <section id="voeux" className="bg-surface-alt/70 px-4 py-14">
-      <Reveal className="mx-auto max-w-md">
+      <Reveal className="mx-auto max-w-5xl">
         <div className="text-center">
           {isIvory ? (
             <>
@@ -126,19 +130,30 @@ export function MurDeVoeux({ wishes }: MurDeVoeuxProps) {
           </p>
         </div>
 
-        <div className="space-y-3.5" data-testid="published-wishes-wall">
+        <div
+          className={
+            wishes.length === 1
+              ? 'mx-auto grid max-w-md grid-cols-1 gap-4'
+              : wishes.length === 2
+                ? 'mx-auto grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-2'
+                : 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3'
+          }
+          data-testid="published-wishes-wall"
+        >
           {wishes.map((wish) => (
             <article
               key={wish.id}
-              className="relative overflow-hidden rounded-2xl border border-gold/45 bg-surface p-5 shadow-card"
+              className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-gold/45 bg-surface p-5 shadow-card"
             >
-              <Quote
-                aria-hidden="true"
-                className="mb-2 h-5 w-5 text-gold/75"
-              />
-              <p className="whitespace-pre-line text-sm leading-relaxed text-ink">
-                {wish.message}
-              </p>
+              <div>
+                <Quote
+                  aria-hidden="true"
+                  className="mb-2 h-5 w-5 text-gold/75"
+                />
+                <p className="whitespace-pre-line text-sm leading-relaxed text-ink">
+                  {wish.message}
+                </p>
+              </div>
               <div className="mt-3.5 flex items-center justify-between border-t border-gold/25 pt-2.5">
                 <span className="inline-flex items-center gap-1.5 font-serif text-base font-semibold text-accent">
                   <Heart className="h-3.5 w-3.5 text-gold-dark" aria-hidden="true" />
