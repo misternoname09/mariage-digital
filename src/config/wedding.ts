@@ -341,17 +341,9 @@ export const wedding: WeddingConfig = {
   },
   schedule: [
     {
-      date: '2026-12-27',
-      time: 'Toute la journée',
-      title: 'Thiétal chez le marié',
-      location: 'Cité Gadaye, Guédiawaye',
-      address: 'Cité Gadaye, Guédiawaye, Sénégal',
-      landmark: 'Terminus des lignes 42 et 30',
-    },
-    {
       time: '16:45',
       title: 'Takk Jakk',
-      location: 'HLM Grand Medine',
+      location: 'Mosquée de HLM Grand Médine',
     },
     {
       time: '18:00',
@@ -362,6 +354,14 @@ export const wedding: WeddingConfig = {
       landmark: 'Pharmacie Xandar',
       lat: 14.75128,
       lng: -17.47232,
+    },
+    {
+      date: '2026-12-27',
+      time: 'Toute la journée',
+      title: 'Thiétal chez le marié',
+      location: 'Cité Gadaye, Guédiawaye',
+      address: 'Cité Gadaye, Guédiawaye, Sénégal',
+      landmark: 'Terminus des lignes 42 et 30',
     },
   ],
   practicalInfo: {

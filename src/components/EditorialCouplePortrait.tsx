@@ -43,7 +43,9 @@ export function EditorialCouplePortrait() {
     wedding.schedule[1] ??
     wedding.schedule[0];
   const receptionStep =
-    wedding.schedule.find((s) => /réception|fête|soir|dîner|diner/i.test(s.title)) ??
+    wedding.schedule.find((s) =>
+      /réception|fête|soir|dîner|diner|célébration|celebration/i.test(s.title)
+    ) ??
     wedding.schedule[wedding.schedule.length - 1];
 
   const hasFormula =
@@ -65,6 +67,17 @@ export function EditorialCouplePortrait() {
     ceremonyStep?.title && !isTodoValue(ceremonyStep.title)
       ? ceremonyStep.title
       : 'la cérémonie religieuse';
+  const ceremonyLocation =
+    ceremonyStep?.location?.trim() && !isTodoValue(ceremonyStep.location)
+      ? ceremonyStep.location.trim()
+      : venueName;
+  const ceremonyLocationPhrase = ceremonyLocation
+    ? ` à ${
+        /^mosquée\b/i.test(ceremonyLocation)
+          ? `la ${ceremonyLocation.charAt(0).toLowerCase()}${ceremonyLocation.slice(1)}`
+          : ceremonyLocation
+      }${city ? ` (${city})` : ''}`
+    : '';
 
   const receptionTime = receptionStep?.time
     ? formatEditorialTime(receptionStep.time)
@@ -79,9 +92,13 @@ export function EditorialCouplePortrait() {
     receptionStep?.description?.trim() && !isTodoValue(receptionStep.description)
       ? receptionStep.description.trim().replace(/\.$/, '')
       : '';
+  const receptionLocation =
+    receptionStep?.location?.trim() && !isTodoValue(receptionStep.location)
+      ? ` à ${receptionStep.location.trim()}`
+      : '';
   const receptionBody = receptionCustomDescription
-    ? `${receptionLead}, ${receptionCustomDescription.charAt(0).toLowerCase()}${receptionCustomDescription.slice(1)}, dans la chaleur des retrouvailles et la lumière de la fête.`
-    : `${receptionLead}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`;
+    ? `${receptionLead}, ${receptionCustomDescription.charAt(0).toLowerCase()}${receptionCustomDescription.slice(1)}, dans la chaleur des retrouvailles et la lumière de la fête${receptionLocation}.`
+    : `${receptionLead}, place à la chaleur des retrouvailles, aux sourires partagés et à la lumière de la fête${receptionLocation}, pour célébrer ensemble cette nouvelle page qui s’ouvre pour les mariés.`;
 
   const fullDateLabel = formattedDate.isValid
     ? formattedDate.fullDate.toLowerCase()
@@ -106,8 +123,8 @@ export function EditorialCouplePortrait() {
       eyebrow: 'La cérémonie',
       title: 'L’union sacrée',
       body: `À ${ceremonyTime}, ${ceremonyTitle} consacrera l’union de ${p1} et ${p2}${
-        venueName ? ` à ${venueName}` : ''
-      } (${city}), entourés de leurs familles, de leurs proches et de leurs plus belles prières.`,
+        ceremonyLocationPhrase
+      }, entourés de leurs familles, de leurs proches et de leurs plus belles prières.`,
       imagePosition: 'right',
     },
     {
