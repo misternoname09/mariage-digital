@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { cache } from 'react';
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { wedding, type WeddingConfig } from '@/config/wedding';
@@ -344,13 +343,10 @@ async function loadEffectiveWeddingState(
   };
 }
 
-const getCachedPublicWeddingState = cache(async () =>
-  loadEffectiveWeddingState(null)
-);
-
 /**
  * Charge la configuration effective du mariage (wedding.ts + surcharges Supabase ou .data local).
- * Dédupliqué par requête SSR via React `cache()` + mis en cache inter-requêtes via `unstable_cache`.
+ * Hors Supabase, les surcharges locales sont relues à chaque requête afin que les changements
+ * administratifs soient visibles immédiatement.
  */
 export async function getEffectiveWeddingState(
   authenticatedClient?: SupabaseClient | null
@@ -358,7 +354,7 @@ export async function getEffectiveWeddingState(
   if (authenticatedClient) {
     return loadEffectiveWeddingState(authenticatedClient);
   }
-  return getCachedPublicWeddingState();
+  return loadEffectiveWeddingState(null);
 }
 
 export async function getWeddingConfig(): Promise<WeddingConfig> {
