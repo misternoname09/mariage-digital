@@ -344,6 +344,9 @@ export const wedding: WeddingConfig = {
       time: '16:45',
       title: 'Takk Jakk',
       location: 'Mosquée de HLM Grand Médine',
+      address: 'Mosquée HLM Grand Médine, Dakar, Sénégal',
+      lat: 14.757699,
+      lng: -17.449794,
     },
     {
       time: '18:00',
