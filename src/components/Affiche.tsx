@@ -43,9 +43,8 @@ function PosterPreview({
 }: PosterPreviewProps) {
   return (
     <div
-      className={`relative mx-auto flex aspect-[4/5] w-full flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-gold bg-surface p-5 text-center shadow-card ${
-        enlarged ? 'max-w-[440px] p-7' : 'max-w-[360px]'
-      }`}
+      className={`relative mx-auto flex aspect-[4/5] w-full flex-col items-center justify-between overflow-hidden rounded-2xl border-2 border-gold bg-surface p-5 text-center shadow-card ${enlarged ? 'max-w-[440px] p-7' : 'max-w-[360px]'
+        }`}
     >
       <div
         aria-hidden="true"

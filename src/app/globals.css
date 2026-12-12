@@ -337,11 +337,29 @@
     100% 100%;
 }
 
-/* Transition horizon solaire rosé (Image 5) */
+/* Transition horizon solaire rosé sans couture vers la nuit velours */
 .editorial-sunset-horizon {
   background:
-    radial-gradient(circle at 50% 96%, rgba(255, 248, 234, 0.92) 0%, rgba(248, 218, 198, 0.56) 20%, rgba(226, 180, 178, 0.25) 45%, transparent 72%),
-    linear-gradient(180deg, #F6E6DC 0%, #E7C4C0 48%, #C99199 84%, #4B1323 100%);
+    radial-gradient(
+      ellipse 78% 58% at 50% 66%,
+      rgba(255, 250, 236, 0.92) 0%,
+      rgba(252, 222, 186, 0.56) 24%,
+      rgba(232, 168, 162, 0.24) 48%,
+      rgba(139, 65, 84, 0) 74%
+    ),
+    radial-gradient(
+      ellipse 90% 42% at 50% 100%,
+      rgba(75, 19, 35, 0.96) 0%,
+      rgba(75, 19, 35, 0) 78%
+    ),
+    linear-gradient(
+      180deg,
+      #F8EBDC 0%,
+      #F0D3CC 24%,
+      #DFA9AD 50%,
+      #9E5162 76%,
+      #4B1323 100%
+    );
 }
 
 @keyframes starTwinkle {
