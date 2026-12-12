@@ -11,6 +11,7 @@ import {
 } from '@/lib/wedding-helpers';
 import { Reveal } from '@/components/Reveal';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
+import { DateHeure } from '@/components/DateHeure';
 
 interface EditorialChapter {
   id: string;
@@ -151,6 +152,8 @@ export function EditorialCouplePortrait() {
             Notre union
           </h2>
         </Reveal>
+
+        <DateHeure config={wedding} />
 
         {/* Conteneur des 4 chapitres avec fil d'or vertical central sur grand écran */}
         <div className="relative mt-12 space-y-16 md:mt-16 md:space-y-24">

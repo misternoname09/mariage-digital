@@ -186,9 +186,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           {/* 4 chapitres décoratifs en arches alternées avec fil d'or central */}
           <EditorialCouplePortrait />
 
-          {/* La date (avec cases à gratter optionnelles & boutons calendrier) */}
-          <DateHeure config={config} />
-
           {/* Transition douce du fond crème vers le ciel velours bordeaux */}
           <div aria-hidden="true" className="h-14 bg-gradient-to-b from-transparent to-[#4B1323] sm:h-20" />
 

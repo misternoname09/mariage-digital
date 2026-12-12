@@ -338,6 +338,11 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
       await page.getByTestId('admin-save-config').click();
       await expect(page.getByRole('status')).toContainText('enregistrées');
 
+      const publicConfigRes = await request.get('/api/wedding-public');
+      expect(publicConfigRes.status()).toBe(200);
+      const publicConfig = await publicConfigRes.json();
+      expect(publicConfig.config.rsvp.deadline).toBe(testDeadline);
+
       await page.goto('/');
       await openEnvelopeIfPresent(page);
       await expect(page.locator('#rsvp')).toContainText(testDeadline);

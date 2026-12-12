@@ -14,6 +14,8 @@ import { getEffectiveWeddingState } from '@/lib/wedding-store';
 import { WeddingConfigProvider } from '@/components/WeddingConfigContext';
 import './globals.css';
 
+export const dynamic = 'force-dynamic';
+
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],

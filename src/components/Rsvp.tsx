@@ -205,6 +205,11 @@ export function Rsvp({ inviteCode, guest }: RsvpProps) {
                 Glissez vos prières, vos bénédictions et un doux message dans l’enveloppe pour
                 les mariés.
               </p>
+              {wedding.rsvp.deadline && (
+                <p className="mt-3 inline-block rounded-full border border-[#DFBE7B]/45 bg-[#FFFDF9]/10 px-3.5 py-1 text-xs font-medium text-[#E5CB90]">
+                  {wedding.texts.rsvp.deadlinePrefix} {wedding.rsvp.deadline}
+                </p>
+              )}
 
               {/* Séparateur joaillerie */}
               <div className="mt-6 flex items-center justify-center gap-3" aria-hidden="true">
