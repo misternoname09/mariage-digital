@@ -237,8 +237,8 @@ export function EditorialCouplePortrait() {
                     <div
                       className={
                         isLeft
-                          ? 'flex justify-center md:col-start-1 md:row-start-1 md:justify-end'
-                          : 'order-2 text-left md:order-none md:col-start-1 md:row-start-1 md:pr-6'
+                          ? 'order-2 flex justify-center md:order-none md:col-start-1 md:row-start-1 md:justify-end'
+                          : 'order-1 text-left md:order-none md:col-start-1 md:row-start-1 md:pr-6'
                       }
                     >
                       {isLeft ? imageBlock : textBlock(false)}
@@ -258,8 +258,8 @@ export function EditorialCouplePortrait() {
                     <div
                       className={
                         isLeft
-                          ? 'text-left md:col-start-3 md:row-start-1 md:pl-6'
-                          : 'order-1 flex justify-center md:order-none md:col-start-3 md:row-start-1 md:justify-start'
+                          ? 'order-1 text-left md:order-none md:col-start-3 md:row-start-1 md:pl-6'
+                          : 'order-2 flex justify-center md:order-none md:col-start-3 md:row-start-1 md:justify-start'
                       }
                     >
                       {isLeft ? textBlock(false) : imageBlock}
