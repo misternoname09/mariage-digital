@@ -100,7 +100,6 @@ export function Programme() {
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const [selectedTarget, setSelectedTarget] = useState<LocationTarget | null>(null);
   const googleCalendarUrl = useMemo(() => buildGoogleCalendarUrl(wedding), [wedding]);
-  const formattedDate = formatWeddingDate(wedding);
 
   const openStepLocation = (step: ScheduleStep) => {
     if (step.lat === undefined || step.lng === undefined) return;
@@ -158,6 +157,10 @@ export function Programme() {
           {wedding.schedule.map((step, index) => {
             const hasGps = hasStepCoordinates(step);
             const isClockTime = Boolean(parseTimeParts(step.time));
+            const stepDate = step.date
+              ? { ...wedding, event: { ...wedding.event, date: step.date } }
+              : wedding;
+            const formattedDate = formatWeddingDate(stepDate);
             const timeLabel = step.time.trim()
               ? isClockTime
                 ? `À partir de ${formatTimeDisplay(step.time)}`

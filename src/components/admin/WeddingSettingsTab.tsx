@@ -235,6 +235,7 @@ export function WeddingSettingsTab({
       schedule: schedule
         .filter((s) => s.title.trim().length > 0)
         .map((s) => ({
+          date: s.date?.trim() || undefined,
           time: s.time.trim(),
           title: s.title.trim(),
           location: s.location.trim(),
@@ -785,7 +786,14 @@ export function WeddingSettingsTab({
                   </button>
                 </div>
               </div>
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid gap-2.5 sm:grid-cols-4">
+                <input
+                  type="date"
+                  aria-label={`Date de l’étape ${index + 1}`}
+                  value={/^\d{4}-\d{2}-\d{2}$/.test(step.date ?? '') ? step.date : ''}
+                  onChange={(e) => updateStep(index, { date: e.target.value || undefined })}
+                  className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm"
+                />
                 <input
                   type="text"
                   placeholder="Heure (ex. 16:00)"
@@ -798,7 +806,7 @@ export function WeddingSettingsTab({
                   placeholder="Titre de l’étape *"
                   value={step.title}
                   onChange={(e) => updateStep(index, { title: e.target.value })}
-                  className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm sm:col-span-2"
+                  className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm sm:col-span-3"
                 />
                 <input
                   type="text"
@@ -812,7 +820,7 @@ export function WeddingSettingsTab({
                   placeholder="Détails (optionnel)"
                   value={step.description ?? ''}
                   onChange={(e) => updateStep(index, { description: e.target.value })}
-                  className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm sm:col-span-2"
+                  className="min-h-[42px] rounded-lg border border-gold/45 bg-surface px-3 text-sm sm:col-span-3"
                 />
               </div>
 

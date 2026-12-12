@@ -19,6 +19,8 @@ export interface ThemePalette {
 }
 
 export interface ScheduleStep {
+  /** Format attendu : AAAA-MM-JJ (facultatif, sinon date principale du mariage) */
+  date?: string;
   time: string;
   title: string;
   location: string;
@@ -321,7 +323,7 @@ export const wedding: WeddingConfig = {
     photoAlt: 'Photo des mariés',
   },
   event: {
-    date: '2026-12-27',
+    date: '2026-12-26',
     welcomeTime: 'TODO_HEURE_ACCUEIL',
     startTime: 'TODO_HEURE',
     endTime: 'TODO_HEURE_FIN',
@@ -339,6 +341,7 @@ export const wedding: WeddingConfig = {
   },
   schedule: [
     {
+      date: '2026-12-27',
       time: 'Toute la journée',
       title: 'Thiétal chez le marié',
       location: 'Cité Gadaye, Guédiawaye',

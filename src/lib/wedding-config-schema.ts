@@ -5,6 +5,7 @@ import { isTodoValue } from '@/lib/wedding-helpers';
 const coordSchema = z.union([z.number(), z.string().trim().max(40)]);
 
 const scheduleStepSchema = z.object({
+  date: z.string().trim().max(40).optional(),
   time: z.string().trim().max(40),
   title: z.string().trim().min(1, 'Titre requis').max(140),
   location: z.string().trim().max(160).default(''),
