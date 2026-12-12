@@ -27,7 +27,8 @@ interface AfficheProps {
 interface PosterPreviewProps {
   wedding: WeddingConfig;
   enlarged?: boolean;
-  imgSrc: string;
+  showImage?: boolean;
+  imgSrc?: string;
   onImageError: () => void;
   formattedDate: string;
   cityLabel: string;
@@ -36,6 +37,7 @@ interface PosterPreviewProps {
 function PosterPreview({
   wedding,
   enlarged = false,
+  showImage = true,
   imgSrc,
   onImageError,
   formattedDate,
@@ -62,18 +64,19 @@ function PosterPreview({
         </span>
       </div>
 
-      {/* Arche photo des mariés sans déformation */}
-      <div className="relative z-10 my-2 h-44 w-36 overflow-hidden rounded-t-full rounded-b-xl border-2 border-gold bg-accent sm:h-48 sm:w-40">
-        <Image
-          src={imgSrc}
-          alt={wedding.couple.photoAlt}
-          fill
-          sizes="(max-width: 480px) 180px, 240px"
-          unoptimized
-          onError={onImageError}
-          className="object-cover object-top"
-        />
-      </div>
+      {showImage && imgSrc && (
+        <div className="relative z-10 my-2 h-44 w-36 overflow-hidden rounded-t-full rounded-b-xl border-2 border-gold bg-accent sm:h-48 sm:w-40">
+          <Image
+            src={imgSrc}
+            alt={wedding.couple.photoAlt}
+            fill
+            sizes="(max-width: 480px) 180px, 240px"
+            unoptimized
+            onError={onImageError}
+            className="object-cover object-top"
+          />
+        </div>
+      )}
 
       <div className="relative z-10 flex flex-col items-center px-2">
         <p className="font-serif text-3xl font-semibold leading-tight text-accent sm:text-4xl">
@@ -142,7 +145,7 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
             {wedding.texts.poster.sectionSubtitle}
           </p>
 
-          {/* Triptyque d'arches décoratives sur ordinateur + arche centrale lumineuse cliquable */}
+          {/* Affiche textuelle cliquable et visuel décoratif latéral */}
           <div className="relative mt-8 flex items-center justify-center gap-5">
             <div
               aria-hidden="true"
@@ -164,19 +167,11 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               aria-label={wedding.texts.poster.zoomAction}
               className="group relative block w-full max-w-[330px] shrink-0 cursor-zoom-in rounded-t-[200px] rounded-b-2xl focus:outline-none focus:ring-2 focus:ring-[#E5CB90]"
             >
-              <div className="relative overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F3DEC0]/55 bg-[#FFFDF9] p-4 pb-5 shadow-[0_28px_64px_-16px_rgba(8,1,4,0.75)]">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[180px] rounded-b-xl bg-[#EFE2D4]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/decor/decor-arch-2.jpg"
-                    alt="Montage décoratif floral et lanternes dorées du faire-part"
-                    loading="eager"
-                    decoding="async"
-                    className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
-                  />
-                </div>
-
-                <div className="mt-4 px-2">
+              <div className="flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-t-[200px] rounded-b-2xl border border-[#F3DEC0]/55 bg-[#FFFDF9] px-6 py-10 shadow-[0_28px_64px_-16px_rgba(8,1,4,0.75)] sm:min-h-[390px] sm:px-8">
+                <span aria-hidden="true" className="mb-5 text-2xl text-[#A17E49]">
+                  ✦
+                </span>
+                <div className="px-2">
                   <p className="font-script text-[32px] leading-[1.12] text-[#3A1C21] sm:text-[36px]">
                     <span className="block">{scriptP1}</span>
                     <span className="my-0.5 block font-serif text-xl italic text-[#A17E49]">
@@ -199,19 +194,6 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               </span>
             </button>
 
-            <div
-              aria-hidden="true"
-              className="relative hidden aspect-[4/5] w-[215px] shrink-0 overflow-hidden rounded-t-[999px] rounded-b-xl border border-[#F3DEC0]/40 bg-[#EFE2D4] opacity-90 shadow-[0_24px_54px_-18px_rgba(8,1,4,0.7)] md:block"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/decor/decor-arch-3.jpg"
-                alt=""
-                loading="eager"
-                decoding="async"
-                className="h-full w-full object-cover object-center"
-              />
-            </div>
           </div>
 
           <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -261,7 +243,7 @@ export function Affiche({ hasCouplePhoto }: AfficheProps) {
               <PosterPreview
                 wedding={wedding}
                 enlarged
-                imgSrc="/images/decor/decor-arch-2.jpg"
+                showImage={false}
                 onImageError={handleImageError}
                 formattedDate={formattedDate.fullDate}
                 cityLabel={cityLabel}

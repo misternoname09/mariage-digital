@@ -27,9 +27,8 @@ interface EditorialChapter {
 }
 
 /**
- * 4 chapitres éditoriaux en arches alternées séparés par un fil d'or vertical
- * avec losanges dorés et halos solaires (Images 1–4 du modèle),
- * illustrés par 4 montages décoratifs de mariage haute couture différents.
+ * 4 chapitres éditoriaux alternant visuel et textes, séparés par un fil d'or
+ * vertical avec losanges dorés et halos solaires.
  */
 export function EditorialCouplePortrait() {
   const wedding = useWeddingConfig();
@@ -117,8 +116,6 @@ export function EditorialCouplePortrait() {
       eyebrow: 'La soirée',
       title: 'La célébration',
       body: receptionBody,
-      image: '/images/decor/decor-arch-3.jpg',
-      imageAlt: 'Table de réception aux chandelles, velours bordeaux et compositions florales',
       imagePosition: 'left',
     },
     {
@@ -127,8 +124,6 @@ export function EditorialCouplePortrait() {
       eyebrow: 'L’éternité',
       title: 'Pour la vie',
       body: `Ce ${fullDateLabel} scelle une promesse de sérénité, de tendresse et de baraka. Votre présence et vos bénédictions illumineront à jamais ce grand jour.`,
-      image: '/images/decor/decor-arch-4.jpg',
-      imageAlt: 'Encensoir doré, sceau de cire bordeaux, soie poudrée et lueurs de lanternes',
       imagePosition: 'right',
     },
   ];
@@ -136,7 +131,7 @@ export function EditorialCouplePortrait() {
   return (
     <section
       id="notre-union"
-      aria-label="Notre union en images"
+      aria-label="Notre union"
       className="relative scroll-mt-4 overflow-hidden px-5 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-14"
     >
       {/* Douces poussières lumineuses dorées dans le fond crème */}
