@@ -227,7 +227,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           {/* Bloc 3 : Compte à rebours */}
           <CompteARebours />
 
-          {/* Bloc 4 : Programme de la journée (timeline centrée + carte GPS par étape) */}
+          {/* Bloc 4 : Programme de la journée (cartes datées + itinéraire GPS par étape) */}
           <Programme />
 
           {/* Bloc 5 : Lieu (mosquée, carte interactive intégrée + modale GPS complète) */}
