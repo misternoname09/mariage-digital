@@ -1,8 +1,9 @@
-'use client';
+﻿'use client';
 
-import React, { useState } from 'react';
-import { ChevronRight, Clock, MapPin, Navigation } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Calendar, CalendarPlus, ChevronRight, Clock, MapPin, Navigation } from 'lucide-react';
 import type { ScheduleStep } from '@/config/wedding';
+import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import {
   formatEditorialTime,
   formatTimeDisplay,
@@ -36,11 +37,75 @@ function hasStepCoordinates(step: ScheduleStep): boolean {
   );
 }
 
+type ProgrammeCalendarVariant = 'editorial' | 'light';
+
+const PROGRAMME_CALENDAR_STYLES: Record<
+  ProgrammeCalendarVariant,
+  {
+    wrapper: string;
+    ics: string;
+    icsIcon: string;
+    google: string;
+    googleIcon: string;
+  }
+> = {
+  editorial: {
+    wrapper: 'mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap',
+    ics: 'inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#E5CB90] px-6 py-2.5 font-serif text-[14px] font-medium tracking-wide text-[#280B12] shadow-[0_10px_28px_-10px_rgba(233,205,146,0.35)] transition hover:bg-[#F2DCAB] focus:outline-none focus:ring-2 focus:ring-[#E5CB90]',
+    icsIcon: 'h-4 w-4 shrink-0 text-[#280B12]',
+    google: 'inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5CB90]/45 bg-white/[0.06] px-6 py-2.5 font-serif text-[14px] tracking-wide text-[#FAF0DF] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-[#E5CB90]',
+    googleIcon: 'h-4 w-4 shrink-0 text-[#E5CB90]',
+  },
+  light: {
+    wrapper: 'mt-8 flex flex-col gap-3',
+    ics: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface',
+    icsIcon: 'h-4 w-4 shrink-0 text-gold-light',
+    google: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold bg-ivory px-5 py-3 text-sm font-semibold text-accent transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface',
+    googleIcon: 'h-4 w-4 shrink-0 text-gold-dark',
+  },
+};
+
+function ProgrammeCalendarButtons({
+  googleCalendarUrl,
+  icsLabel,
+  googleLabel,
+  variant,
+}: {
+  googleCalendarUrl: string;
+  icsLabel: string;
+  googleLabel: string;
+  variant: ProgrammeCalendarVariant;
+}) {
+  const styles = PROGRAMME_CALENDAR_STYLES[variant];
+  return (
+    <div className={styles.wrapper}>
+      <a
+        href="/calendrier.ics"
+        download="faire-part-mariage.ics"
+        className={styles.ics}
+      >
+        <CalendarPlus className={styles.icsIcon} aria-hidden="true" />
+        <span>{icsLabel}</span>
+      </a>
+      <a
+        href={googleCalendarUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.google}
+      >
+        <Calendar className={styles.googleIcon} aria-hidden="true" />
+        <span>{googleLabel}</span>
+      </a>
+    </div>
+  );
+}
+
 export function Programme() {
   const wedding = useWeddingConfig();
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const [selectedTarget, setSelectedTarget] = useState<LocationTarget | null>(null);
+  const googleCalendarUrl = useMemo(() => buildGoogleCalendarUrl(wedding), [wedding]);
 
   const openStepLocation = (step: ScheduleStep) => {
     if (step.lat === undefined || step.lng === undefined) return;
@@ -124,6 +189,13 @@ export function Programme() {
               );
             })}
           </ol>
+        
+          <ProgrammeCalendarButtons
+            googleCalendarUrl={googleCalendarUrl}
+            icsLabel={wedding.texts.dateTime.addToCalendarIcs}
+            googleLabel={wedding.texts.dateTime.addToGoogleCalendar}
+            variant="editorial"
+          />
         </Reveal>
 
         {selectedTarget !== null && (
@@ -297,6 +369,13 @@ export function Programme() {
             })}
           </ol>
         )}
+      
+        <ProgrammeCalendarButtons
+          googleCalendarUrl={googleCalendarUrl}
+          icsLabel={wedding.texts.dateTime.addToCalendarIcs}
+          googleLabel={wedding.texts.dateTime.addToGoogleCalendar}
+          variant="light"
+        />
       </Reveal>
 
       {selectedTarget !== null && (

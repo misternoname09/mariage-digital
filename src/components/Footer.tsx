@@ -1,8 +1,7 @@
 ﻿'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Calendar, CalendarPlus, Check, Copy, Share2 } from 'lucide-react';
-import { buildGoogleCalendarUrl } from '@/lib/calendar';
+import { Check, Copy, Share2 } from 'lucide-react';
 import { buildWhatsAppAnnouncement, buildWhatsAppShareUrl } from '@/lib/share';
 import {
   formatDayAndMonthFrench,
@@ -21,76 +20,6 @@ import {
 } from '@/components/Ornaments';
 import { useWeddingConfig } from '@/components/WeddingConfigContext';
 
-type CalendarButtonsVariant = 'editorial' | 'ivory' | 'default';
-
-const CALENDAR_STYLES: Record<
-  CalendarButtonsVariant,
-  {
-    wrapper: string;
-    ics: string;
-    icsIcon: string;
-    google: string;
-    googleIcon: string;
-  }
-> = {
-  editorial: {
-    wrapper: 'mx-auto mt-8 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row',
-    ics: 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#E5CB90] px-6 py-2.5 font-serif text-[14px] font-medium tracking-wide text-[#280B12] shadow-[0_10px_28px_-10px_rgba(233,205,146,0.35)] transition hover:bg-[#F2DCAB] focus:outline-none focus:ring-2 focus:ring-[#E5CB90] sm:w-auto',
-    icsIcon: 'h-4 w-4 shrink-0 text-[#280B12]',
-    google: 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#E5CB90]/45 bg-[#2A0B14]/75 px-6 py-2.5 font-serif text-[14px] tracking-wide text-[#FAF0DF] backdrop-blur-sm transition hover:border-[#E5CB90] hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-[#E5CB90] sm:w-auto',
-    googleIcon: 'h-4 w-4 shrink-0 text-[#E5CB90]',
-  },
-  ivory: {
-    wrapper: 'mt-4 flex flex-col gap-3',
-    ics: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-surface px-5 py-3 text-sm font-semibold text-accent transition hover:bg-ivory focus:outline-none focus:ring-2 focus:ring-gold',
-    icsIcon: 'h-4 w-4 shrink-0 text-gold-dark',
-    google: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold bg-ivory px-5 py-3 text-sm font-semibold text-accent transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-gold',
-    googleIcon: 'h-4 w-4 shrink-0 text-gold-dark',
-  },
-  default: {
-    wrapper: 'mt-4 flex flex-col gap-3',
-    ics: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold/55 bg-accent-dark/50 px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold-light',
-    icsIcon: 'h-4 w-4 shrink-0 text-gold-light',
-    google: 'inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold/55 bg-accent-dark/50 px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold-light',
-    googleIcon: 'h-4 w-4 shrink-0 text-gold-light',
-  },
-};
-
-function CalendarButtons({
-  googleCalendarUrl,
-  icsLabel,
-  googleLabel,
-  variant,
-}: {
-  googleCalendarUrl: string;
-  icsLabel: string;
-  googleLabel: string;
-  variant: CalendarButtonsVariant;
-}) {
-  const styles = CALENDAR_STYLES[variant];
-  return (
-    <div className={styles.wrapper}>
-      <a
-        href="/calendrier.ics"
-        download="faire-part-mariage.ics"
-        className={styles.ics}
-      >
-        <CalendarPlus className={styles.icsIcon} aria-hidden="true" />
-        <span>{icsLabel}</span>
-      </a>
-      <a
-        href={googleCalendarUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={styles.google}
-      >
-        <Calendar className={styles.googleIcon} aria-hidden="true" />
-        <span>{googleLabel}</span>
-      </a>
-    </div>
-  );
-}
-
 export function Footer() {
   const wedding = useWeddingConfig();
   const isEditorialDusk = isEditorialDuskTheme(wedding);
@@ -99,7 +28,6 @@ export function Footer() {
 
   const announcementText = useMemo(() => buildWhatsAppAnnouncement(wedding), [wedding]);
   const shareUrl = useMemo(() => buildWhatsAppShareUrl(wedding), [wedding]);
-  const googleCalendarUrl = useMemo(() => buildGoogleCalendarUrl(wedding), [wedding]);
 
   const handleCopyAnnouncement = async () => {
     try {
@@ -169,16 +97,8 @@ export function Footer() {
             </p>
           </div>
 
-          {/* Ajout au calendrier (.ics & Google Agenda) */}
-          <CalendarButtons
-            googleCalendarUrl={googleCalendarUrl}
-            icsLabel={wedding.texts.dateTime.addToCalendarIcs}
-            googleLabel={wedding.texts.dateTime.addToGoogleCalendar}
-            variant="editorial"
-          />
-
           {/* Partage WhatsApp & copie d'annonce (style ovale fin sur velours étoilé) */}
-          <div className="mx-auto mt-4 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mx-auto mt-10 flex max-w-xl flex-col items-center justify-center gap-3 sm:flex-row">
             <a
               href={shareUrl}
               target="_blank"
@@ -260,12 +180,6 @@ export function Footer() {
               )}
             </button>
           </div>
-          <CalendarButtons
-            googleCalendarUrl={googleCalendarUrl}
-            icsLabel={wedding.texts.dateTime.addToCalendarIcs}
-            googleLabel={wedding.texts.dateTime.addToGoogleCalendar}
-            variant="ivory"
-          />
 
           <div className="mx-auto my-8 h-px w-24 bg-gold/45" aria-hidden="true" />
 
@@ -322,12 +236,6 @@ export function Footer() {
             )}
           </button>
         </div>
-        <CalendarButtons
-          googleCalendarUrl={googleCalendarUrl}
-          icsLabel={wedding.texts.dateTime.addToCalendarIcs}
-          googleLabel={wedding.texts.dateTime.addToGoogleCalendar}
-          variant="default"
-        />
 
         <div className="mx-auto my-8 h-px w-24 bg-gold/45" aria-hidden="true" />
 
