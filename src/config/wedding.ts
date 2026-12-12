@@ -321,7 +321,7 @@ export const wedding: WeddingConfig = {
     photoAlt: 'Photo des mariés',
   },
   event: {
-    date: 'TODO_DATE',
+    date: '2026-12-27',
     welcomeTime: 'TODO_HEURE_ACCUEIL',
     startTime: 'TODO_HEURE',
     endTime: 'TODO_HEURE_FIN',
@@ -338,6 +338,13 @@ export const wedding: WeddingConfig = {
     landmark: 'Pharmacie Xandar',
   },
   schedule: [
+    {
+      time: 'Toute la journée',
+      title: 'Thiétal chez le marié',
+      location: 'Cité Gadaye, Guédiawaye',
+      address: 'Cité Gadaye, Guédiawaye, Sénégal',
+      landmark: 'Terminus des lignes 42 et 30',
+    },
     {
       time: '16:45',
       title: 'Takk Jakk',
