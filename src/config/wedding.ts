@@ -322,13 +322,13 @@ export const wedding: WeddingConfig = {
     defaultDurationHours: 6,
   },
   venue: {
-    name: 'TODO_LIEU',
-    address: 'TODO_ADRESSE',
-    city: 'TODO_VILLE',
-    country: 'TODO_PAYS',
-    lat: 'TODO_LAT',
-    lng: 'TODO_LNG',
-    landmark: 'TODO_REPERE',
+    name: 'Ouest Foire',
+    address: 'Ouest Foire, pharmacie Xandar',
+    city: 'Dakar',
+    country: 'Sénégal',
+    lat: 14.75128,
+    lng: -17.47232,
+    landmark: 'Pharmacie Xandar',
   },
   schedule: [
     {
@@ -341,6 +341,10 @@ export const wedding: WeddingConfig = {
       title: 'Célébration',
       location: 'Ouest Foire, pharmacie Xandar',
       description: 'Avec la famille et les amis',
+      address: 'Ouest Foire, Dakar',
+      landmark: 'Pharmacie Xandar',
+      lat: 14.75128,
+      lng: -17.47232,
     },
   ],
   practicalInfo: {
