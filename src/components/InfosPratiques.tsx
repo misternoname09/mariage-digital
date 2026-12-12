@@ -73,6 +73,8 @@ export function InfosPratiques() {
       whatsappUrl: buildWhatsAppUrlForPhone(contact.phone, wedding),
       callUrl: buildDirectCallUrl(contact.phone),
     }));
+  const thirdContact = optionalContacts.find((contact) => contact.id === 'third');
+  const fourthContact = optionalContacts.find((contact) => contact.id === 'fourth');
 
   const coordinatorContacts = [
     {
@@ -84,6 +86,7 @@ export function InfosPratiques() {
       whatsappUrl: buildWhatsAppUrlForPhone(primaryPhone, wedding),
       callUrl: buildDirectCallUrl(primaryPhone),
     },
+    ...(thirdContact ? [thirdContact] : []),
     ...(hasSecondaryContact
       ? [
           {
@@ -99,7 +102,7 @@ export function InfosPratiques() {
           },
         ]
       : []),
-    ...optionalContacts,
+    ...(fourthContact ? [fourthContact] : []),
   ];
   const hasMultipleContacts = coordinatorContacts.length > 1;
 
