@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { getEffectiveWeddingState } from '@/lib/wedding-store';
 import { getPublishedWishes } from '@/lib/wishes';
 import { isEditorialDuskTheme } from '@/lib/wedding-helpers';
@@ -6,10 +6,7 @@ import { EnvelopeIntro } from '@/components/EnvelopeIntro';
 import { AmbientMusicPlayer } from '@/components/AmbientMusicPlayer';
 import { Hero } from '@/components/Hero';
 import { EditorialCouplePortrait } from '@/components/EditorialCouplePortrait';
-import {
-  EditorialPourVousDeux,
-  EditorialSunsetInterlude,
-} from '@/components/EditorialPourVousDeux';
+import { EditorialPourVousDeux } from '@/components/EditorialPourVousDeux';
 import { DateHeure } from '@/components/DateHeure';
 import { CompteARebours } from '@/components/CompteARebours';
 import { Programme } from '@/components/Programme';
@@ -192,8 +189,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           {/* La date (avec cases à gratter optionnelles & boutons calendrier) */}
           <DateHeure config={config} />
 
-          {/* Horizon rosé lumineux (transition poétique vers la nuit étoilée) */}
-          <EditorialSunsetInterlude />
+          {/* Transition douce du fond crème vers le ciel velours bordeaux */}
+          <div aria-hidden="true" className="h-14 bg-gradient-to-b from-transparent to-[#4B1323] sm:h-20" />
 
           {/* Ciel velours bordeaux étoilé continu : Pour vous deux -> Le grand jour -> Lieux -> Vœux -> RSVP -> Finale */}
           <div className="editorial-starry-velvet">

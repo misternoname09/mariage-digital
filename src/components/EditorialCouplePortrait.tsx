@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import Image from 'next/image';
@@ -20,8 +20,8 @@ interface EditorialChapter {
   subtitle?: string;
   body: string;
   duaQuote?: string;
-  image: string;
-  imageAlt: string;
+  image?: string;
+  imageAlt?: string;
   imagePosition: 'left' | 'right';
 }
 
@@ -108,8 +108,6 @@ export function EditorialCouplePortrait() {
       body: `À ${ceremonyTime}, ${ceremonyTitle} consacrera l’union de ${p1} et ${p2}${
         venueName ? ` à ${venueName}` : ''
       } (${city}), entourés de leurs familles, de leurs proches et de leurs plus belles prières.`,
-      image: '/images/decor/decor-arch-2.jpg',
-      imageAlt: 'Arche cérémoniale sculptée ornée de fleurs blanches et lanternes dorées',
       imagePosition: 'right',
     },
     {
@@ -164,144 +162,112 @@ export function EditorialCouplePortrait() {
 
           {chapters.map((chapter, idx) => {
             const isLeft = chapter.imagePosition === 'left';
+            const hasImage = Boolean(chapter.image);
+
+            const textBlock = (alignCenter: boolean) => (
+              <div
+                className={
+                  alignCenter
+                    ? 'mx-auto max-w-[460px] rounded-2xl bg-[#FCF7EE]/90 px-6 py-4 text-center backdrop-blur-[2px]'
+                    : `mx-auto max-w-[370px] ${isLeft ? 'md:ml-0 md:mr-auto' : 'md:ml-auto md:mr-0'}`
+                }
+              >
+                <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A27E46]">
+                  {chapter.numeral} · {chapter.eyebrow}
+                </p>
+                <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
+                  {chapter.title}
+                </h3>
+                {chapter.subtitle && (
+                  <p className="mt-2 font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-[#8E683B]">
+                    {chapter.subtitle}
+                  </p>
+                )}
+                <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
+                  {chapter.body}
+                </p>
+                {chapter.duaQuote && (
+                  <blockquote className="mt-5 border-l-2 border-[#CFA968]/75 pl-4 text-left font-serif text-[16.5px] italic leading-[1.72] text-[#6B3E38]">
+                    <span
+                      aria-hidden="true"
+                      className="mr-1.5 text-[11px] not-italic text-[#C49F5E]"
+                    >
+                      ✦
+                    </span>
+                    {chapter.duaQuote}
+                  </blockquote>
+                )}
+              </div>
+            );
+
+            const imageBlock = hasImage && chapter.image && (
+              <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#CFA968]/45"
+                />
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_28px_62px_-22px_rgba(68,26,24,0.32)]">
+                  <Image
+                    src={chapter.image}
+                    alt={chapter.imageAlt ?? ''}
+                    fill
+                    priority={idx === 0}
+                    sizes="(max-width: 768px) 88vw, 380px"
+                    className="object-cover object-center transition duration-700 hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/25"
+                  />
+                </div>
+              </div>
+            );
+
             return (
               <Reveal key={chapter.id}>
-                <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_56px_1fr] md:gap-8">
-                  {/* Halo solaire doux derrière le fil central (Images 1–4) */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute left-1/2 top-1/2 hidden h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,253,246,0.92)_0%,rgba(248,229,192,0.45)_38%,transparent_72%)] blur-md md:block"
-                  />
+                {hasImage ? (
+                  <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_56px_1fr] md:gap-8">
+                    {/* Halo solaire doux derrière le fil central (Images 1–4) */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-1/2 hidden h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,253,246,0.92)_0%,rgba(248,229,192,0.45)_38%,transparent_72%)] blur-md md:block"
+                    />
 
-                  {/* Colonne 1 : Image si gauche, Texte si droite */}
-                  <div
-                    className={
-                      isLeft
-                        ? 'flex justify-center md:col-start-1 md:row-start-1 md:justify-end'
-                        : 'order-2 text-left md:order-none md:col-start-1 md:row-start-1 md:pr-6'
-                    }
-                  >
-                    {isLeft ? (
-                      <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#CFA968]/45"
-                        />
-                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_28px_62px_-22px_rgba(68,26,24,0.32)]">
-                          <Image
-                            src={chapter.image}
-                            alt={chapter.imageAlt}
-                            fill
-                            priority={idx === 0}
-                            sizes="(max-width: 768px) 88vw, 380px"
-                            className="object-cover object-center transition duration-700 hover:scale-[1.03]"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/25"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="mx-auto max-w-[370px] md:ml-auto md:mr-0">
-                        <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A27E46]">
-                          {chapter.numeral} · {chapter.eyebrow}
-                        </p>
-                        <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
-                          {chapter.title}
-                        </h3>
-                        {chapter.subtitle && (
-                          <p className="mt-2 font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-[#8E683B]">
-                            {chapter.subtitle}
-                          </p>
-                        )}
-                        <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
-                          {chapter.body}
-                        </p>
-                        {chapter.duaQuote && (
-                          <blockquote className="mt-5 border-l-2 border-[#CFA968]/75 pl-4 font-serif text-[16.5px] italic leading-[1.72] text-[#6B3E38]">
-                            <span
-                              aria-hidden="true"
-                              className="mr-1.5 text-[11px] not-italic text-[#C49F5E]"
-                            >
-                              ✦
-                            </span>
-                            {chapter.duaQuote}
-                          </blockquote>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                    {/* Colonne 1 : Image si gauche, Texte si droite */}
+                    <div
+                      className={
+                        isLeft
+                          ? 'flex justify-center md:col-start-1 md:row-start-1 md:justify-end'
+                          : 'order-2 text-left md:order-none md:col-start-1 md:row-start-1 md:pr-6'
+                      }
+                    >
+                      {isLeft ? imageBlock : textBlock(false)}
+                    </div>
 
-                  {/* Colonne centrale : Losange doré sur le fil vertical (desktop) */}
-                  <div
-                    aria-hidden="true"
-                    className="relative z-10 hidden items-center justify-center md:col-start-2 md:row-start-1 md:flex"
-                  >
-                    <span className="text-[12px] leading-none text-[#C49F5E] drop-shadow-[0_0_10px_rgba(255,250,235,0.95)]">
-                      ◆
-                    </span>
-                  </div>
+                    {/* Colonne centrale : Losange doré sur le fil vertical (desktop) */}
+                    <div
+                      aria-hidden="true"
+                      className="relative z-10 hidden items-center justify-center md:col-start-2 md:row-start-1 md:flex"
+                    >
+                      <span className="text-[12px] leading-none text-[#C49F5E] drop-shadow-[0_0_10px_rgba(255,250,235,0.95)]">
+                        ◆
+                      </span>
+                    </div>
 
-                  {/* Colonne 3 : Texte si gauche, Image si droite */}
-                  <div
-                    className={
-                      isLeft
-                        ? 'text-left md:col-start-3 md:row-start-1 md:pl-6'
-                        : 'order-1 flex justify-center md:order-none md:col-start-3 md:row-start-1 md:justify-start'
-                    }
-                  >
-                    {isLeft ? (
-                      <div className="mx-auto max-w-[370px] md:ml-0 md:mr-auto">
-                        <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.26em] text-[#A27E46]">
-                          {chapter.numeral} · {chapter.eyebrow}
-                        </p>
-                        <h3 className="mt-1.5 font-script text-[42px] font-normal leading-tight text-[#2E1C15] sm:text-[48px]">
-                          {chapter.title}
-                        </h3>
-                        {chapter.subtitle && (
-                          <p className="mt-2 font-serif text-[13px] font-semibold uppercase tracking-[0.18em] text-[#8E683B]">
-                            {chapter.subtitle}
-                          </p>
-                        )}
-                        <p className="mt-3.5 whitespace-pre-line font-serif text-[17.5px] leading-[1.78] text-[#4E382F] sm:text-[18.5px]">
-                          {chapter.body}
-                        </p>
-                        {chapter.duaQuote && (
-                          <blockquote className="mt-5 border-l-2 border-[#CFA968]/75 pl-4 font-serif text-[16.5px] italic leading-[1.72] text-[#6B3E38]">
-                            <span
-                              aria-hidden="true"
-                              className="mr-1.5 text-[11px] not-italic text-[#C49F5E]"
-                            >
-                              ✦
-                            </span>
-                            {chapter.duaQuote}
-                          </blockquote>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="relative w-full max-w-[340px] sm:max-w-[380px]">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute -inset-2.5 rounded-t-[999px] rounded-b-xl border border-[#CFA968]/45"
-                        />
-                        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-t-[999px] rounded-b-md bg-[#EFE2D4] shadow-[0_28px_62px_-22px_rgba(68,26,24,0.32)]">
-                          <Image
-                            src={chapter.image}
-                            alt={chapter.imageAlt}
-                            fill
-                            sizes="(max-width: 768px) 88vw, 380px"
-                            className="object-cover object-center transition duration-700 hover:scale-[1.03]"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 rounded-t-[999px] ring-1 ring-inset ring-white/25"
-                          />
-                        </div>
-                      </div>
-                    )}
+                    {/* Colonne 3 : Texte si gauche, Image si droite */}
+                    <div
+                      className={
+                        isLeft
+                          ? 'text-left md:col-start-3 md:row-start-1 md:pl-6'
+                          : 'order-1 flex justify-center md:order-none md:col-start-3 md:row-start-1 md:justify-start'
+                      }
+                    >
+                      {isLeft ? textBlock(false) : imageBlock}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="relative z-10">{textBlock(true)}</div>
+                )}
 
                 {/* Petit losange doré discret entre les chapitres sur mobile */}
                 {idx < chapters.length - 1 && (

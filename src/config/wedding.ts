@@ -1,4 +1,4 @@
-export type ThemePresetName =
+﻿export type ThemePresetName =
   | 'editorial-dusk'
   | 'ivory-royal'
   | 'deep-green'
@@ -332,20 +332,15 @@ export const wedding: WeddingConfig = {
   },
   schedule: [
     {
-      time: 'TODO_HEURE_ACCUEIL',
-      title: 'TODO_PROGRAMME_ETAPE_1',
-      location: 'TODO_LIEU',
-      description: 'TODO_PROGRAMME',
+      time: '16:45',
+      title: 'Takk Jakk',
+      location: 'HLM Grand Medine',
     },
     {
-      time: 'TODO_HEURE',
-      title: 'TODO_PROGRAMME_ETAPE_2',
-      location: 'TODO_LIEU',
-    },
-    {
-      time: 'TODO_HEURE_FIN',
-      title: 'TODO_PROGRAMME_ETAPE_3',
-      location: 'TODO_LIEU',
+      time: '18:00',
+      title: 'Célébration',
+      location: 'Ouest Foire, pharmacie Xandar',
+      description: 'Avec la famille et les amis',
     },
   ],
   practicalInfo: {

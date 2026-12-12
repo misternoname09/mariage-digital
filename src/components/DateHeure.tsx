@@ -1,7 +1,6 @@
-import React from 'react';
-import { Calendar, CalendarPlus, Clock, Globe } from 'lucide-react';
+﻿import React from 'react';
+import { Calendar, Clock, Globe } from 'lucide-react';
 import { wedding as defaultWedding, type WeddingConfig } from '@/config/wedding';
-import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import {
   formatTimeDisplay,
   formatWeddingDate,
@@ -17,7 +16,6 @@ export function DateHeure({ config = defaultWedding }: { config?: WeddingConfig 
   const formattedDate = formatWeddingDate(wedding);
   const welcomeTime = formatTimeDisplay(wedding.event.welcomeTime);
   const startTime = formatTimeDisplay(wedding.event.startTime);
-  const googleCalendarUrl = buildGoogleCalendarUrl(wedding);
   const isEditorialDusk = isEditorialDuskTheme(wedding);
   const isIvory = isIvoryRoyalTheme(wedding);
   const showScratch = wedding.experience.scratchDateEnabled && formattedDate.isValid;
@@ -81,26 +79,6 @@ export function DateHeure({ config = defaultWedding }: { config?: WeddingConfig 
                 {wedding.texts.dateTime.timezoneLabel} : {wedding.event.timezone}
               </span>
             </p>
-
-            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-              <a
-                href="/calendrier.ics"
-                download="faire-part-mariage.ics"
-                className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[#6E2233] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#FCF6EC] shadow-[0_10px_24px_-12px_rgba(78,20,34,0.5)] transition hover:bg-[#521624] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
-              >
-                <CalendarPlus className="h-4 w-4 text-[#EAD098]" aria-hidden="true" />
-                <span>{wedding.texts.dateTime.addToCalendarIcs}</span>
-              </a>
-              <a
-                href={googleCalendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[#B99564]/65 bg-[#FFFDF8]/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#5B2230] transition hover:bg-[#FFFDF8] focus:outline-none focus:ring-2 focus:ring-[#D6B370]"
-              >
-                <Calendar className="h-4 w-4 text-[#9A7840]" aria-hidden="true" />
-                <span>{wedding.texts.dateTime.addToGoogleCalendar}</span>
-              </a>
-            </div>
           </div>
         </Reveal>
       </section>
@@ -195,27 +173,6 @@ export function DateHeure({ config = defaultWedding }: { config?: WeddingConfig 
                 {wedding.texts.dateTime.timezoneLabel} : {wedding.event.timezone}
               </span>
             </p>
-
-            <div className="mt-6 flex flex-col gap-3">
-              <a
-                href="/calendrier.ics"
-                download="faire-part-mariage.ics"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-ivory transition hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface"
-              >
-                <CalendarPlus className="h-4 w-4 text-gold-light" aria-hidden="true" />
-                <span>{wedding.texts.dateTime.addToCalendarIcs}</span>
-              </a>
-
-              <a
-                href={googleCalendarUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-gold bg-ivory px-5 py-3 text-sm font-semibold text-accent transition hover:bg-surface-alt focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-surface"
-              >
-                <Calendar className="h-4 w-4 text-gold-dark" aria-hidden="true" />
-                <span>{wedding.texts.dateTime.addToGoogleCalendar}</span>
-              </a>
-            </div>
           </div>
         </div>
       </Reveal>

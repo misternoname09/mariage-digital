@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React from 'react';
 import {
@@ -18,45 +18,6 @@ function extractShortHandle(name: string): string {
   const last = parts[parts.length - 1] ?? '';
   if (!last) return '';
   return last.charAt(0).toUpperCase() + last.slice(1).toLowerCase();
-}
-
-/**
- * Interlude poétique sur horizon rosé lumineux (Image 5)
- * suivi du bloc « Pour vous deux » dans le ciel velours étoilé (Image 6).
- */
-export function EditorialSunsetInterlude() {
-  const wedding = useWeddingConfig();
-  const city = !isTodoValue(wedding.venue.city) ? wedding.venue.city : 'Dakar';
-
-  return (
-    <section
-      aria-label="Transition poétique"
-      className="editorial-sunset-horizon relative overflow-hidden px-5 py-24 text-center sm:px-8 sm:py-32"
-    >
-      {/* Particules lumineuses douces sur l'horizon rosé */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <span className="absolute left-[12%] top-[24%] h-2.5 w-2.5 rounded-full bg-[#FFF7E8]/60 blur-[1px]" />
-        <span className="absolute right-[15%] top-[30%] h-3 w-3 rounded-full bg-[#FFF7E8]/55 blur-[1px]" />
-        <span className="absolute left-[22%] bottom-[26%] h-5 w-5 rounded-full bg-[#FFF3DF]/35 blur-sm" />
-        <span className="absolute right-[24%] bottom-[20%] h-4 w-4 rounded-full bg-[#FFF3DF]/40 blur-sm" />
-      </div>
-
-      <Reveal className="relative z-10 mx-auto max-w-2xl space-y-5">
-        <p className="font-serif text-[23px] italic leading-relaxed text-[#462123] sm:text-[29px]">
-          Deux cœurs réunis sous le regard d’Allah.
-        </p>
-        <p className="font-serif text-[21px] italic leading-relaxed text-[#5D2E32]/90 sm:text-[26px]">
-          Deux familles liées par l’affection, la paix et la prière.
-        </p>
-        <p className="font-serif text-[20px] italic leading-relaxed text-[#6E363D]/85 sm:text-[24px]">
-          Une promesse scellée sous la lumière douce de {city}.
-        </p>
-        <p className="font-serif text-[20px] italic leading-relaxed text-[#FFF6EB]/92 drop-shadow-[0_2px_12px_rgba(75,19,35,0.35)] sm:text-[24px]">
-          Le début d’un chemin de tendresse, de sérénité et de baraka.
-        </p>
-      </Reveal>
-    </section>
-  );
 }
 
 export function EditorialPourVousDeux() {
