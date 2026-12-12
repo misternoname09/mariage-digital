@@ -111,6 +111,13 @@ export interface WeddingConfig {
     secondaryName?: string;
     secondaryWhatsapp?: string;
     secondaryRole?: string;
+    /** Contacts supplémentaires, un pour chaque famille */
+    thirdName?: string;
+    thirdWhatsapp?: string;
+    thirdRole?: string;
+    fourthName?: string;
+    fourthWhatsapp?: string;
+    fourthRole?: string;
   };
   rsvp: {
     deadline: string;
@@ -377,6 +384,12 @@ export const wedding: WeddingConfig = {
     secondaryName: '',
     secondaryWhatsapp: '',
     secondaryRole: 'Côté famille de la mariée',
+    thirdName: '',
+    thirdWhatsapp: '',
+    thirdRole: 'Côté famille du marié',
+    fourthName: '',
+    fourthWhatsapp: '',
+    fourthRole: 'Côté famille de la mariée',
   },
   rsvp: {
     deadline: 'TODO_DATE_RSVP',

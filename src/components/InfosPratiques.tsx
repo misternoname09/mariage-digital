@@ -37,9 +37,42 @@ export function InfosPratiques() {
   const primaryPhone = wedding.coordinator.whatsapp?.trim() ?? '';
   const secondaryName = wedding.coordinator.secondaryName?.trim() ?? '';
   const secondaryPhone = wedding.coordinator.secondaryWhatsapp?.trim() ?? '';
+  const thirdName = wedding.coordinator.thirdName?.trim() ?? '';
+  const thirdPhone = wedding.coordinator.thirdWhatsapp?.trim() ?? '';
+  const fourthName = wedding.coordinator.fourthName?.trim() ?? '';
+  const fourthPhone = wedding.coordinator.fourthWhatsapp?.trim() ?? '';
   const hasSecondaryContact =
     (Boolean(secondaryName) && !isTodoValue(secondaryName)) ||
     (Boolean(secondaryPhone) && !isTodoValue(secondaryPhone));
+
+  const optionalContacts = [
+    {
+      id: 'third',
+      role: wedding.coordinator.thirdRole?.trim() || 'Côté famille du marié',
+      name: thirdName,
+      phone: thirdPhone,
+    },
+    {
+      id: 'fourth',
+      role: wedding.coordinator.fourthRole?.trim() || 'Côté famille de la mariée',
+      name: fourthName,
+      phone: fourthPhone,
+    },
+  ]
+    .filter(
+      (contact) =>
+        (Boolean(contact.name) && !isTodoValue(contact.name)) ||
+        (Boolean(contact.phone) && !isTodoValue(contact.phone))
+    )
+    .map((contact) => ({
+      ...contact,
+      name: contact.name || 'Contact famille',
+      formattedPhone: !isTodoValue(contact.phone)
+        ? formatPhoneDisplay(contact.phone)
+        : '',
+      whatsappUrl: buildWhatsAppUrlForPhone(contact.phone, wedding),
+      callUrl: buildDirectCallUrl(contact.phone),
+    }));
 
   const coordinatorContacts = [
     {
@@ -66,7 +99,9 @@ export function InfosPratiques() {
           },
         ]
       : []),
+    ...optionalContacts,
   ];
+  const hasMultipleContacts = coordinatorContacts.length > 1;
 
   const infoCards = wedding.practicalInfo.enabled
     ? [
@@ -230,7 +265,7 @@ export function InfosPratiques() {
                   key={contact.id}
                   className={idx > 0 ? 'border-t border-white/12 pt-5' : ''}
                 >
-                  {hasSecondaryContact && contact.role && (
+                  {hasMultipleContacts && contact.role && (
                     <p className="font-serif text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E5CB90]/80">
                       {contact.role}
                     </p>
@@ -409,7 +444,7 @@ export function InfosPratiques() {
             </div>
           )}
 
-          {/* Contacts organisateurs (1 ou 2 familles, WhatsApp + Appel direct) */}
+          {/* Contacts organisateurs (jusqu’à deux par famille) */}
           <div
             className={
               isIvory
@@ -442,7 +477,7 @@ export function InfosPratiques() {
                       : ''
                   }
                 >
-                  {hasSecondaryContact && contact.role && (
+                  {hasMultipleContacts && contact.role && (
                     <p
                       className={
                         isIvory

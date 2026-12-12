@@ -110,6 +110,24 @@ export function WeddingSettingsTab({
   const [secondaryCoordRole, setSecondaryCoordRole] = useState(
     config.coordinator.secondaryRole ?? 'Côté famille de la mariée'
   );
+  const [thirdCoordName, setThirdCoordName] = useState(
+    config.coordinator.thirdName ?? ''
+  );
+  const [thirdCoordWhatsapp, setThirdCoordWhatsapp] = useState(
+    config.coordinator.thirdWhatsapp ?? ''
+  );
+  const [thirdCoordRole, setThirdCoordRole] = useState(
+    config.coordinator.thirdRole ?? 'Côté famille du marié'
+  );
+  const [fourthCoordName, setFourthCoordName] = useState(
+    config.coordinator.fourthName ?? ''
+  );
+  const [fourthCoordWhatsapp, setFourthCoordWhatsapp] = useState(
+    config.coordinator.fourthWhatsapp ?? ''
+  );
+  const [fourthCoordRole, setFourthCoordRole] = useState(
+    config.coordinator.fourthRole ?? 'Côté famille de la mariée'
+  );
   const [rsvpDeadline, setRsvpDeadline] = useState(config.rsvp.deadline);
   const [rsvpMaxGuests, setRsvpMaxGuests] = useState(config.rsvp.maxGuests);
   const [rsvpAskPhone, setRsvpAskPhone] = useState(config.rsvp.askPhone);
@@ -239,6 +257,12 @@ export function WeddingSettingsTab({
         secondaryName: secondaryCoordName.trim(),
         secondaryWhatsapp: secondaryCoordWhatsapp.trim(),
         secondaryRole: secondaryCoordRole.trim(),
+        thirdName: thirdCoordName.trim(),
+        thirdWhatsapp: thirdCoordWhatsapp.trim(),
+        thirdRole: thirdCoordRole.trim(),
+        fourthName: fourthCoordName.trim(),
+        fourthWhatsapp: fourthCoordWhatsapp.trim(),
+        fourthRole: fourthCoordRole.trim(),
       },
       rsvp: {
         deadline: rsvpDeadline.trim(),
@@ -968,6 +992,91 @@ export function WeddingSettingsTab({
               </div>
             </div>
           </div>
+          {[
+            {
+              id: 'coord3',
+              number: 3,
+              title: 'Contact 3 (contact supplémentaire côté famille du marié)',
+              role: thirdCoordRole,
+              setRole: setThirdCoordRole,
+              rolePlaceholder: 'Côté famille du marié',
+              name: thirdCoordName,
+              setName: setThirdCoordName,
+              phone: thirdCoordWhatsapp,
+              setPhone: setThirdCoordWhatsapp,
+            },
+            {
+              id: 'coord4',
+              number: 4,
+              title: 'Contact 4 (contact supplémentaire côté famille de la mariée)',
+              role: fourthCoordRole,
+              setRole: setFourthCoordRole,
+              rolePlaceholder: 'Côté famille de la mariée',
+              name: fourthCoordName,
+              setName: setFourthCoordName,
+              phone: fourthCoordWhatsapp,
+              setPhone: setFourthCoordWhatsapp,
+            },
+          ].map((contact) => (
+            <div
+              key={contact.id}
+              className="rounded-xl border border-gold/35 bg-ivory/75 p-3.5 sm:col-span-2"
+            >
+              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-gold-dark">
+                {contact.title}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor={`cfg-${contact.id}-role`}
+                    className="mb-1 block text-xs font-semibold text-accent"
+                  >
+                    Libellé / Côté
+                  </label>
+                  <input
+                    id={`cfg-${contact.id}-role`}
+                    type="text"
+                    value={contact.role}
+                    onChange={(e) => contact.setRole(e.target.value)}
+                    placeholder={contact.rolePlaceholder}
+                    className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={`cfg-${contact.id}-name`}
+                    className="mb-1 block text-xs font-semibold text-accent"
+                  >
+                    Nom du contact {contact.number}
+                  </label>
+                  <input
+                    id={`cfg-${contact.id}-name`}
+                    type="text"
+                    value={contact.name}
+                    onChange={(e) => contact.setName(e.target.value)}
+                    placeholder="Ex. Prénom & Nom"
+                    className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={`cfg-${contact.id}-phone`}
+                    className="mb-1 block text-xs font-semibold text-accent"
+                  >
+                    Téléphone / WhatsApp
+                  </label>
+                  <input
+                    id={`cfg-${contact.id}-phone`}
+                    type="text"
+                    value={contact.phone}
+                    onChange={(e) => contact.setPhone(e.target.value)}
+                    placeholder="+221 77 000 00 00"
+                    className="min-h-[44px] w-full rounded-xl border border-gold/45 bg-surface px-3 font-mono text-sm"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
           <div>
             <label htmlFor="cfg-rsvp-deadline" className="mb-1 block text-xs font-semibold text-accent">
               Date limite RSVP
