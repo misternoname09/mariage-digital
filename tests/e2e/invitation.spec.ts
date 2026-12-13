@@ -178,11 +178,20 @@ test.describe('Faire-part de mariage digital — Parcours mobile', () => {
     await page.goto('/');
     await openEnvelopeIfPresent(page);
 
+    const configResponse = await page.request.get('/api/wedding-public');
+    expect(configResponse.ok()).toBe(true);
+    const effectiveConfig = (await configResponse.json()).config;
     const href = await page.getByTestId('whatsapp-share-button').getAttribute('href');
     expect(href).toMatch(/^https:\/\/wa\.me\/\?text=/);
 
     const decoded = decodeURIComponent(href!.replace('https://wa.me/?text=', ''));
     const lines = decoded.trim().split('\n');
+    const invitationFormula = effectiveConfig.couple.invitationFormula;
+    if (invitationFormula && !invitationFormula.startsWith('TODO_')) {
+      expect(lines.slice(0, -1).join('\n')).toBe(invitationFormula);
+    } else {
+      expect(decoded).toContain(wedding.texts.whatsappAnnouncement.header);
+    }
     expect(decoded).toContain(wedding.couple.partner1);
     expect(decoded).toContain(wedding.couple.partner2);
     expect(lines[lines.length - 1]).toMatch(/^https?:\/\//);

@@ -8,8 +8,7 @@ import {
 } from '@/lib/wedding-helpers';
 
 /**
- * Génère le texte d'annonce WhatsApp exactement selon le modèle du cahier des charges,
- * avec l'URL toujours en dernière ligne pour afficher l'aperçu Open Graph en dessous.
+ * Génère le texte d'annonce WhatsApp avec l'URL toujours en dernière ligne.
  */
 export function buildWhatsAppAnnouncement(
   config: WeddingConfig = wedding,
@@ -21,6 +20,11 @@ export function buildWhatsAppAnnouncement(
     : config.event.date;
   const timeSegment = formatTimeDisplay(config.event.startTime);
   const url = (overrideUrl ?? getDisplaySiteUrl(config)).trim();
+  const invitationFormula = config.couple.invitationFormula.trim();
+
+  if (invitationFormula && !isTodoValue(invitationFormula)) {
+    return `${invitationFormula}\n${url}`;
+  }
 
   return [
     config.texts.whatsappAnnouncement.header,
