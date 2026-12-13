@@ -37,7 +37,7 @@ export const weddingOverridesSchema = z.object({
       familiesLabel: z.string().trim().max(180).optional(),
       familyDua: z.string().trim().max(400).optional(),
       invocation: z.string().trim().max(160).optional(),
-      invitationFormula: z.string().trim().max(400).optional(),
+      invitationFormula: z.string().trim().max(2000).optional(),
       photoAlt: z.string().trim().max(140).optional(),
     })
     .optional(),

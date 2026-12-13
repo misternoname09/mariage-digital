@@ -498,7 +498,7 @@ export function WeddingSettingsTab({
             </label>
             <textarea
               id="cfg-formula"
-              rows={3}
+              rows={14}
               value={invitationFormula}
               onChange={(e) => setInvitationFormula(e.target.value)}
               placeholder="Ex. Les familles X et Y ont la joie de vous convier au mariage de leurs enfants…"

@@ -320,7 +320,32 @@ export const wedding: WeddingConfig = {
     familiesLabel: '',
     familyDua: '',
     invocation: '',
-    invitationFormula: 'TODO_FORMULE',
+    invitationFormula: `بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+
+As-salamou alaykoum wa rahmatoullahi wa barakatouh 🤗
+
+« Et parmi Ses signes, Il a créé de vous, pour vous, des épouses afin que vous trouviez auprès d’elles la tranquillité ; et Il a mis entre vous de l’affection et de la miséricorde. »
+
+Sourate Ar-Rûm (30), verset 21. 🤍
+
+C’est avec une immense joie et une profonde gratitude envers Allah SWT que nous vous annonçons notre mariage, qui sera célébré le samedi 26 décembre 2026, In Sha Allah, à la mosquée de HLM Grand Médine. 💍
+
+À l’issue de la cérémonie, nous aurons le plaisir de vous accueillir à Ouest Foire, à côté de la pharmacie Khandar, chez la mariée. 🏡
+
+Votre présence, vos prières et vos bénédictions rendront ce moment encore plus précieux. ❤️
+
+Qu’Allah bénisse notre union, y mette amour, paix et miséricorde, et nous accorde un foyer rempli de baraka. 🤲🏽
+
+Qu’Allah vous préserve et vous comble de Ses bienfaits.
+
+Avec toute notre affection,
+
+💍 BAMBA & ASTOU
+📅 Samedi 26 décembre 2026 · 16h45
+🕌 Takk Jakk, HLM grand Medine
+🎇 celebration, Ouest Foire Pharmacie Xandar
+
+📍 Retrouvez le programme de la journée et le plan d’accès ici :`,
     photo: '/images/couple.jpg',
     photoPlaceholder: '/images/couple-placeholder.svg',
     photoAlt: 'Photo des mariés',
