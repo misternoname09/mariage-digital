@@ -123,6 +123,9 @@ export interface WeddingConfig {
     fifthName?: string;
     fifthWhatsapp?: string;
     fifthRole?: string;
+    sixthName?: string;
+    sixthWhatsapp?: string;
+    sixthRole?: string;
   };
   rsvp: {
     deadline: string;
@@ -434,6 +437,9 @@ Avec toute notre affection,
     fifthName: '',
     fifthWhatsapp: '',
     fifthRole: 'Côté famille du marié',
+    sixthName: '',
+    sixthWhatsapp: '',
+    sixthRole: 'Côté famille du marié',
   },
   rsvp: {
     deadline: 'TODO_DATE_RSVP',

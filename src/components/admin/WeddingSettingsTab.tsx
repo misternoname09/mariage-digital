@@ -137,6 +137,15 @@ export function WeddingSettingsTab({
   const [fifthCoordRole, setFifthCoordRole] = useState(
     config.coordinator.fifthRole ?? 'Côté famille du marié'
   );
+  const [sixthCoordName, setSixthCoordName] = useState(
+    config.coordinator.sixthName ?? ''
+  );
+  const [sixthCoordWhatsapp, setSixthCoordWhatsapp] = useState(
+    config.coordinator.sixthWhatsapp ?? ''
+  );
+  const [sixthCoordRole, setSixthCoordRole] = useState(
+    config.coordinator.sixthRole ?? 'Côté famille du marié'
+  );
   const [rsvpDeadline, setRsvpDeadline] = useState(config.rsvp.deadline);
   const [rsvpMaxGuests, setRsvpMaxGuests] = useState(config.rsvp.maxGuests);
   const [rsvpAskPhone, setRsvpAskPhone] = useState(config.rsvp.askPhone);
@@ -276,6 +285,9 @@ export function WeddingSettingsTab({
         fifthName: fifthCoordName.trim(),
         fifthWhatsapp: fifthCoordWhatsapp.trim(),
         fifthRole: fifthCoordRole.trim(),
+        sixthName: sixthCoordName.trim(),
+        sixthWhatsapp: sixthCoordWhatsapp.trim(),
+        sixthRole: sixthCoordRole.trim(),
       },
       rsvp: {
         deadline: rsvpDeadline.trim(),
@@ -1048,6 +1060,18 @@ export function WeddingSettingsTab({
               setName: setFifthCoordName,
               phone: fifthCoordWhatsapp,
               setPhone: setFifthCoordWhatsapp,
+            },
+            {
+              id: 'coord6',
+              number: 4,
+              title: 'Contact 4 (côté famille du marié — WhatsApp + Appel direct)',
+              role: sixthCoordRole,
+              setRole: setSixthCoordRole,
+              rolePlaceholder: 'Côté famille du marié',
+              name: sixthCoordName,
+              setName: setSixthCoordName,
+              phone: sixthCoordWhatsapp,
+              setPhone: setSixthCoordWhatsapp,
             },
           ].map((contact) => (
             <div

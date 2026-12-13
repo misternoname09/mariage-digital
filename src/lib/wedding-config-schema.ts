@@ -98,6 +98,9 @@ export const weddingOverridesSchema = z.object({
       fifthName: z.string().trim().max(120).optional(),
       fifthWhatsapp: z.string().trim().max(40).optional(),
       fifthRole: z.string().trim().max(80).optional(),
+      sixthName: z.string().trim().max(120).optional(),
+      sixthWhatsapp: z.string().trim().max(40).optional(),
+      sixthRole: z.string().trim().max(80).optional(),
     })
     .optional(),
   rsvp: z
