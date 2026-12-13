@@ -14,7 +14,6 @@ import { Lieu } from '@/components/Lieu';
 import { InfosPratiques } from '@/components/InfosPratiques';
 import { Rsvp } from '@/components/Rsvp';
 import { MurDeVoeux } from '@/components/MurDeVoeux';
-import { Affiche } from '@/components/Affiche';
 import { Footer } from '@/components/Footer';
 
 export const dynamic = 'force-dynamic';
@@ -194,9 +193,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             {/* Bénédiction « Pour vous deux » dans la nuit étoilée */}
             <EditorialPourVousDeux />
 
-            {/* Galerie décorative & Affiche officielle téléchargeable */}
-            <Affiche hasCouplePhoto={hasCouplePhoto} />
-
             {/* Le grand jour : mise en page 2 colonnes sur ordinateur (Programme + Contact à gauche | Arche des lieux à droite) */}
             <div className="mx-auto max-w-[1040px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] lg:items-start lg:gap-12 lg:px-8 lg:py-12">
               <div>
@@ -242,10 +238,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           {/* Bloc optionnel : Mur de prières & vœux approuvés depuis /admin */}
           <MurDeVoeux wishes={publishedWishes} />
 
-          {/* Bloc 8 : Affiche décorative téléchargeable (PNG 4:5 + Story 9:16) */}
-          <Affiche hasCouplePhoto={hasCouplePhoto} />
-
-          {/* Bloc 9 : Pied de page et partage WhatsApp */}
+          {/* Bloc 8 : Pied de page et partage WhatsApp */}
           <Footer />
         </main>
       )}

@@ -466,7 +466,7 @@ export function Hero({ hasCouplePhoto, guest }: HeroProps) {
           </a>
 
           <a
-            href="#affiche"
+            href="#programme"
             aria-label={wedding.texts.hero.scrollHint}
             className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs uppercase tracking-[0.2em] text-ivory/80 transition hover:text-gold-light"
           >
