@@ -41,6 +41,8 @@ export function InfosPratiques() {
   const thirdPhone = wedding.coordinator.thirdWhatsapp?.trim() ?? '';
   const fourthName = wedding.coordinator.fourthName?.trim() ?? '';
   const fourthPhone = wedding.coordinator.fourthWhatsapp?.trim() ?? '';
+  const fifthName = wedding.coordinator.fifthName?.trim() ?? '';
+  const fifthPhone = wedding.coordinator.fifthWhatsapp?.trim() ?? '';
   const hasSecondaryContact =
     (Boolean(secondaryName) && !isTodoValue(secondaryName)) ||
     (Boolean(secondaryPhone) && !isTodoValue(secondaryPhone));
@@ -57,6 +59,12 @@ export function InfosPratiques() {
       role: wedding.coordinator.fourthRole?.trim() || 'Côté famille de la mariée',
       name: fourthName,
       phone: fourthPhone,
+    },
+    {
+      id: 'fifth',
+      role: wedding.coordinator.fifthRole?.trim() || 'Côté famille du marié',
+      name: fifthName,
+      phone: fifthPhone,
     },
   ]
     .filter(
@@ -75,6 +83,7 @@ export function InfosPratiques() {
     }));
   const thirdContact = optionalContacts.find((contact) => contact.id === 'third');
   const fourthContact = optionalContacts.find((contact) => contact.id === 'fourth');
+  const fifthContact = optionalContacts.find((contact) => contact.id === 'fifth');
 
   const coordinatorContacts = [
     {
@@ -87,6 +96,7 @@ export function InfosPratiques() {
       callUrl: buildDirectCallUrl(primaryPhone),
     },
     ...(thirdContact ? [thirdContact] : []),
+    ...(fifthContact ? [fifthContact] : []),
     ...(hasSecondaryContact
       ? [
           {

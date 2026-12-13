@@ -120,6 +120,9 @@ export interface WeddingConfig {
     fourthName?: string;
     fourthWhatsapp?: string;
     fourthRole?: string;
+    fifthName?: string;
+    fifthWhatsapp?: string;
+    fifthRole?: string;
   };
   rsvp: {
     deadline: string;
@@ -403,6 +406,9 @@ export const wedding: WeddingConfig = {
     fourthName: '',
     fourthWhatsapp: '',
     fourthRole: 'Côté famille de la mariée',
+    fifthName: '',
+    fifthWhatsapp: '',
+    fifthRole: 'Côté famille du marié',
   },
   rsvp: {
     deadline: 'TODO_DATE_RSVP',
